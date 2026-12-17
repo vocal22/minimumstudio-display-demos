@@ -743,8 +743,8 @@ function renderWarriorScene(ctx, W, H, p, charge, breath, pulse, isPerfect, en, 
     // Hip sinks & shifts forward toward front leg while staying strictly within <= 203.8px of BOTH ankles!
     const hipX = lerp(337, 306, prog);
     const hipY = lerp(lAnkleY - 152, lAnkleY - 102, prog);
-    // Exact 2-Bone IK for front left leg & back right leg!
-    const [lKneeX, lKneeY] = solveIK2(hipX - 6, hipY, lAnkleX, lAnkleY, THIGH - 4, SHIN, -1);
+    // Exact 2-Bone IK: +1 bends front left knee UP/FORWARD over left ankle; -1 keeps back right knee anatomically upward!
+    const [lKneeX, lKneeY] = solveIK2(hipX - 6, hipY, lAnkleX, lAnkleY, THIGH - 4, SHIN, 1);
     const [rKneeX, rKneeY] = solveIK2(hipX + 6, hipY, rAnkleX, rAnkleY, THIGH - 4, SHIN, -1);
     // Pure FK vertical torso
     const [shX, shY] = polar(hipX, hipY, TORSO, -Math.PI / 2);
@@ -816,18 +816,18 @@ function renderBenchScene(ctx, W, H, p, charge, breath, pulse, isPerfect, en, rT
 
   const shX = 236, shY = groundY - 134;
   const hipX = 390, hipY = groundY - 140;
-  const ankleX = 508, ankleY = groundY - 10;
-  const [kneeX, kneeY] = solveIK2(hipX, hipY, ankleX, ankleY, 96, 94, 1);
+  const ankleX = 492, ankleY = groundY - 10;
+  // bendSign = -1 places knee ABOVE hip-to-ankle line (anatomical knee bend down to planted foot!)
+  const [kneeX, kneeY] = solveIK2(hipX, hipY, ankleX, ankleY, 96, 94, -1);
 
   function drawBenchPose(prog, ghost) {
-    // Barbell moves from chest touch (shY - 46) to athletic lockout (shY - 144 <= 150px reach!)
-    const gripX = 224, gripY = lerp(shY - 48, shY - 136, prog);
-    const farShX = shX + 32, farShY = shY - 14;
-    const farGripX = gripX + 68, farGripY = gripY - 19;
+    // Parallel shoulder-width grip -> arms press nearly straight at top lockout (0.00px stretch!)
+    const gripX = 228, gripY = lerp(shY - 48, shY - 145, prog);
+    const farShX = shX + 48, farShY = shY - 14;
+    const farGripX = gripX + 48, farGripY = gripY - 14;
 
-    // Exact 2-Bone IK computes outward/downward elbow bend with CONSTANT UARM=76, FARM=74!
     const [elbX, elbY] = solveIK2(shX, shY, gripX, gripY, UARM, FARM, -1);
-    const [farElbX, farElbY] = solveIK2(farShX, farShY, farGripX, farGripY, UARM, FARM, 1);
+    const [farElbX, farElbY] = solveIK2(farShX, farShY, farGripX, farGripY, UARM, FARM, -1);
 
     if (!ghost) {
       window.__boneLog.push(["bench",
