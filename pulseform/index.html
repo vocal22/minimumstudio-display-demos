@@ -110,7 +110,7 @@
   </div>
   <div class="sp-desc" id="sp-desc"></div>
   <div>
-    <div class="sec-lbl"><span id="pad-lbl">6 Supported Controls (Neural Band / Touchpad · 0% Head UI)</span><span>30 FPS</span></div>
+    <div class="sec-lbl"><span id="pad-lbl">Controls (Neural Band Pinch / Temple Touchpad)</span><span>30 FPS</span></div>
     <div class="nav-grid">
       <div></div><button class="dp" onclick="moveFocus('up')" id="dp-up">▲ Up</button><button class="dp" onclick="goBack()" id="dp-back">‹ Back</button>
       <button class="dp" onclick="moveFocus('left')" id="dp-left">◀ Left</button><button class="dp pinch" onclick="activate()" id="dp-pinch">● Pinch (Select)</button><button class="dp" onclick="moveFocus('right')" id="dp-right">Right ▶</button>
@@ -118,16 +118,16 @@
     </div>
   </div>
   <div>
-    <div class="sec-lbl"><span id="imu-lbl">Glasses Head-IMU Hold Stability Simulator (DeviceOrientation):</span><span id="imu-val">96%</span></div>
+    <div class="sec-lbl"><span id="imu-lbl">Hold Steadiness Simulator (Glasses Orientation):</span><span id="imu-val">96%</span></div>
     <input type="range" min="62" max="99" value="96" style="width:100%;accent-color:#5EEBD4;" oninput="setImu(this.value)"/>
   </div>
   <div>
-    <div class="sec-lbl"><span id="q-lbl">Quick Reviewer Jump:</span></div>
+    <div class="sec-lbl"><span id="q-lbl">Quick Stage Jump:</span></div>
     <div class="q-grid">
       <button class="qbtn" onclick="startRoutine(0)" id="q0">1. Yoga Warrior &amp; Core</button>
-      <button class="qbtn" onclick="startRoutine(1)" id="q1">2. Desk Neck IMU Reset</button>
-      <button class="qbtn" onclick="startRoutine(2)" id="q2">3. Box Breathing 4-4-4</button>
-      <button class="qbtn" onclick="openMastery(true)" id="q3">4. Stage Clear &amp; Body Map</button>
+      <button class="qbtn" onclick="startRoutine(1)" id="q1">2. Desk Back &amp; Neck</button>
+      <button class="qbtn" onclick="startRoutine(2)" id="q2">3. Bench / Chest Press</button>
+      <button class="qbtn" onclick="openMastery(true)" id="q3">4. Stage Clear &amp; Map</button>
     </div>
   </div>
 </aside>
@@ -147,45 +147,48 @@ let coreXp = 85;
 let lockUntil = 0;
 let lastPhaseSpoken = "";
 
+let comboCount = 5;
+let stageHp = 82;
+
 const ROUTINES = [
   {
     id: "yoga",
-    enTitle: "1. Morning Yoga & Core · 3 min",
-    krTitle: "1. 모닝 요가 & 코어 · 3분",
-    enSub: "Warrior II → Plank Hold (Keep neck straight, 0 phone craning)",
-    krSub: "전사 2번 → 코어 플랭크 (고개 꺾지 않고 바른 척추 정렬 유지)",
-    enMuscle: "RED Target: Core & Glutes (+30 XP)",
-    krMuscle: "빨간 타겟 근육: 복부 코어 · 둔근 (+30 XP)",
-    redLabelEn: "Core · Glutes", redLabelKr: "복부 코어 · 둔근",
-    relaxEn: "Relax Neck & Shoulders", relaxKr: "목 · 상부승모근 힘 빼기",
-    posesEn: ["Warrior II Hold (1/2)", "Core Plank Hold (2/2)"],
-    posesKr: ["전사 2번 홀드 (1/2)", "코어 플랭크 버티기 (2/2)"]
+    enTitle: "STAGE 14 · Yoga & Core Hold · 3m",
+    krTitle: "STAGE 14 · 요가 & 코어 홀드 · 3분",
+    enSub: "Warrior II → Plank (Hold steady to charge muscles & clear target)",
+    krSub: "전사 2번 → 플랭크 (버틸수록 타겟 근육이 충전되며 스테이지 격파)",
+    enMuscle: "Skill Target: Core & Glutes (+30 XP)",
+    krMuscle: "자극 부위: 복부 코어 · 둔근 (+30 XP)",
+    redLabelEn: "Core · Glutes · Quad", redLabelKr: "복부 코어 · 둔근 · 허벅지",
+    relaxEn: "Drop Shoulders", relaxKr: "목 · 어깨 위쪽 힘 빼기",
+    posesEn: ["STAGE 14 · Warrior II (1/2)", "STAGE 14 · Core Plank (2/2)"],
+    posesKr: ["STAGE 14 · 요가 전사 2번 (1/2)", "STAGE 14 · 코어 플랭크 (2/2)"]
   },
   {
     id: "neck",
-    enTitle: "2. Desk Neck & Spine Reset · 2 min",
-    krTitle: "2. 거북목 · 라운드숄더 리셋 · 2분",
-    enSub: "Chin tuck & scapular squeeze + Glasses IMU head-tilt check",
-    krSub: "턱 당기기 · 견갑골 조이기 + 안경 IMU 고개 기울기 정렬",
-    enMuscle: "RED Target: Mid/Lower Traps (+25 XP)",
-    krMuscle: "빨간 타겟 근육: 중·하부 승모근 (+25 XP)",
-    redLabelEn: "Lower Traps · Thoracic", redLabelKr: "중·하부 승모근 · 흉추",
-    relaxEn: "Unclench Jaw & Upper Neck", relaxKr: "턱 · 뒷목 긴장 풀기",
-    posesEn: ["Scapular Squeeze (1/2)", "Chin-Tuck Alignment (2/2)"],
-    posesKr: ["날개뼈 모으기 (1/2)", "거북목 수평 정렬 (2/2)"]
+    enTitle: "STAGE 05 · Desk Back & Breath · 2m",
+    krTitle: "STAGE 05 · 등 펴기 & 복식호흡 · 2분",
+    enSub: "Scapular squeeze + calm 4-2-4 breathing & head-level steadiness",
+    krSub: "날개뼈 모으기 + 복식호흡 리듬 & 고개 수평 유지",
+    enMuscle: "Skill Target: Mid/Lower Traps (+25 XP)",
+    krMuscle: "자극 부위: 등 중앙 · 하부승모근 (+25 XP)",
+    redLabelEn: "Mid/Lower Traps", redLabelKr: "등 중앙 · 하부승모근",
+    relaxEn: "Chin Neutral · Jaw Soft", relaxKr: "턱 당겨 목 정렬 · 힘 빼기",
+    posesEn: ["STAGE 05 · Back Squeeze (1/2)", "STAGE 05 · Calm Breath (2/2)"],
+    posesKr: ["STAGE 05 · 날개뼈 조이기 (1/2)", "STAGE 05 · 복식호흡 싱크 (2/2)"]
   },
   {
-    id: "breath",
-    enTitle: "3. Box Breathing & Squat · 3 min",
-    krTitle: "3. 복식호흡 명상 & 슬로우 스쿼트 · 3분",
-    enSub: "4s Inhale · 2s Hold · 4s Exhale rhythm pacer (Displayless ready)",
-    krSub: "4초 들숨 · 2초 멈춤 · 4초 날숨 싱크 (Displayless 오디오 호환)",
-    enMuscle: "RED Target: Diaphragm & Quads (+25 XP)",
-    krMuscle: "빨간 타겟 부위: 횡격막 복식호흡 · 하체 (+25 XP)",
-    redLabelEn: "Diaphragm · Deep Core", redLabelKr: "횡격막 · 심부 코어",
-    relaxEn: "Steady Head Stillness", relaxKr: "상체 흔들림 최소화",
-    posesEn: ["4-2-4 Diaphragm Breath (1/2)", "Slow Tempo Squat (2/2)"],
-    posesKr: ["4-2-4 복식호흡 싱크 (1/2)", "슬로우 템포 스쿼트 (2/2)"]
+    id: "bench",
+    enTitle: "STAGE 09 · Chest Press & Squat · 3m",
+    krTitle: "STAGE 09 · 벤치프레스 & 스쿼트 · 3분",
+    enSub: "2s Exhale press + 3s controlled eccentric (Chest & Quad ignition)",
+    krSub: "내릴 때 들숨 3초 · 밀 때 날숨 2초 (대흉근·하체 풀차지 타격)",
+    enMuscle: "Skill Target: Chest, Front Delt & Quads (+40 XP)",
+    krMuscle: "자극 부위: 가슴(대흉근) · 전면삼각근 · 하체 (+40 XP)",
+    redLabelEn: "Chest (Pecs) · Front Delt", redLabelKr: "가슴(대흉근) · 어깨 전면",
+    relaxEn: "Keep Neck Neutral", relaxKr: "목 과긴장 빼기 · 수직 궤적",
+    posesEn: ["STAGE 09 · Chest Press (1/2)", "STAGE 09 · Tempo Squat (2/2)"],
+    posesKr: ["STAGE 09 · 벤치프레스 (1/2)", "STAGE 09 · 슬로우 스쿼트 (2/2)"]
   }
 ];
 
@@ -313,19 +316,19 @@ function toggleTempo() {
 }
 
 function shareCard() {
-  toast(lang === "en" ? "✓ Muscle Heatmap & Day-14 Buddy Streak Link Copied!" : "✓ 오늘 깨운 빨간 근육 히트맵 & 연대 스트릭 링크 복사됨!");
+  toast(lang === "en" ? "✓ Muscle Heatmap & Partner Streak Link Copied!" : "✓ 오늘 깨운 근육 히트맵 & 파트너 스트릭 링크 복사됨!");
 }
 
 function renderSidebar() {
   const en = lang === "en";
   document.getElementById("sp-title").textContent = en ? "PulseForm · 600×600 Display Simulator" : "펄스폼(PulseForm) · 600×600 시뮬레이터";
   document.getElementById("sp-desc").innerHTML = en
-    ? "<b>Why Glasses:</b> Looking sideways at a floor phone breaks yoga/core neck alignment. PulseForm keeps your spine aligned with a <b>30 FPS silhouette</b>, <b>RED target-muscle highlights</b>, <b>synced breath pacing</b> (0% mic needed; Displayless-compatible), <b>Glasses IMU Hold Stability</b>, and <b>push-free Duolingo-style 3-min streaks</b>."
-    : "<b>왜 안경인가:</b> 바닥의 폰을 보려 고개를 꺾으면 요가·스트레칭 정렬이 무너집니다. 바른 시선 그대로 <b>30 FPS 실루엣 · 힘줄 빨간 근육 하이라이트 · 호흡 싱크 페이서</b>(마이크 불필요 · Displayless 호환) · <b>안경 IMU 자세 안정도</b> · <b>푸시 알람 없는 듀오링고식 3분 스트릭/근육 도감</b>을 제공합니다.";
-  document.getElementById("q0").textContent = en ? "1. Yoga Warrior & Core" : "1. 모닝 요가 & 코어";
-  document.getElementById("q1").textContent = en ? "2. Desk Neck IMU Reset" : "2. 거북목 IMU 리셋";
-  document.getElementById("q2").textContent = en ? "3. Box Breathing & Squat" : "3. 복식호흡 & 스쿼트";
-  document.getElementById("q3").textContent = en ? "4. Stage Clear & Body Map" : "4. 클리어 & 근육 도감";
+    ? "<b>Workout + Game Loop on Glasses:</b> Keep your neck aligned while holding poses to <b>charge target muscles from orange to blazing red (⚡ PERFECT!)</b>, clear 3-minute skill stages, pace your breath (+ open-ear voice), and level up your <b>Muscle Mastery Map</b>."
+    : "<b>안경 위 운동 + 게임 손맛:</b> 고개 돌려 폰을 볼 필요 없이 자세를 버티면 <b>타겟 근육이 주황→진홍색으로 충전되며 ⚡ PERFECT! 타격 판정</b>과 함께 스테이지 게이지를 클리어하고, 호흡 박자와 <b>내 몸 근육 도감 레벨업</b>까지 이어집니다.";
+  document.getElementById("q0").textContent = en ? "1. Yoga Warrior & Core" : "1. 요가 전사 & 코어";
+  document.getElementById("q1").textContent = en ? "2. Desk Back & Breath" : "2. 등 펴기 & 복식호흡";
+  document.getElementById("q2").textContent = en ? "3. Bench Press & Squat" : "3. 벤치프레스 & 스쿼트";
+  document.getElementById("q3").textContent = en ? "4. Stage Clear & Map" : "4. 스테이지 클리어 & 도감";
 }
 
 function render() {
@@ -337,7 +340,7 @@ function render() {
   const hp = document.getElementById("hpill");
 
   if (screen === "home") {
-    ht.textContent = en ? "PulseForm · 3-Min Stage" : "펄스폼 · 오늘의 3분 코스";
+    ht.textContent = en ? "PulseForm · Skill Stages" : "펄스폼 · 오늘의 3분 스테이지";
     hp.textContent = en ? `🔥 Day ${streakDays} · 🛡️×${shields}` : `🔥 ${streakDays}일 연속 · 🛡️×${shields}`;
     st.innerHTML = ROUTINES.map((r, i) => `
       <button class="f-card" data-f="1" onclick="startRoutine(${i})">
@@ -347,23 +350,23 @@ function render() {
       </button>
     `).join("");
     bt.innerHTML = `
-      <button class="v-btn" data-f="1" onclick="startRoutine(0)">${en ? "Start 3-Min Stage" : "3분 스테이지 시작"}</button>
-      <button class="v-btn" data-f="1" onclick="openMastery(false)">${en ? "Body Map (Lv.4)" : "근육 도감 (Lv.4)"}</button>
+      <button class="v-btn" data-f="1" onclick="startRoutine(0)">${en ? "Start Stage ›" : "스테이지 시작 ›"}</button>
+      <button class="v-btn" data-f="1" onclick="openMastery(false)">${en ? "Muscle Map (Lv.4)" : "근육 도감 (Lv.4)"}</button>
     `;
   } else if (screen === "coach") {
     const r = ROUTINES[routineIdx];
     ht.textContent = en ? r.posesEn[poseStep] : r.posesKr[poseStep];
-    hp.textContent = en ? `IMU Hold ${imuStability}%` : `안정도 ${imuStability}%`;
+    hp.textContent = `⚡ PERFECT ×${comboCount}`;
     st.innerHTML = `
       <div class="coach-stage">
-        <svg id="pose-svg" viewBox="0 0 260 220" width="235" height="205"></svg>
+        <svg id="pose-svg" viewBox="64 86 286 262" width="235" height="205"></svg>
         <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
           <div style="background:#3A1418;border:1.8px solid #FF6B6B;border-radius:14px;padding:9px 12px;">
-            <div style="font-size:14px;font-weight:800;color:#FF9494;">${en ? "● ENGAGE (RED)" : "● 힘줄 근육 (빨강)"}</div>
+            <div style="font-size:14px;font-weight:800;color:#FF9494;" id="charge-lbl">${en ? "● CHARGE 92%" : "● 자극 충전 92%"}</div>
             <div style="font-size:15.5px;font-weight:800;color:#FFF;margin-top:2px;">${en ? r.redLabelEn : r.redLabelKr}</div>
           </div>
           <div style="background:#103230;border:1.8px solid #5EEBD4;border-radius:14px;padding:9px 12px;">
-            <div style="font-size:14px;font-weight:800;color:#5EEBD4;">${en ? "● RELAX & IMU HOLD" : "● 힘 뺄 곳 & IMU 정렬"}</div>
+            <div style="font-size:14px;font-weight:800;color:#5EEBD4;">${en ? "● RELAX (MINT)" : "● 힘 빼기 (민트)"}</div>
             <div style="font-size:14.5px;font-weight:700;color:#FFF;margin-top:2px;">${en ? r.relaxEn : r.relaxKr} (${imuStability}%)</div>
           </div>
         </div>
@@ -372,33 +375,33 @@ function render() {
         <div class="b-top"><span id="b-phase">INHALE (3s)</span><span id="b-timer">3.0s</span></div>
         <div class="b-track"><div class="b-fill" id="b-fill"></div></div>
         <div class="b-sub">
-          <span>${en ? "Follow breath bar & red muscle glow" : "호흡 바와 빨간 근육 수축 리듬을 따라 하세요"}</span>
+          <span id="stage-hp">${en ? `Stage Target Gauge: ${stageHp}%` : `스테이지 타겟 게이지: ${stageHp}%`}</span>
           <span>${slowMode ? (en ? "Gentle" : "느린 템포") : "30 FPS"}</span>
         </div>
       </div>
     `;
     bt.innerHTML = `
-      <button class="v-btn" data-f="1" onclick="nextPoseOrClear()">${poseStep === 0 ? (en ? "Next Pose (2/2) ›" : "다음 동작 (2/2) ›") : (en ? "✓ Complete Stage" : "✓ 스테이지 완료")}</button>
-      <button class="v-btn" data-f="1" onclick="toggleTempo()">${slowMode ? (en ? "Standard Tempo" : "기본 템포") : (en ? "Slower Tempo" : "템포 느리게")}</button>
+      <button class="v-btn" data-f="1" onclick="nextPoseOrClear()">${poseStep === 0 ? (en ? "Next Skill (2/2) ›" : "다음 스킬 (2/2) ›") : (en ? "✓ Stage Clear!" : "✓ 스테이지 클리어!")}</button>
+      <button class="v-btn" data-f="1" onclick="toggleTempo()">${slowMode ? (en ? "Standard Tempo" : "기본 템포") : (en ? "Tempo -" : "템포 천천히")}</button>
     `;
   } else if (screen === "mastery") {
-    ht.textContent = en ? "Stage Clear! · Body Mastery" : "클리어! · 내 몸 근육 각성 도감";
+    ht.textContent = en ? "Stage Clear! · Muscle Map" : "스테이지 클리어! · 근육 도감";
     hp.textContent = en ? `🔥 Day ${streakDays}` : `🔥 ${streakDays}일 연속`;
     st.innerHTML = `
       <div class="f-card" style="border-color:rgba(74,222,128,0.55);background:rgba(18,54,43,0.7);">
-        <div class="l1"><span style="color:#65F096">${en ? `Core & Posture Lv.4 (${coreXp}%) · +30 XP` : `복부 코어 · 자세 정렬 Lv.4 (${coreXp}%) · +30 XP`}</span><span>🔥</span></div>
-        <div class="l2" style="color:#FFF">${en ? `Glasses IMU Hold Stability: ${imuStability}% · Streak Shield 🛡️×${shields} active` : `안경 IMU 자세 흔들림 안정도 ${imuStability}% · 스트릭 실드 🛡️×${shields} 보유`}</div>
-        <div class="l3" style="color:#FAD06C">${en ? "Buddy Streak: You & Jihoon both cleared 3 min today!" : "친구 연대 스트릭: 오늘 지훈님과 함께 3분 루틴 달성 완료!"}</div>
+        <div class="l1"><span style="color:#65F096">${en ? `Core & Posture Lv.4 (${coreXp}%) · +30 XP` : `복부 코어 · 자세 정렬 Lv.4 (${coreXp}%) · +30 XP`}</span><span>⚡</span></div>
+        <div class="l2" style="color:#FFF">${en ? `Hold Steadiness ${imuStability}% · PERFECT ×${comboCount} · Shield 🛡️×${shields}` : `버티기 안정도 ${imuStability}% · PERFECT ×${comboCount} · 실드 🛡️×${shields}`}</div>
+        <div class="l3" style="color:#FAD06C">${en ? "Partner Streak: You & Jihoon both cleared today's stage!" : "파트너 스트릭: 지훈님과 오늘 둘 다 3분 스테이지 클리어!"}</div>
       </div>
       <div class="f-card">
-        <div class="l1"><span>${en ? "Awakened Muscle Map (No Push Needed)" : "부위별 각성 레벨 (푸시 알람 없는 습관)"}</span></div>
-        <div class="l2">${en ? `● Core/Glutes Lv.4 (${coreXp}%)  ·  ● Neck/Traps Lv.3 (74%)` : `● 복부·둔근 Lv.4 (${coreXp}%)  ·  ● 목·하부승모 Lv.3 (74%)`}</div>
-        <div class="l3" style="color:#9ED8D0">${en ? "● Diaphragm Breath Lv.5 (94%) — 3-day streak earns +1 Shield" : "● 복식호흡 리듬 Lv.5 (94%) — 3일 연속 달성마다 실드 +1 지급"}</div>
+        <div class="l1"><span>${en ? "Muscle Mastery Map" : "부위별 근육 레벨 도감"}</span></div>
+        <div class="l2">${en ? `● Core/Glutes Lv.4 (${coreXp}%)  ·  ● Chest/Back Lv.3 (76%)` : `● 복부·둔근 Lv.4 (${coreXp}%)  ·  ● 가슴·하부승모 Lv.3 (76%)`}</div>
+        <div class="l3" style="color:#9ED8D0">${en ? "● Diaphragm Breath Lv.5 (94%) — 3 consecutive days earn +1 Shield" : "● 복식호흡 리듬 Lv.5 (94%) — 3일 연속 클리어마다 실드 +1"}</div>
       </div>
     `;
     bt.innerHTML = `
       <button class="v-btn" data-f="1" onclick="shareCard()">${en ? "Share Heatmap Card" : "근육 히트맵 공유"}</button>
-      <button class="v-btn" data-f="1" onclick="goBack()">${en ? "‹ All Stages" : "‹ 코스 목록"}</button>
+      <button class="v-btn" data-f="1" onclick="goBack()">${en ? "‹ All Stages" : "‹ 스테이지 목록"}</button>
     `;
   }
   focusIdx = 0;
@@ -438,14 +441,24 @@ function tick(now) {
   }
 
   const labels = {
-    in: en ? "INHALE NOSE — Expand" : "코로 깊게 들이쉬세요",
-    hold: en ? "HOLD — Engage Red Muscle" : "잠시 멈춤 — 빨간 근육 집중",
-    out: en ? "EXHALE — Brace & Hold" : "길게 내쉬세요 — 코어 유지"
+    in: en ? "INHALE 3s — Prepare Pose" : "코로 들이쉬세요 3초 — 자세 준비",
+    hold: en ? "HOLD — Charge Muscle! ⚡" : "버티기 충전! — 빨간 근육 집중 ⚡",
+    out: en ? "EXHALE 4s — PERFECT HIT!" : "내쉬며 버티기 4초 — PERFECT 타격!"
   };
   if (phaseKey !== lastPhaseSpoken) {
+    if (lastPhaseSpoken === "out" && phaseKey === "in") {
+      comboCount += 1;
+      stageHp = Math.min(100, stageHp + 6);
+    }
     lastPhaseSpoken = phaseKey;
     speakCue(labels[phaseKey]);
   }
+  const chargePct = Math.min(100, Math.round(58 + 42 * pulse));
+  const muscleCol = chargePct >= 90 ? "#FF3B3B" : (chargePct >= 75 ? "#FF6B4A" : "#FF9F43");
+  const cl = document.getElementById("charge-lbl");
+  if (cl) cl.textContent = chargePct >= 95 ? (en ? "● FULL CHARGE · PERFECT!" : "● 풀차지 · PERFECT!") : (en ? `● CHARGE ${chargePct}%` : `● 자극 충전 ${chargePct}%`);
+  const sh = document.getElementById("stage-hp");
+  if (sh) sh.textContent = en ? `Stage Target Gauge: ${stageHp}% · PERFECT ×${comboCount}` : `스테이지 타겟 게이지: ${stageHp}% · PERFECT ×${comboCount}`;
   const bp = document.getElementById("b-phase");
   const btm = document.getElementById("b-timer");
   const bf = document.getElementById("b-fill");
@@ -453,40 +466,53 @@ function tick(now) {
   if (btm) btm.textContent = rem + "s";
   if (bf) bf.style.width = Math.max(8, Math.round(pct)) + "%";
 
-  const dip = Math.round(pulse * 12);
-  const redOp = (0.55 + 0.42 * pulse).toFixed(2);
-  if (routineIdx === 0 && poseStep === 1) {
-    // Core Plank silhouette
+  const dip = Math.round(pulse * 7);
+  const arcLen = Math.round(314 * (chargePct / 100));
+  if (routineIdx === 2) {
+    // 3/4 Sculpted Bench Press with dynamic muscle charge color & moving barbell
+    const barY = Math.round(154 - pulse * 26);
     svg.innerHTML = `
-      <circle cx="58" cy="${108 - dip*0.2}" r="15" fill="#1D3A3E" stroke="#8CEFE0" stroke-width="3"/>
-      <line x1="72" y1="${114 - dip*0.2}" x2="196" y2="146" stroke="#D5EAE7" stroke-width="14" stroke-linecap="round"/>
-      <line x1="82" y1="120" x2="76" y2="178" stroke="#CFE5E2" stroke-width="9" stroke-linecap="round"/>
-      <line x1="196" y1="146" x2="218" y2="178" stroke="#CFE5E2" stroke-width="10" stroke-linecap="round"/>
-      <rect x="105" y="${116 - dip*0.15}" width="58" height="22" rx="10" transform="rotate(14 134 127)" fill="#FF4D4D" fill-opacity="${redOp}" stroke="#FFA4A4" stroke-width="2"/>
-      <line x1="30" y1="182" x2="235" y2="182" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+      <polygon points="74,274 282,252 308,268 100,292" fill="#173036" stroke="#5EEBD4" stroke-opacity="0.38" stroke-width="2"/>
+      <line x1="106" y1="291" x2="106" y2="334" stroke="#5EEBD4" stroke-opacity="0.32" stroke-width="5" stroke-linecap="round"/>
+      <line x1="274" y1="272" x2="274" y2="322" stroke="#5EEBD4" stroke-opacity="0.28" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 244,244 C 268,242 296,250 312,265 C 321,283 324,308 325,327 L 338,333 L 309,333 C 307,316 305,294 297,280 C 281,269 262,263 242,262 Z" fill="#234349" stroke="#D9F6F1" stroke-width="2.4"/>
+      <path d="M 130,248 C 148,229 184,224 214,235 C 229,241 241,244 252,244 L 249,262 C 234,263 219,259 203,253 C 178,245 154,251 134,266 Z" fill="#274A50" stroke="#E6FFFB" stroke-width="2.4"/>
+      <ellipse cx="101" cy="256" rx="16" ry="14" fill="#274A50" stroke="#E6FFFB" stroke-width="2.4"/>
+      <path d="M 116,249 L 134,246 L 136,262 L 117,263 Z" fill="#1E5B53" stroke="#5EEBD4" stroke-width="2.4"/>
+      <path d="M 138,244 C 154,233 182,233 197,244 C 200,253 190,261 172,262 C 154,262 141,255 138,244 Z" fill="${muscleCol}" stroke="#FFD6D6" stroke-width="2.2"/>
+      <path d="M 149,${barY} L 163,${barY} L 168,208 L 147,208 Z" fill="#274A50" stroke="#E6FFFB" stroke-width="2.3"/>
+      <path d="M 140,244 C 136,227 141,207 151,200 C 161,197 170,205 171,220 C 172,235 164,250 151,253 Z" fill="${muscleCol}" stroke="#FFD6D6" stroke-width="2.2"/>
+      <line x1="104" y1="${barY}" x2="238" y2="${barY - 22}" stroke="#E6FFFB" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="122" cy="${barY - 3}" rx="8" ry="21" fill="#1C4645" stroke="#5EEBD4" stroke-width="2.3"/>
+      <ellipse cx="218" cy="${barY - 19}" rx="7.5" ry="19" fill="#1C4645" stroke="#5EEBD4" stroke-width="2.2"/>
     `;
   } else if (routineIdx === 1) {
-    // Desk Neck & Lower Trap alignment silhouette
-    const headShift = Math.round((1 - pulse) * 9);
+    // Sculpted Rear-3/4 Seated Back & Breath figure with Lower-Trap charge + Rib breath dome
     svg.innerHTML = `
-      <line x1="130" y1="24" x2="130" y2="196" stroke="rgba(94,235,212,0.28)" stroke-dasharray="4 4" stroke-width="2"/>
-      <circle cx="${130 + headShift}" cy="56" r="18" fill="#1D3A3E" stroke="#5EEBD4" stroke-width="3"/>
-      <line x1="${130 + headShift*0.5}" y1="74" x2="130" y2="92" stroke="#5EEBD4" stroke-width="8" stroke-linecap="round"/>
-      <rect x="108" y="94" width="44" height="74" rx="14" fill="#234247" stroke="#CFE5E2" stroke-width="2.5"/>
-      <line x1="106" y1="102" x2="${78 - dip*0.4}" y2="136" stroke="#CFE5E2" stroke-width="9" stroke-linecap="round"/>
-      <line x1="154" y1="102" x2="${182 + dip*0.4}" y2="136" stroke="#CFE5E2" stroke-width="9" stroke-linecap="round"/>
-      <rect x="114" y="106" width="32" height="36" rx="9" fill="#FF4D4D" fill-opacity="${redOp}" stroke="#FFA4A4" stroke-width="2"/>
+      <circle cx="210" cy="194" r="50" fill="none" stroke="${muscleCol}" stroke-opacity="0.25" stroke-width="4"/>
+      <circle cx="210" cy="194" r="50" fill="none" stroke="${muscleCol}" stroke-width="4.5" stroke-dasharray="${arcLen} 320" transform="rotate(-90 210 194)" stroke-linecap="round"/>
+      <path d="M 182,264 C 152,268 122,284 119,306 C 117,322 140,331 176,331 L 244,331 C 280,331 303,322 301,306 C 298,284 268,268 238,264 Z" fill="#1D383D" stroke="#D9F6F1" stroke-width="2.3"/>
+      <path d="M 176,151 C 162,153 148,164 137,175 L 124,${142 - dip} C 122,134 111,136 113,145 L 126,189 C 129,196 138,197 146,192 L 171,176 C 175,204 180,235 184,262 C 194,269 226,269 236,262 C 240,235 245,204 249,176 L 274,192 C 282,197 291,196 294,189 L 307,145 C 309,136 298,134 296,${142 - dip} L 283,175 C 272,164 258,153 244,151 C 228,146 192,146 176,151 Z" fill="#274A50" stroke="#E6FFFB" stroke-width="2.4"/>
+      <path d="M 201,131 L 219,131 L 223,147 L 197,147 Z" fill="#1E5B53" stroke="#5EEBD4" stroke-width="2.3"/>
+      <ellipse cx="210" cy="111" rx="16" ry="19" fill="#274A50" stroke="#E6FFFB" stroke-width="2.4"/>
+      <path d="M 180,164 L 206,163 L 206,220 C 196,212 186,196 180,176 Z" fill="${muscleCol}" stroke="#FFD6D6" stroke-width="2"/>
+      <path d="M 240,164 L 214,163 L 214,220 C 224,212 234,196 240,176 Z" fill="${muscleCol}" stroke="#FFD6D6" stroke-width="2"/>
+      <path d="M 183,${242 - dip*0.4} Q 210,${216 - dip} 237,${242 - dip*0.4}" fill="none" stroke="#5EEBD4" stroke-width="4" stroke-linecap="round"/>
     `;
   } else {
-    // Warrior II / Tempo Squat silhouette with glowing red core & legs
+    // Sculpted Athletic Warrior II with Hold-Charge Ring & Orange->Crimson Muscle Ignition
+    const yOff = Math.round(dip * 0.45);
     svg.innerHTML = `
-      <circle cx="130" cy="${44 + dip*0.5}" r="16" fill="#1D3A3E" stroke="#8CEFE0" stroke-width="3"/>
-      <line x1="130" y1="${60 + dip*0.5}" x2="130" y2="${74 + dip*0.5}" stroke="#5EEBD4" stroke-width="7" stroke-linecap="round"/>
-      <line x1="56" y1="${78 + dip*0.5}" x2="204" y2="${78 + dip*0.5}" stroke="#CFE5E2" stroke-width="9" stroke-linecap="round"/>
-      <rect x="115" y="${76 + dip*0.5}" width="30" height="58" rx="10" fill="#234247" stroke="#CFE5E2" stroke-width="2"/>
-      <rect x="118" y="${92 + dip*0.5}" width="24" height="36" rx="8" fill="#FF4D4D" fill-opacity="${redOp}" stroke="#FFA4A4" stroke-width="2"/>
-      <path d="M120,${134 + dip*0.5} L86,${162 + dip*0.3} L82,198" fill="none" stroke="#FF5959" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-      <line x1="140" y1="${134 + dip*0.5}" x2="184" y2="198" stroke="#CFE5E2" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="208" cy="${204 + yOff}" r="50" fill="none" stroke="${muscleCol}" stroke-opacity="0.22" stroke-width="4"/>
+      <circle cx="208" cy="${204 + yOff}" r="50" fill="none" stroke="${muscleCol}" stroke-width="4.5" stroke-dasharray="${arcLen} 320" transform="rotate(-90 208 ${204 + yOff})" stroke-linecap="round"/>
+      <path d="M 214,${224+yOff} C 234,${228+yOff} 258,252 276,274 C 291,291 304,310 313,325 L 327,334 L 298,334 C 293,322 284,308 269,291 C 252,272 230,254 208,${242+yOff} Z" fill="#1D383D" stroke="#D4F3EE" stroke-width="2.2"/>
+      <path d="M 131,256 C 141,255 148,263 147,281 L 144,334 L 114,334 L 129,324 L 126,272 Z" fill="#274A50" stroke="#E2FBF7" stroke-width="2.3"/>
+      <path d="M 199,${220+yOff} C 177,${221+yOff} 148,233 132,248 C 125,255 127,266 138,268 C 158,271 188,258 213,${241+yOff} Z" fill="#274A50" stroke="#E2FBF7" stroke-width="2.3"/>
+      <path d="M 183,${146+yOff} C 160,${146+yOff} 118,${152+yOff} 78,${154+yOff} L 78,${161+yOff} C 118,${164+yOff} 160,${163+yOff} 184,${166+yOff} L 191,${218+yOff} C 195,${231+yOff} 221,${231+yOff} 225,${218+yOff} L 232,${166+yOff} C 256,${163+yOff} 298,${164+yOff} 338,${161+yOff} L 338,${154+yOff} C 298,${152+yOff} 256,${146+yOff} 233,${146+yOff} Z" fill="#274A50" stroke="#E6FFFB" stroke-width="2.4"/>
+      <path d="M 201,${131+yOff} L 215,${131+yOff} L 219,${145+yOff} L 197,${145+yOff} Z" fill="#1E5B53" stroke="#5EEBD4" stroke-width="2.3"/>
+      <ellipse cx="208" cy="${114+yOff}" rx="15" ry="18" fill="#274A50" stroke="#E6FFFB" stroke-width="2.4"/>
+      <path d="M 194,${176+yOff} C 202,${172+yOff} 214,${172+yOff} 222,${176+yOff} L 220,${219+yOff} C 213,${224+yOff} 203,${224+yOff} 196,${219+yOff} Z" fill="${muscleCol}" stroke="#FFD6D6" stroke-width="2.1"/>
+      <path d="M 197,${223+yOff} C 177,${224+yOff} 152,235 137,248 C 133,252 136,260 145,261 C 164,262 187,250 205,${237+yOff} Z" fill="${muscleCol}" stroke="#FFD6D6" stroke-width="2.1"/>
     `;
   }
 }
