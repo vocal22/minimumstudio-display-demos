@@ -137,22 +137,73 @@
   }
   .h-card:hover { background: rgba(36, 54, 88, 0.82); border-color: #38BDF8; transform: translateY(-1px); }
 
-  /* Ring Fit Style Weekly RPG Level & Muscle Levels Overlay */
+  /* Pure-Black Waveguide Workout Record, Exercise Log & Body-Part Levels Overlay */
   #levels-overlay {
-    background: linear-gradient(165deg, rgba(13, 21, 38, 0.98), rgba(8, 13, 24, 0.98));
-    border-radius: 22px; border: 2.2px solid #FACC15; padding: 13px 15px; gap: 8px;
+    background: #05080F;
+    border-radius: 22px; border: 2.2px solid #FF7A1A; padding: 10px 13px; gap: 6px;
+    box-shadow: inset 0 0 28px rgba(255, 122, 26, 0.08);
   }
-  .lv-hero {
-    display: flex; align-items: center; justify-content: space-between;
-    background: linear-gradient(135deg, rgba(250, 204, 21, 0.20), rgba(234, 88, 12, 0.18));
-    border: 1.6px solid rgba(250, 204, 21, 0.65); border-radius: 16px; padding: 9px 13px;
+  .rec-tabs { display: flex; gap: 6px; }
+  .rec-tab {
+    flex: 1; padding: 5px 8px; border-radius: 99px; font-size: 12px; font-weight: 900;
+    background: rgba(255,255,255,0.08); border: 1.4px solid rgba(255,255,255,0.18);
+    color: #CBD5E1; cursor: pointer; font-family: inherit; text-align: center; white-space: nowrap;
   }
-  .lv-rows { display: flex; flex-direction: column; gap: 7px; flex: 1; justify-content: center; }
-  .lv-row {
-    background: rgba(255,255,255,0.055); border: 1.4px solid rgba(255,255,255,0.15);
-    border-radius: 13px; padding: 7px 11px;
+  .rec-tab.active {
+    background: linear-gradient(90deg, #FF7A1A, #E8550C);
+    border-color: #FFB26B; color: #FFFFFF; box-shadow: 0 0 12px rgba(255, 122, 26, 0.38);
   }
-  .lv-bar-bg { width: 100%; height: 8px; border-radius: 4px; background: rgba(0,0,0,0.5); margin-top: 5px; overflow: hidden; }
+  .rec-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; overflow: hidden; }
+  .rf-pill-hdr {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(90deg, #E86A17, #C2490A); color: #FFF;
+    font-size: 12.2px; font-weight: 900; padding: 3px 12px; border-radius: 99px;
+    border: 1px solid rgba(255, 188, 125, 0.55);
+  }
+  .rf-metrics-box {
+    background: #090E1A; border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 16px; padding: 8px 11px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .rf-3col { display: grid; grid-template-columns: 1.08fr 1.16fr 1.06fr; gap: 7px; align-items: center; }
+  .rf-stat {
+    background: rgba(255,255,255,0.035); border-radius: 11px; padding: 5px 8px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .rf-stat-lbl {
+    display: inline-block; font-size: 10.6px; font-weight: 800; color: #CBD5E1;
+    background: rgba(255,255,255,0.12); padding: 1.5px 8px; border-radius: 99px; margin-bottom: 3px;
+  }
+  .rf-stat-val { font-size: 20px; font-weight: 900; color: #FFFFFF; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; line-height: 1.1; }
+  .rf-stat-val small { font-size: 12.5px; font-weight: 800; color: #FDBA74; margin-left: 1px; }
+  .rf-goal-fit {
+    font-size: 11.8px; font-weight: 900; color: #FDBA74; text-align: center;
+    background: rgba(234, 88, 12, 0.15); border: 1px solid rgba(251, 146, 60, 0.42);
+    border-radius: 10px; padding: 4px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rf-split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 8px; flex: 1; min-height: 0; }
+  .rf-pane {
+    background: #090E1A; border: 1.4px solid rgba(255,255,255,0.13);
+    border-radius: 15px; padding: 7px 9px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .rf-move-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 4px 8px; border-radius: 99px; font-size: 12.2px; font-weight: 800; color: #F1F5F9;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .rf-move-row.top {
+    background: linear-gradient(90deg, #FF6B1A, #E8550C); color: #FFFFFF;
+    border-bottom: none; box-shadow: 0 2px 8px rgba(255, 107, 26, 0.35);
+  }
+  .rf-pose-dot {
+    width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.92);
+    color: #0F172A; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .rf-date-row {
+    background: #090E1A; border: 1.4px solid rgba(255,255,255,0.14); border-radius: 13px;
+    padding: 6px 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .rf-date-row.sel { border-color: #FF7A1A; background: rgba(255, 107, 26, 0.14); }
+  .lv-bar-bg { width: 100%; height: 6.5px; border-radius: 4px; background: rgba(255,255,255,0.12); margin-top: 3px; overflow: hidden; }
   .lv-bar-fg { height: 100%; border-radius: 4px; }
 
   /* Baseball Batting Machine Trajectory & Swing Timing Overlay */
@@ -274,11 +325,11 @@
     <div class="h-grid" id="home-grid"></div>
   </div>
 
-  <!-- Ring Fit Style Weekly Fitness RPG Level & Muscle Levels Dashboard -->
+  <!-- Pure-Black Waveguide Workout Summary, Exercise/Date Log & Body-Part Levels Dashboard -->
   <div id="levels-overlay">
-    <div class="lv-hero" id="lv-hero"></div>
-    <div class="lv-rows" id="lv-rows"></div>
-    <div style="font-size:12px;font-weight:800;color:#93C5FD;text-align:center;" id="lv-foot">🔒 모든 운동 레벨과 목표치 기록은 서버 전송 없이 내 기기 로컬에만 저장됩니다</div>
+    <div class="rec-tabs" id="rec-tabs"></div>
+    <div class="rec-body" id="rec-body"></div>
+    <div style="font-size:11.2px;font-weight:800;color:#94A3B8;text-align:center;" id="lv-foot">※ 소비 칼로리는 활동 시간·부하 기반 추정치이며, 모든 운동 로그는 기기 로컬에만 저장됩니다</div>
   </div>
 
   <!-- Baseball Batting Machine Trajectory, Speed (km/h) & Swing Timing Overlay -->
@@ -308,7 +359,7 @@
     </div>
   </div>
   <div class="sp-desc">
-    <b>로컬 전용 맞춤 운동 가이드:</b> 내 목표(<b>근육맨 · 탄탄한 몸 · 바른 체형</b>)를 기기 로컬에만 저장하고, <b>3D 타겟 근육 발광((●)) + 음성 숫자 카운트(“하나! ~ 열!”) + 부위별 주간 레벨(복근·근력)</b>까지 혼자서도 바른 자세로 운동할 수 있게 돕습니다.
+    <b>로컬 전용 맞춤 운동 가이드 &amp; 운동 로그:</b> 내 목표(<b>탄탄한 몸 · 근육맨 · 바른 체형</b>)와 <b>순수 활동 시간 · 소비 칼로리(kcal) · 동작별 수행 횟수 · 날짜별 운동 로그 · 부위별 레벨</b>을 외부 서버 없이 내 기기 로컬에만 기록합니다.
   </div>
 
   <div class="sound-bar">
@@ -321,13 +372,13 @@
   </div>
 
   <div>
-    <div class="sec-lbl"><span>운동 카테고리 & 확장 비전 선택:</span></div>
+    <div class="sec-lbl"><span>운동 카테고리 &amp; 운동 기록 데이터 확인:</span></div>
     <div class="q-grid">
       <button class="qbtn" style="border-color:#C084FC" data-cat="0">🟣 1. 직장인 스트레칭 (목·어깨)</button>
       <button class="qbtn" style="border-color:#34D399" data-cat="1">🟢 2. 요가 (상체 확장 · 플랭크)</button>
       <button class="qbtn" style="border-color:#38BDF8" data-cat="2">🔵 3. 명상 (복식호흡 + 힐링 음악)</button>
       <button class="qbtn" style="border-color:#FBBF24" data-cat="3">🟠 4. 헬스 (풀 스쿼트 · 어깨 레이즈)</button>
-      <button class="qbtn" style="border-color:#FACC15" id="btn-levels">🏆 5. 주간 레벨 (복근·근력·목표)</button>
+      <button class="qbtn" style="border-color:#FF7A1A" id="btn-levels">📊 5. 오늘의 결과 · 운동 로그 · 레벨</button>
       <button class="qbtn" style="border-color:#22D3EE" id="btn-batting">⚾ 6. 야구 배팅 머신 (궤적·구속)</button>
     </div>
   </div>
@@ -340,7 +391,7 @@
       <button class="cbtn" id="jmp-succ">② 성공!</button>
       <button class="cbtn" id="jmp-work">③ 본 운동</button>
       <button class="cbtn" id="jmp-rep">+1회 카운트</button>
-      <button class="cbtn" id="jmp-lv">🏆 레벨업</button>
+      <button class="cbtn" id="jmp-lv">📊 결과·로그</button>
     </div>
   </div>
 
@@ -1135,17 +1186,49 @@ function renderSegBar(repNow, isTutorial) {
   row.innerHTML = html;
 }
 
-// ==================== PERSONAL GOALS (LOCAL-ONLY STORAGE), WEEKLY RPG LEVELS & BATTING VISION ====================
+// ==================== PERSONAL GOALS, WORKOUT RECORDS / LOGS (LOCAL-ONLY) & BATTING VISION ====================
 let demoLang = "ko"; // "ko" | "en"
+let recordTab = "summary"; // "summary" | "log" | "levels"
+let selectedDateIdx = 0;
+let sessionActiveSec = 0;
+let sessionKcal = 0;
+let sessionReps = 0;
+
 const GOALS = [
-  { id: "toned",  ko: "✨ 탄탄한 몸", en: "✨ Toned Core",   pct: 82, focusKo: "복근·코어 밸런스 & 전신 탄력", focusEn: "Core Balance & Full-Body Tone" },
-  { id: "muscle", ko: "💪 근육맨",    en: "💪 Muscle Build", pct: 76, focusKo: "상·하체 고중량 근력 집중",    focusEn: "Upper & Lower Strength Hypertrophy" },
-  { id: "posture",ko: "🌿 바른 체형", en: "🌿 Clean Posture",pct: 88, focusKo: "직장인 거북목·승모근 교정",   focusEn: "Desk Neck & Trapezius Alignment" }
+  {
+    id: "toned", ko: "✨ 탄탄한 몸", en: "✨ Toned Core", pct: 82,
+    focusKo: "복근·코어 밸런스 & 전신 탄력", focusEn: "Core Balance & Full-Body Tone",
+    fitMsgKo: "「탄탄한 몸 · 코어 강화」가 목표라면 안성맞춤! 지금 이 페이스를 유지합시다!!",
+    fitMsgEn: "Ideal intensity for [Toned Core & Stamina]! Keep this exact rhythm going!!"
+  },
+  {
+    id: "muscle", ko: "💪 근육맨", en: "💪 Muscle Build", pct: 76,
+    focusKo: "상·하체 고중량 근력 집중", focusEn: "Upper & Lower Strength Hypertrophy",
+    fitMsgKo: "「근육맨 · 상하체 근비대」 목표에 안성맞춤! 타겟 근육 수축 템포가 훌륭합니다!!",
+    fitMsgEn: "Spot-on load for [Muscle Build & Strength]! Target muscle time-under-tension is locked in!!"
+  },
+  {
+    id: "posture", ko: "🌿 바른 체형", en: "🌿 Clean Posture", pct: 88,
+    focusKo: "직장인 거북목·승모근 교정", focusEn: "Desk Neck & Trapezius Alignment",
+    fitMsgKo: "「바른 체형 · 경추·승모근 교정」 목표에 안성맞춤! 어깨 긴장이 깔끔하게 풀렸습니다!!",
+    fitMsgEn: "Perfect cadence for [Clean Posture & Neck Relief]! Cervical alignment stayed upright!!"
+  }
 ];
+
+const CAT_KCAL_PER_SEC = [0.062, 0.088, 0.036, 0.148]; // Stretch, Yoga, Meditation, Gym Strength
+
+function defaultTodayMoves() {
+  return [
+    { key: "gym_0", icon: "🏋️", ko: "풀 스쿼트",           en: "Full Air Squat",        reps: 30 },
+    { key: "gym_1", icon: "💪", ko: "덤벨 숄더 레이즈",     en: "Front Shoulder Raises", reps: 20 },
+    { key: "yog_0", icon: "🧘", ko: "모닝 상체 요가 플로우", en: "Morning Yoga Flow",     reps: 25 },
+    { key: "off_0", icon: "🟣", ko: "목·어깨 이완 스트레칭", en: "Neck & Trap Stretch",   reps: 20 }
+  ];
+}
 
 function loadLocalProfile() {
   try {
-    const s = JSON.parse(localStorage.getItem("pulseform_local_v2") || "{}");
+    const s = JSON.parse(localStorage.getItem("pulseform_local_v3") || "{}");
     return {
       goalId: s.goalId || "toned",
       totalLv: s.totalLv || 14,
@@ -1153,21 +1236,113 @@ function loadLocalProfile() {
       strLv: s.strLv || 16,
       flexLv: s.flexLv || 15,
       calmLv: s.calmLv || 11,
-      streak: s.streak || 5
+      streak: s.streak || 5,
+      loadLv: s.loadLv || 18,
+      intensityPct: s.intensityPct || 86,
+      titleKo: s.titleKo || "꾸준한 코어 장인",
+      titleEn: s.titleEn || "Core Balance Master",
+      todaySec: typeof s.todaySec === "number" ? s.todaySec : 1487,   // 24분 47초
+      todayKcal: typeof s.todayKcal === "number" ? s.todayKcal : 164.96,
+      todayMoves: Array.isArray(s.todayMoves) && s.todayMoves.length ? s.todayMoves : defaultTodayMoves()
     };
   } catch (e) {
-    return { goalId: "toned", totalLv: 14, absLv: 12, strLv: 16, flexLv: 15, calmLv: 11, streak: 5 };
+    return {
+      goalId: "toned", totalLv: 14, absLv: 12, strLv: 16, flexLv: 15, calmLv: 11,
+      streak: 5, loadLv: 18, intensityPct: 86, titleKo: "꾸준한 코어 장인", titleEn: "Core Balance Master",
+      todaySec: 1487, todayKcal: 164.96, todayMoves: defaultTodayMoves()
+    };
   }
 }
 let localProf = loadLocalProfile();
 function saveLocalProfile() {
-  try { localStorage.setItem("pulseform_local_v2", JSON.stringify(localProf)); } catch (e) {}
+  try { localStorage.setItem("pulseform_local_v3", JSON.stringify(localProf)); } catch (e) {}
+}
+
+function fmtActiveHMS(sec) {
+  const s = Math.max(0, Math.round(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
+function fmtActiveWords(sec, en) {
+  const s = Math.max(0, Math.round(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return en ? `${m}<small>m</small> ${String(r).padStart(2, "0")}<small>s</small>`
+            : `${m}<small>분</small> ${String(r).padStart(2, "0")}<small>초</small>`;
+}
+
+function fmtKcalRich(kcal) {
+  const fixed = Math.max(0, kcal).toFixed(2);
+  const [intP, decP] = fixed.split(".");
+  return `${intP}<small>.${decP}kcal</small>`;
+}
+
+function recordCompletedRep() {
+  const mapKeys = [
+    ["off_0", "off_0"],
+    ["yog_0", "yog_0"],
+    ["off_0", "off_0"],
+    ["gym_0", "gym_1"]
+  ];
+  const mk = (mapKeys[catIdx] && mapKeys[catIdx][subMotionIdx]) || "gym_0";
+  const found = localProf.todayMoves.find(m => m.key === mk);
+  if (found) found.reps += 1;
+  sessionReps += 1;
+  saveLocalProfile();
+}
+
+function getDateLogs() {
+  const todayTotalReps = localProf.todayMoves.reduce((a, b) => a + b.reps, 0);
+  return [
+    {
+      dateKo: "12/18(금) 오늘", dateEn: "12/18 (Fri) Today",
+      sec: localProf.todaySec, kcal: localProf.todayKcal, totalReps: todayTotalReps,
+      moves: localProf.todayMoves
+    },
+    {
+      dateKo: "12/17(목)", dateEn: "12/17 (Thu)",
+      sec: 943, kcal: 98.50, totalReps: 60,
+      moves: [
+        { icon: "🏋️", ko: "풀 스쿼트", en: "Full Air Squat", reps: 25 },
+        { icon: "🧘", ko: "요가 코어 플랭크", en: "Yoga Core Plank", reps: 20 },
+        { icon: "🟣", ko: "목·어깨 이완 스트레칭", en: "Neck & Trap Stretch", reps: 15 }
+      ]
+    },
+    {
+      dateKo: "12/16(수)", dateEn: "12/16 (Wed)",
+      sec: 1150, kcal: 135.10, totalReps: 80,
+      moves: [
+        { icon: "💪", ko: "덤벨 숄더 레이즈", en: "Front Shoulder Raises", reps: 30 },
+        { icon: "🏋️", ko: "풀 스쿼트", en: "Full Air Squat", reps: 30 },
+        { icon: "🧘", ko: "모닝 상체 요가 플로우", en: "Morning Yoga Flow", reps: 20 }
+      ]
+    }
+  ];
 }
 
 window.setPersonalGoal = function(gid) {
   localProf.goalId = gid;
   saveLocalProfile();
   updateFlowUI();
+};
+
+window.setRecordTab = function(tab) {
+  recordTab = tab;
+  renderWeeklyLevels();
+};
+
+window.cycleRecordTab = function() {
+  const order = ["summary", "log", "levels"];
+  recordTab = order[(order.indexOf(recordTab) + 1) % order.length];
+  updateFlowUI();
+};
+
+window.selectLogDate = function(idx) {
+  selectedDateIdx = idx;
+  renderWeeklyLevels();
 };
 
 function currentGoalObj() {
@@ -1189,37 +1364,169 @@ function renderGoalChips() {
 function renderWeeklyLevels() {
   const g = currentGoalObj();
   const en = demoLang === "en";
-  document.getElementById("lv-hero").innerHTML = `
-    <div>
-      <div style="font-size:12.5px;font-weight:900;color:#FDE047;">${en ? `🔥 ${localProf.streak}-DAY STREAK · GOAL: ${g.en} (${g.pct}%)` : `🔥 ${localProf.streak}일 연속 달성 · 내 목표: ${g.ko} (달성도 ${g.pct}%)`}</div>
-      <div style="font-size:23px;font-weight:900;color:#FFFFFF;margin-top:2px;">${en ? `🏆 Weekly Fitness Lv.${localProf.totalLv}` : `🏆 이번 주 운동 레벨 Lv.${localProf.totalLv}`}</div>
-    </div>
-    <div style="text-align:right;">
-      <div style="font-size:13px;font-weight:900;color:#86EFAC;background:rgba(34,197,94,0.22);border:1.4px solid #4ADE80;padding:4px 11px;border-radius:99px;">+145 XP UP!</div>
-      <div style="font-size:11.5px;font-weight:800;color:#CBD5E1;margin-top:4px;">1,240 / 1,500 XP</div>
-    </div>
-  `;
-  const rows = [
-    { name: en ? "🔥 Abs & Core Level" : "🔥 복근 · 코어 레벨", lv: localProf.absLv, pct: 84, delta: "+30 XP ▲", col: "#FB7185", tag: "" },
-    { name: en ? "💪 Strength Level (Legs & Upper)" : "💪 근력 레벨 (하체·상체)", lv: localProf.strLv, pct: 94, delta: en ? "★ LEVEL UP! +55 XP" : "★ LEVEL UP! +55 XP", col: "#FACC15", tag: "lvup" },
-    { name: en ? "🧘 Yoga & Neck Mobility Level" : "🧘 요가 · 목·어깨 유연성 레벨", lv: localProf.flexLv, pct: 79, delta: "+35 XP ▲", col: "#34D399", tag: "" },
-    { name: en ? "🫧 Breath & Calm Focus Level" : "🫧 호흡 · 명상 밸런스 레벨", lv: localProf.calmLv, pct: 72, delta: "+25 XP ▲", col: "#38BDF8", tag: "" }
+  const logs = getDateLogs();
+  const today = logs[0];
+
+  const tabsEl = document.getElementById("rec-tabs");
+  const bodyEl = document.getElementById("rec-body");
+  if (!tabsEl || !bodyEl) return;
+
+  const tabDefs = [
+    { id: "summary", ko: "📊 오늘의 운동 결과", en: "📊 Today's Result" },
+    { id: "log",     ko: "📋 날짜·동작 로그",   en: "📋 Workout Log" },
+    { id: "levels",  ko: "🏆 강도·레벨·칭호",   en: "🏆 Load & Levels" }
   ];
-  document.getElementById("lv-rows").innerHTML = rows.map(r => `
-    <div class="lv-row" style="${r.tag === 'lvup' ? 'border-color:#FACC15;background:rgba(250,204,21,0.10);' : ''}">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:14.5px;font-weight:900;color:#FFF;">${r.name}</span>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:12px;font-weight:900;color:${r.tag === 'lvup' ? '#FDE047' : '#86EFAC'};">${r.delta}</span>
-          <span style="font-size:16px;font-weight:900;color:${r.col};">Lv.${r.lv}</span>
+  tabsEl.innerHTML = tabDefs.map(t => `
+    <button class="rec-tab ${recordTab === t.id ? 'active' : ''}" onclick="window.setRecordTab('${t.id}')">
+      ${en ? t.en : t.ko}
+    </button>
+  `).join("");
+
+  const lvRows = [
+    { name: en ? "💪 Strength (Legs·Upper)" : "💪 상·하체 근력", lv: localProf.strLv, pct: 94, badge: "★UP", col: "#FACC15" },
+    { name: en ? "🔥 Abs & Core"            : "🔥 복근 · 코어",  lv: localProf.absLv, pct: 84, badge: "+30", col: "#FB7185" },
+    { name: en ? "🧘 Yoga & Mobility"       : "🧘 요가 · 유연성", lv: localProf.flexLv, pct: 79, badge: "+35", col: "#34D399" },
+    { name: en ? "🫧 Breath & Calm"         : "🫧 호흡 · 명상",  lv: localProf.calmLv, pct: 72, badge: "+25", col: "#38BDF8" }
+  ];
+
+  if (recordTab === "summary") {
+    const sortedMoves = [...today.moves].sort((a, b) => b.reps - a.reps);
+    bodyEl.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <span class="rf-pill-hdr">${en ? "TODAY'S WORKOUT RESULT" : "오늘의 운동 결과"}</span>
+        <span style="font-size:11.8px;font-weight:900;color:#FDE047;">
+          🏅 ${en ? `${localProf.titleEn} · Load ${localProf.loadLv}` : `칭호: ${localProf.titleKo} · 운동 부하 ${localProf.loadLv}`}
+        </span>
+      </div>
+
+      <div class="rf-metrics-box">
+        <div class="rf-3col">
+          <div class="rf-stat">
+            <span class="rf-stat-lbl">⏱ ${en ? "Active Time" : "총 활동 시간"}</span>
+            <div class="rf-stat-val">${fmtActiveWords(today.sec, en)}</div>
+          </div>
+          <div class="rf-stat">
+            <span class="rf-stat-lbl">🔥 ${en ? "Est. Burned" : "총 소비 칼로리"}</span>
+            <div class="rf-stat-val">${fmtKcalRich(today.kcal)}</div>
+          </div>
+          <div class="rf-stat">
+            <span class="rf-stat-lbl">💪 ${en ? "Reps · Intensity" : "총 수행 · 강도"}</span>
+            <div class="rf-stat-val" style="font-size:18px;white-space:nowrap;">${today.totalReps}<small style="color:#FFF;">${en ? " reps" : "회"}</small><small style="color:#FDBA74;"> · ${en ? `${localProf.intensityPct}%` : `강한 ${localProf.intensityPct}%`}</small></div>
+          </div>
+        </div>
+        <div class="rf-goal-fit">${en ? g.fitMsgEn : g.fitMsgKo}</div>
+      </div>
+
+      <div class="rf-split">
+        <div class="rf-pane">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <span style="font-size:11.8px;font-weight:900;color:#FDBA74;">${en ? "📋 Today's Move Log" : "📋 오늘 수행 동작 로그"}</span>
+            <span style="font-size:11px;font-weight:800;color:#94A3B8;">${en ? `${today.totalReps} reps` : `총 ${today.totalReps}회`}</span>
+          </div>
+          ${sortedMoves.slice(0, 4).map((m, idx) => `
+            <div class="rf-move-row ${idx === 0 ? 'top' : ''}">
+              <span style="display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">
+                <span class="rf-pose-dot">${m.icon}</span>
+                <span>${en ? m.en : m.ko}</span>
+              </span>
+              <span style="font-weight:900;white-space:nowrap;">${m.reps}${en ? " reps" : "회"}${idx === 0 ? " ‹" : ""}</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="rf-pane">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+            <span style="font-size:11.8px;font-weight:900;color:#FDE047;">🏆 ${en ? `Weekly Lv.${localProf.totalLv}` : `이번 주 Lv.${localProf.totalLv}`}</span>
+            <span style="font-size:10.8px;font-weight:900;color:#86EFAC;">🔥 ${en ? `${localProf.streak}d Streak` : `${localProf.streak}일 연속`}</span>
+          </div>
+          ${lvRows.map(r => `
+            <div style="padding:2px 0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.6px;font-weight:900;">
+                <span style="color:#F8FAFC;">${r.name}</span>
+                <span style="color:${r.col};">Lv.${r.lv} <small style="color:#FDE047;">${r.badge}</small></span>
+              </div>
+              <div class="lv-bar-bg"><div class="lv-bar-fg" style="width:${r.pct}%;background:${r.col};"></div></div>
+            </div>
+          `).join("")}
         </div>
       </div>
-      <div class="lv-bar-bg"><div class="lv-bar-fg" style="width:${r.pct}%;background:${r.col};"></div></div>
-    </div>
-  `).join("");
+    `;
+  } else if (recordTab === "log") {
+    const selLog = logs[selectedDateIdx] || logs[0];
+    bodyEl.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span class="rf-pill-hdr">${en ? "DAILY WORKOUT LOG" : "날짜별 운동 로그"}</span>
+        <span style="font-size:11.5px;font-weight:800;color:#CBD5E1;">${en ? "Tap a date for per-move reps" : "날짜 선택 시 상세 동작 횟수 표시"}</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        ${logs.map((L, idx) => `
+          <div class="rf-date-row ${idx === selectedDateIdx ? 'sel' : ''}" onclick="window.selectLogDate(${idx})">
+            <div style="font-size:12.8px;font-weight:900;color:${idx === selectedDateIdx ? '#FDBA74' : '#FFF'};min-width:94px;">
+              ${en ? L.dateEn : L.dateKo}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1.15fr 0.8fr;gap:8px;flex:1;text-align:right;font-variant-numeric:tabular-nums;">
+              <div><span style="font-size:10px;color:#94A3B8;display:block;">${en ? "Active Time" : "활동 시간"}</span><b style="font-size:13.5px;">${fmtActiveHMS(L.sec)}</b></div>
+              <div><span style="font-size:10px;color:#94A3B8;display:block;">${en ? "Est. Burned" : "소비 칼로리"}</span><b style="font-size:13.5px;color:#FDBA74;">${L.kcal.toFixed(2)}kcal</b></div>
+              <div><span style="font-size:10px;color:#94A3B8;display:block;">${en ? "Total Reps" : "수행 횟수"}</span><b style="font-size:13.5px;color:#86EFAC;">${L.totalReps}${en ? "" : "회"}</b></div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="rf-pane" style="flex:1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+          <span style="font-size:12px;font-weight:900;color:#FDBA74;">${en ? `${selLog.dateEn} · Exercise Breakdown` : `${selLog.dateKo} · 종목별 수행 횟수`}</span>
+          <span style="font-size:11px;font-weight:800;color:#93C5FD;">${en ? `Load Lv.${localProf.loadLv}` : `운동 부하 ${localProf.loadLv}`}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          ${selLog.moves.slice(0, 4).map((m, idx) => `
+            <div class="rf-move-row ${idx === 0 ? 'top' : ''}">
+              <span style="display:flex;align-items:center;gap:7px;">
+                <span class="rf-pose-dot">${m.icon}</span>
+                <span>${en ? m.en : m.ko}</span>
+              </span>
+              <span style="font-weight:900;">${m.reps}${en ? " reps" : "회"}${idx === 0 ? " ‹" : ""}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  } else {
+    bodyEl.innerHTML = `
+      <div class="rf-metrics-box" style="text-align:center;padding:9px 12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="rf-pill-hdr">${en ? "WORKOUT INTENSITY & LOAD" : "운동 강도 · 목표 적합도"}</span>
+          <span style="font-size:12.2px;font-weight:900;color:#FDE047;">${en ? `Exercise Load Lv.${localProf.loadLv} · Goal ${g.pct}%` : `운동 부하 ${localProf.loadLv} · 목표 달성도 ${g.pct}%`}</span>
+        </div>
+        <div style="font-size:23px;font-weight:900;color:#FFFFFF;margin:3px 0;">
+          🔥 ${en ? `Strong Workout (${localProf.intensityPct}%)` : `강한 운동 (${localProf.intensityPct}%)`}
+          <span style="font-size:13.5px;color:#86EFAC;margin-left:8px;">🏆 Lv.${localProf.totalLv}</span>
+        </div>
+        <div class="rf-goal-fit">${en ? g.fitMsgEn : g.fitMsgKo}</div>
+      </div>
+
+      <div class="rf-pane" style="flex:1;gap:5px;">
+        ${lvRows.map(r => `
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;">
+              <span>${r.name}</span>
+              <span style="color:${r.col};">Lv.${r.lv} <small style="color:#FDE047;">${r.badge}</small></span>
+            </div>
+            <div class="lv-bar-bg" style="height:8px;"><div class="lv-bar-fg" style="width:${r.pct}%;background:${r.col};"></div></div>
+          </div>
+        `).join("")}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px solid rgba(255,255,255,0.1);font-size:11.6px;font-weight:800;color:#FDE047;">
+          <span>🏅 ${en ? "Earned Titles:" : "획득 칭호:"}</span>
+          <span>${en ? "Core Balance Master · After-Work Squat Pro · Clean Neck" : "꾸준한 코어 장인 · 퇴근길 스쿼트 마스터 · 바른 목 정렬러"}</span>
+        </div>
+      </div>
+    `;
+  }
+
   document.getElementById("lv-foot").textContent = en
-    ? "🔒 Saved 100% locally on your device — zero server upload required"
-    : "🔒 모든 운동 레벨과 목표치 기록은 서버 전송 없이 내 기기 로컬에만 저장됩니다";
+    ? "* Calories are active-time & load estimates. All workout logs stay 100% local on your device."
+    : "※ 소비 칼로리는 활동 시간·부하 기반 추정치이며, 모든 운동 로그는 기기 로컬에만 저장됩니다";
 }
 
 let batPhaseMode = "auto"; // "auto" | "late" | "perfect"
@@ -1420,21 +1727,21 @@ function updateFlowUI() {
   if (flowState === "home") {
     document.getElementById("jmp-home")?.classList.add("active");
     document.getElementById("htext").textContent = en ? "PulseForm · Local Personal Coach" : `PulseForm · ${gObj.ko} 가이드`;
-    hpill.textContent = en ? "🔒 Local-Only · 3-Min" : "🔒 로컬 저장 · 예상 3분";
+    hpill.textContent = en ? `🔥 ${localProf.todayKcal.toFixed(1)}kcal · Local` : `🔥 오늘 ${localProf.todayKcal.toFixed(1)}kcal · 로컬`;
     renderHomeCards();
     btns.innerHTML = `
-      <button class="v-btn primary" onclick="window.selectCategory(${catIdx})">${cat.title} 시작 ›</button>
-      <button class="v-btn" onclick="window.openWeeklyLevels()">${en ? "🏆 Weekly Levels" : "🏆 주간 레벨 보기"}</button>
+      <button class="v-btn primary" onclick="window.selectCategory(${catIdx})">${cat.title} ${en ? "Start ›" : "시작 ›"}</button>
+      <button class="v-btn" onclick="window.openWeeklyLevels('summary')">${en ? "📊 Workout Log" : "📊 운동 결과 · 로그"}</button>
     `;
   } else if (flowState === "levels") {
     document.getElementById("jmp-lv")?.classList.add("active");
-    vp.style.setProperty("--theme-main", "#FACC15");
-    document.getElementById("htext").textContent = en ? "🏆 Weekly Fitness & Muscle Levels" : "🏆 이번 주 운동 · 부위별 레벨";
-    hpill.textContent = en ? "🔒 Device-Local Only" : "🔒 기기 로컬 전용 저장";
+    vp.style.setProperty("--theme-main", "#FF7A1A");
+    document.getElementById("htext").textContent = en ? "📊 Workout Result · Exercise Log" : "📊 오늘의 운동 결과 · 운동 로그";
+    hpill.textContent = en ? "🔒 Device-Local Log" : "🔒 기기 로컬 전용 기록";
     renderWeeklyLevels();
     btns.innerHTML = `
-      <button class="v-btn primary" onclick="window.openHome()">${en ? "🎯 Goal & Course Select" : "🎯 내 목표 · 코스 선택"}</button>
-      <button class="v-btn" onclick="window.openBattingMode('auto')">${en ? "⚾ Batting Timing Beta ›" : "⚾ 배팅 머신 코칭 보기 ›"}</button>
+      <button class="v-btn primary" onclick="window.cycleRecordTab()">${en ? "🔄 Switch Tab (Result / Log / Lv)" : "🔄 기록 탭 전환 (결과·로그·레벨)"}</button>
+      <button class="v-btn" onclick="window.openHome()">${en ? "🎯 Goal & Courses" : "🎯 목표 · 코스 선택"}</button>
     `;
   } else if (flowState === "batting") {
     vp.style.setProperty("--theme-main", "#38BDF8");
@@ -1443,7 +1750,7 @@ function updateFlowUI() {
     drawBattingCanvas(0.016);
     btns.innerHTML = `
       <button class="v-btn primary" onclick="window.cycleBattingJudge()">${en ? "⚾ Next Pitch (Late ↔ Perfect)" : "⚾ 투구 피드백 전환 (늦음 ↔ 정타!)"}</button>
-      <button class="v-btn" onclick="window.openWeeklyLevels()">${en ? "🏆 Weekly Levels" : "🏆 주간 레벨"}</button>
+      <button class="v-btn" onclick="window.openWeeklyLevels('summary')">${en ? "📊 Workout Log" : "📊 운동 결과 · 로그"}</button>
     `;
   } else if (flowState === "tutorial") {
     document.getElementById("jmp-tut").classList.add("active");
@@ -1483,21 +1790,21 @@ function updateFlowUI() {
     const altBtn = cat.motions.length > 1
       ? `<button class="v-btn" onclick="window.switchSubMotion()">${en ? "Switch Pose" : `동작 전환 (${cat.motions[(subMotionIdx+1)%cat.motions.length].label})`}</button>`
       : `<button class="v-btn" onclick="window.togglePause()">${timerPaused ? (en ? "▶ Resume" : "▶ 타이머 재개") : (en ? "⏸ Pause" : "⏸ 일시정지")}</button>`;
-    btns.innerHTML = `${altBtn}<button class="v-btn" onclick="window.openWeeklyLevels()">${en ? "🏆 Levels" : "🏆 주간 레벨"}</button>`;
+    btns.innerHTML = `${altBtn}<button class="v-btn" onclick="window.openWeeklyLevels('summary')">${en ? "📊 Result & Log" : "📊 결과 · 로그"}</button>`;
   } else if (flowState === "set_rest") {
     hpill.textContent = `⏱️ 남은 시간 ${formatMMSS(remainSec)}`;
-    document.getElementById("m-icon").textContent = "😮‍💨";
-    document.getElementById("m-title").textContent = `${currentSet - 1}세트(10회) 완료!`;
-    document.getElementById("m-desc").innerHTML = `어깨 힘을 빼고 깊게 숨을 고르세요.<br/>잠시 후 <b>${currentSet} / 3세트 (하나~열 카운트)</b>로 이어집니다.`;
-    document.getElementById("m-badge").textContent = `남은 세트: ${4 - currentSet}세트 · 호흡을 편안히 정돈하세요`;
+    document.getElementById("m-icon").textContent = "🔥";
+    document.getElementById("m-title").textContent = `${currentSet - 1}세트(10회) 누적 기록`;
+    document.getElementById("m-desc").innerHTML = `⏱ 활동 시간 <b>+${Math.floor(sessionActiveSec/60)}분 ${String(Math.round(sessionActiveSec%60)).padStart(2,"0")}초</b> · 🔥 소비 칼로리 <b>+${sessionKcal.toFixed(2)}kcal</b><br/>어깨 힘을 빼고 숨을 고른 뒤 <b>${currentSet} / 3세트</b>로 이어집니다.`;
+    document.getElementById("m-badge").textContent = `이번 세션 수행 +${sessionReps}회 · 소비 칼로리는 추정 수치입니다`;
     btns.innerHTML = `<button class="v-btn primary" onclick="window.resumeNextSet()">${currentSet}세트 바로 시작 ›</button>`;
   } else if (flowState === "complete") {
     hpill.textContent = "✓ 3분 코스 완주!";
     document.getElementById("m-icon").textContent = "🏆";
-    document.getElementById("m-title").textContent = "10회 × 3세트 완주 성공!";
-    document.getElementById("m-desc").innerHTML = `<b>${cat.fullTitle}</b> 총 30회 카운트와 호흡 가이드를 모두 마쳤습니다!<br/>타겟 근육 경험치 <b>+35 XP</b> · 연속 달성 기록이 유지됩니다.`;
-    document.getElementById("m-badge").textContent = "🔥 오늘의 3분 운동 클리어 · 스트릭 실드 충전 완료";
-    btns.innerHTML = `<button class="v-btn primary" onclick="window.openHome()">다른 운동 코스 해 보기 ›</button>`;
+    document.getElementById("m-title").textContent = "오늘의 루틴 누적 완료!";
+    document.getElementById("m-desc").innerHTML = `⏱ 활동 시간 <b>+${Math.max(2, Math.floor(sessionActiveSec/60))}분 ${String(Math.round((sessionActiveSec||174)%60)).padStart(2,"0")}초</b> · 🔥 소비 칼로리 <b>+${Math.max(25.50, sessionKcal).toFixed(2)}kcal</b> · 💪 <b>+30회</b><br/>모든 기록이 기기 로컬 운동 로그에 반영되었습니다.`;
+    document.getElementById("m-badge").textContent = `🔥 운동 강도: 강한 운동 (${localProf.intensityPct}%) · 스트릭 실드 충전`;
+    btns.innerHTML = `<button class="v-btn primary" onclick="window.openWeeklyLevels('summary')">📊 오늘의 운동 결과 · 로그 보기 ›</button><button class="v-btn" onclick="window.openHome()">코스 선택</button>`;
   }
 }
 
@@ -1543,6 +1850,9 @@ window.startMainWorkout = function() {
   currentSet = 1;
   currentRep = 1;
   remainSec = 180.0;
+  sessionActiveSec = 0;
+  sessionKcal = 0;
+  sessionReps = 0;
   timerPaused = false;
   beatStage = 0;
   window._breathClock = 0;
@@ -1565,6 +1875,15 @@ window.resumeNextSet = function() {
 window.advanceOneRep = function(announceManual = false) {
   ensureAudio();
   if (flowState !== "workout") window.startMainWorkout();
+  recordCompletedRep();
+  if (announceManual) {
+    sessionActiveSec += 3.2;
+    const burn = 3.2 * (CAT_KCAL_PER_SEC[catIdx] || 0.10);
+    sessionKcal += burn;
+    localProf.todaySec += 3.2;
+    localProf.todayKcal = Number((localProf.todayKcal + burn).toFixed(2));
+    saveLocalProfile();
+  }
   playTone(987.77, 1174.66, 0.14, 0.08, "sine", 0);
   if (currentRep < TARGET_REPS) {
     currentRep += 1;
@@ -1882,10 +2201,17 @@ window.stepDemo = function(dtSec) {
     }
   }
 
-  // Live 03:00 Countdown Timer during Main Workout
+  // Live 03:00 Countdown Timer + Pure Active Exercise Time & METs Calorie Accumulator
   if (flowState === "workout" && !timerPaused) {
     remainSec = Math.max(0, remainSec - dtSec);
-    document.getElementById("hpill").textContent = `⏱️ 남은 시간 ${formatMMSS(remainSec)} / 예상 3분`;
+    sessionActiveSec += dtSec;
+    const kcalDelta = dtSec * (CAT_KCAL_PER_SEC[catIdx] || 0.10);
+    sessionKcal += kcalDelta;
+    localProf.todaySec += dtSec;
+    localProf.todayKcal = Number((localProf.todayKcal + kcalDelta).toFixed(2));
+    document.getElementById("hpill").textContent = demoLang === "en"
+      ? `⏱️ ${formatMMSS(remainSec)} · 🔥 +${sessionKcal.toFixed(1)}kcal`
+      : `⏱️ 남은 ${formatMMSS(remainSec)} · 🔥 +${sessionKcal.toFixed(1)}kcal`;
   }
 
   // Synchronized Voice Number Counting + Rhythm Chimes across each Rep!
@@ -1978,12 +2304,13 @@ window.stepDemo = function(dtSec) {
   if (flowState === "batting") drawBattingCanvas(dtSec);
 };
 
-window.openWeeklyLevels = function() {
+window.openWeeklyLevels = function(tab = "summary") {
   ensureAudio();
+  recordTab = tab || "summary";
   flowState = "levels";
   playChime([523.25, 659.25, 783.99, 1046.5], 0.85);
   updateFlowUI();
-  speakKo("이번 주 운동 레벨 십사! 복근 레벨 십이, 근력 레벨 십육 레벨업! 모든 기록은 기기 로컬에만 안전하게 저장됩니다.", 1.06, true);
+  speakKo("오늘의 운동 결과입니다. 총 활동 시간 이십사 분 사십칠 초, 소비 칼로리 백육십사 점 구륙 칼로리, 강한 운동 팔십육 퍼센트 달성! 모든 운동 로그는 기기 로컬에만 안전하게 저장됩니다.", 1.06, true);
 };
 
 window.openBattingMode = function(mode = "auto") {
