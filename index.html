@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Minimum Studio · Meta Ray-Ban Display 600×600 Interactive Prototypes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 50% 20%, #112624 0%, #070E11 70%);
+    color: #F2FAF8;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px 20px;
+  }
+  .wrap { max-width: 860px; width: 100%; }
+  .eyebrow { color: #5EEBD4; font-size: 13px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 800; margin-bottom: 10px; }
+  .sub { color: #B8CECA; font-size: 15.5px; line-height: 1.5; margin-bottom: 26px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+  .card {
+    background: linear-gradient(160deg, #102221 0%, #0B1619 100%);
+    border: 1.5px solid rgba(94,235,212,0.35); border-radius: 20px; padding: 24px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    text-decoration: none; color: inherit; transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: #5EEBD4; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 800; color: #5EEBD4; background: rgba(94,235,212,0.14); padding: 4px 10px; border-radius: 99px; margin-bottom: 10px; }
+  .ct { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .cd { font-size: 14.5px; color: #C2D6D2; line-height: 1.48; }
+  .cta { display: inline-flex; align-items: center; justify-content: center; height: 44px; border-radius: 22px; background: rgba(94,235,212,0.22); border: 1.8px solid #5EEBD4; color: #FFF; font-weight: 800; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Minimum Studio Corp. · Meta Ray-Ban Display Web App RFP</div>
+  <h1>600×600 Interactive Display Prototypes</h1>
+  <p class="sub">Playable directly in your browser or the Meta Ray-Ban Display Simulator using the 6 supported controls (Arrow keys / D-pad Up·Down·Left·Right, Enter = Pinch Select, Esc/Backspace = Back). Built with dark-gradient monocular backgrounds (no pure #000000), ≥14sp centered typography, and resolution-independent layout.</p>
+  <div class="grid">
+    <a class="card" href="./seewith/">
+      <div>
+        <span class="tag">PITCH #1 · PRODUCTIVITY</span>
+        <div class="ct">SeeWith</div>
+        <div class="cd">2-second pre-meeting briefing &amp; in-stride 3-second voice memo that splits confirmed Calendar deadlines from undated follow-ups, with 1-pinch AI fallback toggle.</div>
+      </div>
+      <div class="cta">Launch SeeWith Prototype →</div>
+    </a>
+    <a class="card" href="./soundvision/">
+      <div>
+        <span class="tag">PITCH #2 · ASSISTANCE</span>
+        <div class="ct">SoundVision</div>
+        <div class="cd">Room-labeled 3-second household &amp; safety sound alerts during hands-busy ANC cooking, focus work, or hearing-aid breaks — plus teachable Home Sound Dex.</div>
+      </div>
+      <div class="cta">Launch SoundVision Prototype →</div>
+    </a>
+  </div>
+</div>
+</body>
+</html>
