@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=600, initial-scale=1"/>
-<title>PulseForm · 3D 믹사모 모션 데모 가이드 (튜토리얼 → 10회 3세트 · 3분 타이머 · 호흡 코칭)</title>
+<title>PulseForm · 3D 근육 강조 & 음성 숫자 카운트 데모 가이드 (튜토리얼 → 10회×3세트 · 3분 타이머)</title>
 <script type="importmap">
 {
   "imports": {
@@ -25,7 +25,7 @@
     background: radial-gradient(circle at 48% 36%, #1B263E 0%, #0E1525 62%, #080C15 100%);
     border-radius: 40px; border: 2.6px solid var(--theme-main, #C084FC);
     box-shadow: 0 24px 64px rgba(0,0,0,0.92);
-    padding: 18px 22px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 17px 21px; display: flex; flex-direction: column; justify-content: space-between;
     position: relative; overflow: hidden; flex-shrink: 0;
   }
   @media (max-width: 640px) {
@@ -34,7 +34,7 @@
     #display-viewport { width: 100vmin; height: 100vmin; border: none; border-radius: 0; box-shadow: none; }
   }
 
-  .hdr { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.14); z-index: 5; gap: 8px; }
+  .hdr { display: flex; align-items: center; justify-content: space-between; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,0.14); z-index: 5; gap: 8px; }
   .htitle { display: flex; align-items: center; gap: 8px; font-size: 18.5px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--theme-main, #C084FC); box-shadow: 0 0 10px var(--theme-main, #C084FC); flex-shrink: 0; }
   .timer-pill {
@@ -43,69 +43,79 @@
     white-space: nowrap; font-variant-numeric: tabular-nums;
   }
 
-  /* 3D Stage (Persistent so WebGL never reloads across screens!) */
-  #workout-view { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; margin: 7px 0; }
+  #workout-view { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; margin: 6px 0; }
   .coach-stage {
-    border-radius: 22px; padding: 6px 10px 6px 6px; background: rgba(10,16,28,0.68);
+    border-radius: 22px; padding: 6px 9px 6px 6px; background: rgba(10,16,28,0.72);
     border: 1.5px solid rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    height: 288px; position: relative;
+    height: 292px; position: relative;
   }
-  .gl-wrap { width: 350px; height: 274px; position: relative; border-radius: 16px; overflow: hidden; flex-shrink: 0; cursor: grab; background: radial-gradient(circle at 50% 45%, rgba(56,189,248,0.09), rgba(8,12,21,0.4)); }
+  .gl-wrap {
+    width: 356px; height: 278px; position: relative; border-radius: 16px; overflow: hidden; flex-shrink: 0;
+    cursor: grab; background: radial-gradient(circle at 50% 45%, rgba(56,189,248,0.10), rgba(8,12,21,0.52));
+  }
   .gl-wrap:active { cursor: grabbing; }
-  #webgl-canvas { width: 100%; height: 100%; display: block; }
+  #webgl-canvas, #hud-overlay { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #hud-overlay { pointer-events: none; z-index: 3; }
+
   #mode-tag {
-    position: absolute; left: 10px; top: 10px; padding: 5px 11px; border-radius: 99px;
-    font-size: 12.5px; font-weight: 900; background: rgba(15,23,42,0.88);
+    position: absolute; left: 9px; top: 9px; padding: 4px 10px; border-radius: 99px;
+    font-size: 11.8px; font-weight: 900; background: rgba(15,23,42,0.88);
     border: 1.5px solid var(--theme-main, #C084FC); color: #FFF; z-index: 4;
   }
   #music-tag {
-    position: absolute; right: 10px; top: 10px; padding: 4px 10px; border-radius: 99px;
-    font-size: 11.5px; font-weight: 800; background: rgba(14, 116, 144, 0.85);
+    position: absolute; left: 9px; bottom: 8px; padding: 3px 9px; border-radius: 99px;
+    font-size: 11px; font-weight: 800; background: rgba(14, 116, 144, 0.88);
     border: 1px solid #67E8F9; color: #ECFEFF; z-index: 4; display: none;
   }
   #loading-badge {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    background: rgba(15,23,42,0.92); border: 1px solid #38BDF8; color: #BAE6FD;
+    background: rgba(15,23,42,0.94); border: 1px solid #38BDF8; color: #BAE6FD;
     padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; z-index: 6; white-space: nowrap;
   }
 
-  .side-cues { width: 178px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; height: 272px; }
+  .side-cues { width: 176px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; height: 278px; }
   .set-card {
-    background: linear-gradient(155deg, rgba(30,41,59,0.95), rgba(15,23,42,0.95));
-    border: 1.8px solid var(--theme-main, #C084FC); border-radius: 15px; padding: 9px 11px;
+    background: linear-gradient(155deg, rgba(30,41,59,0.96), rgba(15,23,42,0.96));
+    border: 1.8px solid var(--theme-main, #C084FC); border-radius: 15px; padding: 8px 10px;
   }
-  .set-big { font-size: 19px; font-weight: 900; color: #FFFFFF; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .rep-bar-bg { width: 100%; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.14); margin-top: 6px; overflow: hidden; }
-  .rep-bar-fg { height: 100%; width: 10%; background: var(--theme-main, #C084FC); border-radius: 4px; transition: width 0.2s ease; }
+  .count-hero { display: flex; align-items: baseline; justify-content: space-between; margin-top: 1px; }
+  .count-num { font-size: 24px; font-weight: 900; color: #FDE047; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+  .count-word { font-size: 13.5px; font-weight: 900; color: #86EFAC; background: rgba(34,197,94,0.18); border: 1px solid rgba(74,222,128,0.5); padding: 1px 7px; border-radius: 99px; }
+  .seg-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2.5px; margin-top: 6px; }
+  .seg { height: 7px; border-radius: 2.5px; background: rgba(255,255,255,0.14); transition: background 0.15s; }
+  .seg.done { background: #34D399; }
+  .seg.curr { background: #FDE047; box-shadow: 0 0 6px #FACC15; }
 
-  .cue-red { background: linear-gradient(155deg, #471323, #2A0B15); border: 1.6px solid #FB7185; border-radius: 14px; padding: 8px 11px; }
-  .cue-tip { background: linear-gradient(155deg, #132C4A, #0D1D33); border: 1.6px solid #38BDF8; border-radius: 14px; padding: 8px 11px; }
+  .cue-red {
+    background: linear-gradient(155deg, #521024, #2B0813); border: 1.9px solid #FF3B5C;
+    border-radius: 14px; padding: 8px 10px; box-shadow: 0 0 14px rgba(255,46,85,0.22);
+  }
+  .force-bar-bg { width: 100%; height: 7px; border-radius: 4px; background: rgba(0,0,0,0.45); margin-top: 5px; overflow: hidden; border: 1px solid rgba(255,255,255,0.18); }
+  .force-bar-fg { height: 100%; width: 70%; background: linear-gradient(90deg, #FACC15, #FF5500, #FF1744); border-radius: 4px; }
 
-  /* HIGH-VISIBILITY BREATHING COACH BAR ("들이쉬세요 / 내쉬세요") */
+  .cue-tip { background: linear-gradient(155deg, #132C4A, #0D1D33); border: 1.6px solid #38BDF8; border-radius: 14px; padding: 7px 10px; }
+
+  /* HIGH-VISIBILITY BREATHING & COUNT COACH BAR */
   .breath-box {
-    border-radius: 20px; padding: 10px 16px;
-    background: linear-gradient(135deg, rgba(14, 58, 76, 0.92), rgba(15, 28, 48, 0.94));
-    border: 2.4px solid #38BDF8; transition: background 0.25s ease, border-color 0.25s ease;
+    border-radius: 20px; padding: 9px 15px;
+    background: linear-gradient(135deg, rgba(14, 58, 76, 0.94), rgba(15, 28, 48, 0.96));
+    border: 2.4px solid #38BDF8; transition: background 0.22s ease, border-color 0.22s ease;
   }
   .breath-box.exhale {
-    background: linear-gradient(135deg, rgba(76, 22, 36, 0.92), rgba(38, 17, 29, 0.94));
-    border-color: #FB7185;
+    background: linear-gradient(135deg, rgba(88, 18, 36, 0.95), rgba(42, 14, 26, 0.96));
+    border-color: #FF3B5C;
   }
-  .breath-box.hold {
-    background: linear-gradient(135deg, rgba(66, 48, 14, 0.92), rgba(34, 25, 12, 0.94));
-    border-color: #FACC15;
-  }
-  .b-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .b-call { font-size: 20.5px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.3px; }
-  .b-sec { font-size: 16px; font-weight: 900; color: #FDE047; font-variant-numeric: tabular-nums; }
-  .b-track { width: 100%; height: 15px; border-radius: 8px; background: #080E1A; overflow: hidden; border: 1px solid rgba(255,255,255,0.25); margin-bottom: 5px; }
-  .b-fill { height: 100%; width: 45%; background: linear-gradient(90deg, #38BDF8, #34D399); border-radius: 8px; }
-  .breath-box.exhale .b-fill { background: linear-gradient(90deg, #FB923C, #FF2E55); }
-  .b-sub { font-size: 13.5px; font-weight: 700; color: #E2E8F0; display: flex; justify-content: space-between; }
+  .b-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 6px; }
+  .b-call { font-size: 19.5px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .b-sec { font-size: 15.5px; font-weight: 900; color: #FDE047; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .b-track { width: 100%; height: 14px; border-radius: 7px; background: #080E1A; overflow: hidden; border: 1px solid rgba(255,255,255,0.25); margin-bottom: 5px; }
+  .b-fill { height: 100%; width: 45%; background: linear-gradient(90deg, #38BDF8, #34D399); border-radius: 7px; }
+  .breath-box.exhale .b-fill { background: linear-gradient(90deg, #FACC15, #FF5500, #FF1744); }
+  .b-sub { font-size: 13px; font-weight: 700; color: #E2E8F0; display: flex; justify-content: space-between; gap: 6px; }
 
-  /* Full-View Overlays inside 600x600: Home Picker, Tutorial Success!, Set Rest / Complete */
+  /* Full-View Overlays inside 600x600 */
   #home-overlay, #modal-overlay {
-    position: absolute; inset: 62px 20px 74px 20px; z-index: 12;
+    position: absolute; inset: 60px 20px 72px 20px; z-index: 12;
     display: none; flex-direction: column; justify-content: space-between;
   }
   #home-overlay { background: rgba(10, 15, 27, 0.96); border-radius: 22px; padding: 10px 4px; gap: 8px; }
@@ -115,10 +125,10 @@
     border: 2px solid rgba(255,255,255,0.16); color: #FFF; text-align: left; cursor: pointer;
     display: flex; flex-direction: column; justify-content: space-between; font-family: inherit;
   }
-  .h-card.focused, .h-card:hover { background: rgba(36, 54, 88, 0.82); border-color: #38BDF8; transform: translateY(-1px); }
+  .h-card:hover { background: rgba(36, 54, 88, 0.82); border-color: #38BDF8; transform: translateY(-1px); }
 
   #modal-overlay {
-    background: rgba(8, 13, 24, 0.93); backdrop-filter: blur(8px);
+    background: rgba(8, 13, 24, 0.94); backdrop-filter: blur(8px);
     border-radius: 24px; border: 2.5px solid #4ADE80; padding: 26px 24px;
     align-items: center; justify-content: center; text-align: center; gap: 14px;
   }
@@ -129,21 +139,20 @@
 
   .btn-row { display: flex; gap: 11px; z-index: 15; }
   .v-btn {
-    flex: 1; height: 48px; border-radius: 24px; background: rgba(255,255,255,0.08);
+    flex: 1; height: 46px; border-radius: 23px; background: rgba(255,255,255,0.08);
     border: 1.8px solid rgba(255,255,255,0.25); color: #E2E8F0;
-    font-size: 16px; font-weight: 800; font-family: inherit; cursor: pointer; outline: none;
+    font-size: 15.5px; font-weight: 800; font-family: inherit; cursor: pointer; outline: none;
   }
   .v-btn.primary { background: rgba(52, 211, 153, 0.28); border: 2.5px solid #34D399; color: #FFFFFF; }
-  .v-btn.focused { box-shadow: 0 0 0 3px rgba(56,189,248,0.32); border-color: #38BDF8; color: #FFF; }
 
   /* Right Demo Control Panel */
   #sim-panel {
-    width: 440px; background: #111827; border: 1px solid rgba(255,255,255,0.14);
+    width: 446px; background: #111827; border: 1px solid rgba(255,255,255,0.14);
     border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
   }
   .sp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
   .sp-title { font-size: 15px; font-weight: 900; color: #60A5FA; }
-  .lang-btn { background: rgba(96,165,250,0.18); border: 1px solid #60A5FA; color: #FFF; padding: 5px 10px; border-radius: 14px; font-size: 11.8px; font-weight: 800; cursor: pointer; }
+  .lang-btn { background: rgba(96,165,250,0.18); border: 1px solid #60A5FA; color: #FFF; padding: 5px 9px; border-radius: 14px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
   .lang-btn.on { background: rgba(52,211,153,0.28); border-color: #34D399; color: #A7F3D0; }
   .sp-desc { font-size: 12px; color: #CBD5E1; line-height: 1.44; word-break: keep-all; }
   .sec-lbl { font-size: 11.8px; font-weight: 800; color: #93C5FD; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
@@ -153,9 +162,13 @@
   .cam-row { display: flex; gap: 5px; flex-wrap: wrap; }
   .cbtn { flex: 1; padding: 6px 6px; border-radius: 8px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.22); color: #E2E8F0; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
   .cbtn.active { background: rgba(56,189,248,0.26); border-color: #38BDF8; color: #FFF; }
-  .upload-bar {
-    background: rgba(192,132,252,0.12); border: 1.4px dashed #C084FC; border-radius: 12px;
+  .sound-bar {
+    background: rgba(250,204,21,0.12); border: 1.5px solid rgba(250,204,21,0.48); border-radius: 12px;
     padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .upload-bar {
+    background: rgba(192,132,252,0.11); border: 1.4px dashed #C084FC; border-radius: 12px;
+    padding: 7px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
 </style>
 </head>
@@ -167,49 +180,59 @@
     <span class="timer-pill" id="hpill">예상 소요 03:00</span>
   </div>
 
-  <!-- Persistent 3D Stage & Breath Coach -->
+  <!-- Persistent 3D Stage + Muscle Target Reticles + Giant Visual Counter + Breath Coach -->
   <div id="workout-view">
     <div class="coach-stage">
       <div class="gl-wrap" id="gl-wrap">
-        <div id="mode-tag">STEP 1 · 천천히 따라 하는 튜토리얼</div>
+        <div id="mode-tag">STEP 1 · 0.55x 튜토리얼</div>
         <div id="music-tag">🎵 명상 힐링 음악 재생 중</div>
         <div id="loading-badge">믹사모 3D 모션 로딩 중...</div>
-        <canvas id="webgl-canvas" width="700" height="548"></canvas>
+        <canvas id="webgl-canvas" width="712" height="556"></canvas>
+        <canvas id="hud-overlay" width="712" height="556"></canvas>
       </div>
       <div class="side-cues">
         <div class="set-card">
-          <div style="font-size:12.5px;font-weight:800;color:#CBD5E1;" id="prog-kicker">튜토리얼 연습</div>
-          <div class="set-big" id="prog-main">천천히 1~2회</div>
-          <div style="font-size:12px;font-weight:700;color:#FDE047;margin-top:2px;" id="prog-sub">익숙해지면 완료 클릭!</div>
-          <div class="rep-bar-bg"><div class="rep-bar-fg" id="rep-bar" style="width:35%"></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:900;color:#CBD5E1;" id="prog-kicker">1 / 3 세트</span>
+            <span style="font-size:11px;font-weight:800;color:#93C5FD;" id="prog-sub">음성 카운트 중</span>
+          </div>
+          <div class="count-hero">
+            <span class="count-num" id="prog-main">1 / 10회</span>
+            <span class="count-word" id="prog-word">하나!</span>
+          </div>
+          <div class="seg-row" id="seg-row"></div>
         </div>
         <div class="cue-red">
-          <div style="font-size:12px;font-weight:900;color:#FDA4AF;">● 집중 부위 (열기 발광)</div>
-          <div style="font-size:14.5px;font-weight:800;color:#FFF;margin-top:2px;line-height:1.22;" id="red-name">목 옆선 · 중하부 승모근</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11.8px;font-weight:900;color:#FF8FA3;">🔥 힘 집중 · 자극 부위</span>
+            <span style="font-size:11.5px;font-weight:900;color:#FDE047;font-variant-numeric:tabular-nums;" id="force-pct">88%</span>
+          </div>
+          <div style="font-size:14px;font-weight:900;color:#FFF;margin-top:2px;line-height:1.2;" id="red-name">목 옆선 · 상부 승모근</div>
+          <div class="force-bar-bg"><div class="force-bar-fg" id="force-bar"></div></div>
         </div>
         <div class="cue-tip">
-          <div style="font-size:12px;font-weight:900;color:#38BDF8;">● 따라 하기 포인트</div>
-          <div style="font-size:13.2px;font-weight:700;color:#F1F5F9;margin-top:2px;line-height:1.26;word-break:keep-all;" id="tip-name">양쪽 어깨는 아래로 내리고 호흡과 함께 천천히 늘립니다</div>
+          <div style="font-size:11.5px;font-weight:900;color:#38BDF8;">● 따라 하기 포인트</div>
+          <div style="font-size:12.6px;font-weight:700;color:#F1F5F9;margin-top:2px;line-height:1.25;word-break:keep-all;" id="tip-name">어깨는 아래로 내리고 호흡과 함께 천천히 늘립니다</div>
         </div>
       </div>
     </div>
 
     <div class="breath-box" id="breath-box">
       <div class="b-top">
-        <span class="b-call" id="b-phase">🌬️ 코로 천천히 들이쉬세요</span>
-        <span class="b-sec" id="b-timer">3.0초</span>
+        <span class="b-call" id="b-phase">🌬️ 들이쉬세요 — 허리와 목을 곧게 펴기</span>
+        <span class="b-sec" id="b-timer">2.5초</span>
       </div>
       <div class="b-track"><div class="b-fill" id="b-fill"></div></div>
       <div class="b-sub">
-        <span id="b-guide">동작을 시작하며 가슴과 배에 숨을 채웁니다</span>
-        <span id="b-meta">믹사모 모션 싱크 · 30FPS</span>
+        <span id="b-guide">코로 숨을 채우며 준비합니다</span>
+        <span id="b-meta">🔊 숫자·호흡 음성 코칭</span>
       </div>
     </div>
   </div>
 
   <!-- 4-Category Home Picker Overlay -->
   <div id="home-overlay">
-    <div style="font-size:15px;font-weight:800;color:#BAE6FD;padding:0 4px;">원하는 3분 코스를 고르면 [천천히 따라 하는 튜토리얼]부터 시작합니다:</div>
+    <div style="font-size:15px;font-weight:800;color:#BAE6FD;padding:0 4px;">원하는 3분 코스를 고르면 [튜토리얼 → 숫자 카운트 본 운동]이 시작됩니다:</div>
     <div class="h-grid" id="home-grid"></div>
   </div>
 
@@ -217,8 +240,8 @@
   <div id="modal-overlay">
     <div class="m-icon" id="m-icon">🎉</div>
     <div class="m-title" id="m-title">튜토리얼 성공!</div>
-    <div class="m-desc" id="m-desc">자세와 호흡 박자가 준비되었습니다.<br/>이제 본 운동(10회 × 3세트)을 시작합니다!</div>
-    <div class="m-badge" id="m-badge">⏱️ 예상 소요 시간 3분 (03:00 타이머 작동)</div>
+    <div class="m-desc" id="m-desc">자세와 호흡 박자가 준비되었습니다.<br/>이제 코치가 숫자를 세어 주는 <b>10회 × 3세트</b> 본 운동을 시작합니다!</div>
+    <div class="m-badge" id="m-badge">⏱️ 예상 소요 시간 3분 (03:00 타이머 + 음성 카운트 작동)</div>
   </div>
 
   <div class="btn-row" id="btns"></div>
@@ -229,26 +252,26 @@
   <div class="sp-top">
     <span class="sp-title">PulseForm · 데모 시연 컨트롤러</span>
     <div style="display:flex;gap:5px;">
-      <button class="lang-btn on" id="voice-btn">🔊 호흡 음성 ON</button>
+      <button class="lang-btn on" id="voice-btn">🔊 숫자·호흡 사운드 ON</button>
       <button class="lang-btn" id="music-btn">🎵 명상 음악 OFF</button>
-      <button class="lang-btn" id="skin-btn">👤 캐릭터 스킨 전환</button>
+      <button class="lang-btn" id="skin-btn">👤 캐릭터 전환</button>
     </div>
   </div>
   <div class="sp-desc">
-    <b>실제 믹사모(Mixamo) 모션 + 3단계 가이드 데모:</b> ① <b>0.55배속 튜토리얼</b> 따라 하기 → ② <b>‘튜토리얼 성공!’</b> 전환 → ③ <b>본 운동(10회 × 3세트 · 예상 3분 실시간 타이머 · ‘들이쉬세요/내쉬세요’ 호흡 싱크)</b>로 진행됩니다.
+    <b>근육 타겟 강조 + 음성 숫자 카운트:</b> 힘이 들어가는 부위가 <b>3D 마그마 발광 + 이중 타겟 링((●)) + 실시간 힘(%) 라벨</b>로 표시되며, 매 동작마다 화면의 대형 숫자와 함께 <b>“들이쉬고 → 하나! 후! · 둘! · 셋! … 열!”</b> 음성·리듬 사운드로 숫자를 대신 세어 줍니다.
   </div>
 
-  <div class="upload-bar">
-    <div style="font-size:11.5px;color:#E9D5FF;line-height:1.35;word-break:keep-all;">
-      <b>Tripo 3D 캐릭터 입히기:</b> 내보낸 <code>.glb</code> / <code>.fbx</code> 선택 시 현재 믹사모 모션 자동 적용
+  <div class="sound-bar">
+    <div style="font-size:11.6px;color:#FEF08A;line-height:1.35;word-break:keep-all;" id="audio-status">
+      <b>🔢 음성 카운터 대기:</b> 버튼 클릭 시 브라우저 사운드가 즉시 활성화됩니다
     </div>
-    <label class="lang-btn" style="border-color:#C084FC;background:rgba(192,132,252,0.22);white-space:nowrap;cursor:pointer;">
-      📁 파일 선택<input type="file" id="tripo-file" accept=".glb,.gltf,.fbx" style="display:none;"/>
-    </label>
+    <button class="lang-btn on" id="test-count-btn" style="white-space:nowrap;border-color:#FACC15;background:rgba(250,204,21,0.24);color:#FEF9C3;">
+      🔊 카운트 사운드 테스트
+    </button>
   </div>
 
   <div>
-    <div class="sec-lbl"><span>4종 운동 카테고리 선택 (클릭 시 튜토리얼부터 시작):</span></div>
+    <div class="sec-lbl"><span>4종 운동 카테고리 선택 (클릭 시 튜토리얼 + 음성 안내 시작):</span></div>
     <div class="q-grid">
       <button class="qbtn" style="border-color:#C084FC" data-cat="0">🟣 1. 직장인용 스트레칭 (목·어깨)</button>
       <button class="qbtn" style="border-color:#34D399" data-cat="1">🟢 2. 요가 (상체 확장 · 플랭크)</button>
@@ -263,8 +286,8 @@
       <button class="cbtn" id="jmp-home">코스 홈</button>
       <button class="cbtn active" id="jmp-tut">① 튜토리얼</button>
       <button class="cbtn" id="jmp-succ">② 성공! 연출</button>
-      <button class="cbtn" id="jmp-work">③ 본 운동(3분)</button>
-      <button class="cbtn" id="jmp-rep">+1회 스킵</button>
+      <button class="cbtn" id="jmp-work">③ 본 운동(카운트)</button>
+      <button class="cbtn" id="jmp-rep">+1회 카운트</button>
       <button class="cbtn" id="jmp-set">다음 세트 ›</button>
     </div>
   </div>
@@ -278,6 +301,15 @@
       <button class="cbtn" data-cam="back">뒷모습</button>
     </div>
   </div>
+
+  <div class="upload-bar">
+    <div style="font-size:11.3px;color:#E9D5FF;line-height:1.3;">
+      <b>Tripo 3D 캐릭터 교체:</b> 추가 <code>.glb</code>/<code>.fbx</code> 파일 즉시 호환
+    </div>
+    <label class="lang-btn" style="border-color:#C084FC;background:rgba(192,132,252,0.22);white-space:nowrap;cursor:pointer;">
+      📁 파일 선택<input type="file" id="tripo-file" accept=".glb,.gltf,.fbx" style="display:none;"/>
+    </label>
+  </div>
 </aside>
 
 <script type="module">
@@ -285,7 +317,10 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
 
-// ==================== 4 WORKOUT CATEGORIES WITH REAL MIXAMO MOTIONS ====================
+const KO_NUMS = ["", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+
+// ==================== 4 WORKOUT CATEGORIES WITH PER-MOTION MUSCLE HOTSPOTS ====================
+// Each hotspot entry: [boneA, boneB, lerpFactor, isPrimaryCallout]
 const CATEGORIES = [
   {
     id: "office",
@@ -294,17 +329,37 @@ const CATEGORIES = [
     fullTitle: "직장인 목·어깨 뭉침 풀기",
     sub: "거북목·승모근 긴장 완화 (믹사모 Neck & Arm Stretch)",
     motions: [
-      { url: "./motions/neck_stretch.fbx", label: "목·승모근 스트레칭" },
-      { url: "./motions/arm_stretch.fbx", label: "팔·날개뼈 늘리기" }
+      {
+        url: "./motions/neck_stretch.fbx",
+        label: "목·승모근 스트레칭",
+        redLabel: "목 옆선 · 상부 승모근",
+        shortMuscle: "목 옆선·승모근",
+        heatBones: ["Neck", "LeftShoulder", "RightShoulder", "Spine2"],
+        hotspots: [
+          ["Spine2", "Neck", 0.72, true],
+          ["LeftShoulder", "LeftArm", 0.25, false],
+          ["RightShoulder", "RightArm", 0.25, false]
+        ]
+      },
+      {
+        url: "./motions/arm_stretch.fbx",
+        label: "어깨·날개뼈 늘리기",
+        redLabel: "후면 어깨 · 날개뼈(견갑골)",
+        shortMuscle: "어깨·날개뼈",
+        heatBones: ["LeftShoulder", "RightShoulder", "LeftArm", "RightArm", "Spine2"],
+        hotspots: [
+          ["RightShoulder", "RightArm", 0.45, true],
+          ["LeftShoulder", "LeftArm", 0.45, false],
+          ["Spine2", "Neck", 0.35, false]
+        ]
+      }
     ],
-    heatBones: ["Neck", "Spine2", "LeftShoulder", "RightShoulder"],
-    redLabel: "목 옆선 · 중하부 승모근",
-    tutTip: "어깨는 아래로 지그시 내리고 호흡에 맞춰 천천히 목과 어깨를 늘립니다",
-    workTip: "반동을 주지 말고 내쉬는 숨에 뻐근한 부위를 부드럽게 이완하세요",
+    tutTip: "어깨는 아래로 지그시 내리고 코치가 세어 주는 박자에 맞춰 천천히 늘립니다",
+    workTip: "숫자 호명(‘하나! 둘!’)에 맞춰 내쉬면서 붉게 표시된 부위 긴장을 풀어 주세요",
     inhaleCall: "🌬️ 들이쉬세요 — 허리와 목을 곧게 펴기",
-    exhaleCall: "😮‍💨 내쉬세요 — 어깨 힘 빼며 시원하게 늘리기",
-    inhaleSub: "코로 3초간 숨을 채우며 바른 자세를 잡습니다",
-    exhaleSub: "입으로 길게 내쉬며 굳은 승모근 긴장을 풀어 줍니다",
+    exhaleCall: "🔥 내쉬며 늘리기! — 승모근 힘 빼고 이완",
+    inhaleSub: "코로 숨을 채우며 바른 자세를 잡습니다",
+    exhaleSub: "코치의 숫자 카운트에 맞춰 길게 후— 내쉽니다",
     camAz: 0.28, camPol: 1.38, camDist: 2.82, targetY: 0.88, musicAuto: false
   },
   {
@@ -314,37 +369,65 @@ const CATEGORIES = [
     fullTitle: "요가 상체 확장 & 코어 플랭크",
     sub: "척추 정렬과 코어 버티기 (믹사모 Stretch & Plank)",
     motions: [
-      { url: "./motions/arm_stretch.fbx", label: "요가 상체 확장 호흡" },
-      { url: "./motions/plank.fbx", label: "요가 코어 플랭크 홀드" }
+      {
+        url: "./motions/arm_stretch.fbx",
+        label: "요가 상체 확장 호흡",
+        redLabel: "흉추(가슴) · 어깨 정렬근",
+        shortMuscle: "가슴·어깨 정렬",
+        heatBones: ["Spine1", "Spine2", "LeftShoulder", "RightShoulder", "LeftArm", "RightArm"],
+        hotspots: [
+          ["Spine1", "Spine2", 0.55, true],
+          ["LeftShoulder", "LeftArm", 0.4, false],
+          ["RightShoulder", "RightArm", 0.4, false]
+        ]
+      },
+      {
+        url: "./motions/plank.fbx",
+        label: "요가 코어 플랭크 홀드",
+        redLabel: "복부 코어(복횡근) · 어깨 지지근",
+        shortMuscle: "복부 코어 집중!",
+        heatBones: ["Spine", "Spine1", "Spine2", "Hips", "LeftShoulder", "RightShoulder", "LeftArm", "RightArm"],
+        hotspots: [
+          ["Hips", "Spine1", 0.6, true],
+          ["LeftShoulder", "LeftArm", 0.35, false],
+          ["RightShoulder", "RightArm", 0.35, false]
+        ]
+      }
     ],
-    heatBones: ["Spine", "Spine1", "Spine2", "Hips", "LeftArm", "RightArm"],
-    redLabel: "복부 코어 · 어깨 정렬근",
-    tutTip: "고개를 꺾지 않고 시선을 정면에 둔 채 갈비뼈와 어깨를 넓게 엽니다",
-    workTip: "내쉬는 숨마다 배꼽을 등 쪽으로 당겨 코어를 단단히 채우세요",
-    inhaleCall: "🌬️ 들이쉬세요 — 가슴과 갈비뼈 넓게 열기",
-    exhaleCall: "😮‍💨 내쉬세요 — 복부 코어를 단단히 조이며 유지",
-    inhaleSub: "코로 깊게 마시며 척추 마디마디를 길게 늘립니다",
-    exhaleSub: "길게 내쉬며 흔들림 없이 중심을 단단히 잡습니다",
-    camAz: 0.52, camPol: 1.36, camDist: 2.75, targetY: 0.88, musicAuto: false
+    tutTip: "고개를 꺾지 않고 시선을 자연스럽게 둔 채 갈비뼈와 코어를 단단히 세웁니다",
+    workTip: "코치가 숫자를 호명할 때마다 배꼽을 등 쪽으로 당겨 코어에 힘을 채우세요",
+    inhaleCall: "🌬️ 들이쉬세요 — 갈비뼈와 척추 길게 늘리기",
+    exhaleCall: "🔥 내쉬며 코어 고정! — 복부에 단단히 힘!",
+    inhaleSub: "코로 깊게 마시며 몸통 정렬을 유지합니다",
+    exhaleSub: "숫자 카운트에 맞춰 흔들림 없이 코어로 버팁니다",
+    camAz: 0.54, camPol: 1.35, camDist: 2.75, targetY: 0.82, musicAuto: false
   },
   {
     id: "meditation",
     themeMain: "#38BDF8", themeHex: 0x38BDF8,
     title: "🔵 호흡 명상 · 음악",
     fullTitle: "편안한 복식호흡 명상 (+힐링 사운드)",
-    sub: "싱잉볼·앰비언트 음악과 함께 심박 안정 (믹사모 Seated Breath)",
+    sub: "싱잉볼·앰비언트 음악과 함께 호흡 카운트 (믹사모 Seated Breath)",
     motions: [
-      { url: "./motions/meditation_sit.fbx", label: "좌식 복식호흡 명상" }
+      {
+        url: "./motions/meditation_sit.fbx",
+        label: "좌식 복식호흡 명상",
+        redLabel: "복식호흡(횡격막) · 심박 이완",
+        shortMuscle: "횡격막 복식호흡",
+        heatBones: ["Spine", "Spine1", "Spine2"],
+        hotspots: [
+          ["Spine", "Spine1", 0.55, true],
+          ["Spine2", "Neck", 0.35, false]
+        ]
+      }
     ],
-    heatBones: ["Spine1", "Spine2"],
-    redLabel: "횡격막 복식호흡 · 심박 이완",
     tutTip: "편안한 음악을 들으며 들숨에 배가 부풀고 날숨에 어깨가 내려가는 걸 느껴 보세요",
-    workTip: "눈을 반쯤 감거나 화면의 부드러운 호흡 물결만 가볍게 따라가세요",
+    workTip: "직접 숫자를 세지 말고 코치가 차분히 세어 주는 10회 호흡에만 몸을 맡기세요",
     inhaleCall: "🌬️ 천천히 들이쉬세요 — 맑은 공기를 채웁니다",
-    exhaleCall: "😮‍💨 편안히 내쉬세요 — 머리와 어깨 긴장을 내려놓기",
-    inhaleSub: "음악 선율에 맞춰 코로 부드럽게 들이마십니다",
-    exhaleSub: "길고 고요하게 내쉬며 하루의 피로를 비워 냅니다",
-    camAz: 0.36, camPol: 1.32, camDist: 2.35, targetY: 0.62, musicAuto: true
+    exhaleCall: "😮‍💨 편안히 내쉬세요 — 머리와 어깨 긴장 비우기",
+    inhaleSub: "음악 선율에 맞춰 복부 깊숙이 숨을 채웁니다",
+    exhaleSub: "코치의 호흡 카운트를 들으며 길고 고요하게 내쉽니다",
+    camAz: 0.36, camPol: 1.32, camDist: 2.38, targetY: 0.62, musicAuto: true
   },
   {
     id: "gym",
@@ -353,44 +436,67 @@ const CATEGORIES = [
     fullTitle: "헬스 풀 스쿼트 & 전면 레이즈",
     sub: "하체·어깨 타겟 근력 운동 (믹사모 Air Squat & Front Raises)",
     motions: [
-      { url: "./motions/air_squat.fbx", label: "풀 에어 스쿼트" },
-      { url: "./motions/front_raises.fbx", label: "전면 어깨 레이즈" }
+      {
+        url: "./motions/air_squat.fbx",
+        label: "풀 에어 스쿼트",
+        redLabel: "앞허벅지(대퇴사두) · 둔근",
+        shortMuscle: "허벅지·둔근 힘!",
+        heatBones: ["LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "Hips"],
+        hotspots: [
+          ["LeftUpLeg", "LeftLeg", 0.45, true],
+          ["RightUpLeg", "RightLeg", 0.45, false],
+          ["Hips", "Spine", 0.25, false]
+        ]
+      },
+      {
+        url: "./motions/front_raises.fbx",
+        label: "전면 어깨 레이즈",
+        redLabel: "전면 어깨(삼각근) · 상부 코어",
+        shortMuscle: "전면 어깨 힘!",
+        heatBones: ["LeftShoulder", "RightShoulder", "LeftArm", "RightArm", "Spine2"],
+        hotspots: [
+          ["LeftShoulder", "LeftArm", 0.45, true],
+          ["RightShoulder", "RightArm", 0.45, false]
+        ]
+      }
     ],
-    heatBones: ["LeftUpLeg", "RightUpLeg", "Hips", "Spine", "LeftShoulder", "RightShoulder"],
-    redLabel: "허벅지(대퇴사두) · 둔근 · 코어",
-    tutTip: "내려갈 때 코로 숨을 들이쉬고, 발뒤꿈치로 바닥을 밀어 올라오며 내쉽니다",
-    workTip: "무릎이 안쪽으로 모이지 않게 유지하며 10회씩 3세트를 채웁니다",
-    inhaleCall: "🌬️ 들이쉬세요 — 엉덩이를 뒤로 빼며 앉기",
-    exhaleCall: "🔥 내쉬세요! — 허벅지·둔근 힘으로 밀어 올리기",
-    inhaleSub: "내려가는 동작(이완)에서 코로 숨을 들이마십니다",
-    exhaleSub: "힘을 쓰는 정점 동작에서 입으로 후— 내쉽니다!",
-    camAz: 0.68, camPol: 1.38, camDist: 2.85, targetY: 0.86, musicAuto: false
+    tutTip: "내려갈 때 코로 숨을 들이쉬고, 붉게 빛나는 근육에 힘을 주며 올라올 때 내쉽니다",
+    workTip: "‘하나! 후! · 둘! 후!’ 구령에 맞춰 타겟 근육을 쥐어짜듯 10회 × 3세트를 채우세요",
+    inhaleCall: "🌬️ 들이쉬며 준비 — 근육을 천천히 늘리기",
+    exhaleCall: "🔥 힘 주며 내쉬세요! — 타겟 근육 최대 수축!",
+    inhaleSub: "내려가는 이완 구간에서 코로 숨을 채웁니다",
+    exhaleSub: "구령(‘하나! 둘!’)과 함께 입으로 강하게 후— 내쉽니다!",
+    camAz: 0.64, camPol: 1.38, camDist: 2.86, targetY: 0.86, musicAuto: false
   }
 ];
 
 // ==================== STATE MACHINE ====================
-// flowState: "home" | "tutorial" | "tut_success" | "workout" | "set_rest" | "complete"
 let catIdx = 0;
 let subMotionIdx = 0;
-let flowState = "tutorial";
-let currentSet = 1;     // 1..3
-let currentRep = 1;     // 1..10
+let flowState = "tutorial"; // "home" | "tutorial" | "tut_success" | "workout" | "set_rest" | "complete"
+let currentSet = 1;         // 1..3
+let currentRep = 1;         // 1..10
+let tutRep = 1;             // Tutorial practice rep counter (연습 1회, 2회...)
 const TARGET_REPS = 10;
 const TARGET_SETS = 3;
-let remainSec = 180.0;  // 3:00 (180s) live countdown timer!
+let remainSec = 180.0;
 let timerPaused = false;
-let tutCycles = 0;
 
 let voiceOn = true;
 let musicOn = false;
-let lastSpokenBreath = "";
+let audioUnlocked = false;
+let beatStage = 0;          // 0=none, 1=inhale, 2=mid-tick, 3=exhale+COUNT!
+let popTimer = 0.0;         // Countdown in seconds for giant center-top count pop animation!
+let popLabelBig = "1";
+let popLabelSub = "하나! 힘!";
+
 let camPreset = "auto";
 let userYawOffset = 0;
-let activeCharIdx = 0; // 0 = Xbot athletic mannequin, 1 = Michelle trainer, 2 = User Tripo upload
+let activeCharIdx = 0;
 window.manualTimeMs = null;
 window.__demoReady = false;
 
-// ==================== WEB AUDIO SOOTHING MEDITATION MUSIC & CHIMES ====================
+// ==================== WEB AUDIO (RHYTHM TICKS, COUNT CHIMES, MEDITATION MUSIC) & KOREAN TTS ====================
 let audioCtx = null;
 let musicNodes = null;
 let bowlInterval = null;
@@ -401,32 +507,64 @@ function ensureAudio() {
     if (AC) audioCtx = new AC();
   }
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  if (audioCtx && audioCtx.state === "running" && !audioUnlocked) {
+    audioUnlocked = true;
+    const st = document.getElementById("audio-status");
+    if (st) st.innerHTML = "<b>🔊 음성·리듬 카운터 활성:</b> 코치가 호흡과 숫자(하나~열)를 실시간 호명합니다";
+  }
   return audioCtx;
 }
 
-function playChime(freqs = [523.25, 659.25, 783.99, 1046.5], dur = 0.9) {
+// Auto-unlock audio & TTS on first click/key anywhere
+["pointerdown", "keydown"].forEach(evt => {
+  window.addEventListener(evt, () => {
+    ensureAudio();
+  }, { passive: true });
+});
+
+function playTone(freq1, freq2, dur = 0.16, vol = 0.11, type = "sine", delay = 0) {
+  if (!voiceOn || window.manualTimeMs !== null) return;
   const ctx = ensureAudio();
   if (!ctx) return;
-  const now = ctx.currentTime;
-  freqs.forEach((f, i) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(f, now + i * 0.07);
-    gain.gain.setValueAtTime(0.0001, now + i * 0.07);
-    gain.gain.exponentialRampToValueAtTime(0.09, now + i * 0.07 + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + dur);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(now + i * 0.07);
-    osc.stop(now + i * 0.07 + dur + 0.05);
-  });
+  const t0 = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq1, t0);
+  if (freq2 && freq2 !== freq1) osc.frequency.exponentialRampToValueAtTime(freq2, t0 + dur * 0.85);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(vol, t0 + 0.018);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.02);
+}
+
+function playCountAccent(repNum) {
+  if (!voiceOn || window.manualTimeMs !== null) return;
+  // Energetic trainer count chime! Special triumphant accent on rep 5 & rep 10!
+  if (repNum === 10) {
+    playTone(587.33, 587.33, 0.12, 0.13, "triangle", 0.0);
+    playTone(783.99, 783.99, 0.12, 0.13, "triangle", 0.09);
+    playTone(1046.50, 1174.66, 0.28, 0.15, "sine", 0.18);
+  } else if (repNum === 5) {
+    playTone(587.33, 659.25, 0.13, 0.12, "triangle", 0.0);
+    playTone(880.00, 987.77, 0.22, 0.13, "sine", 0.10);
+  } else {
+    playTone(587.33, 587.33, 0.10, 0.11, "triangle", 0.0);
+    playTone(880.00, 880.00, 0.18, 0.12, "sine", 0.08);
+  }
+}
+
+function playChime(freqs = [523.25, 659.25, 783.99, 1046.5], dur = 0.85) {
+  if (!voiceOn || window.manualTimeMs !== null) return;
+  freqs.forEach((f, i) => playTone(f, f, dur, 0.09, "sine", i * 0.07));
 }
 
 function playSingingBowl() {
   const ctx = ensureAudio();
-  if (!ctx || !musicOn) return;
+  if (!ctx || !musicOn || window.manualTimeMs !== null) return;
   const now = ctx.currentTime;
-  // Warm Tibetan singing bowl partials (C4 / G4 / E5 gentle shimmer)
   [261.63, 392.0, 659.25].forEach((f, idx) => {
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
@@ -475,7 +613,6 @@ function setMeditationMusic(enable) {
   filter.frequency.setValueAtTime(620, ctx.currentTime);
   filter.connect(master).connect(ctx.destination);
 
-  // Warm Cmaj9 ambient healing drone pad (C3, G3, B3, D4, E4 with gentle slow LFO detune)
   const chord = [130.81, 196.00, 246.94, 293.66, 329.63];
   const oscs = [];
   chord.forEach((freq, i) => {
@@ -494,38 +631,62 @@ function setMeditationMusic(enable) {
   bowlInterval = setInterval(playSingingBowl, 6500);
 }
 
-function speakKo(text) {
+function speakKo(text, rate = 1.08, interrupt = true) {
   if (!voiceOn || window.manualTimeMs !== null || !("speechSynthesis" in window)) return;
   try {
-    window.speechSynthesis.cancel();
+    if (interrupt) window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "ko-KR";
-    u.rate = 1.03;
-    u.volume = 0.92;
+    u.rate = rate;
+    u.pitch = 1.04;
+    u.volume = 0.96;
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
 
-// ==================== THREE.JS SCENE + MIXAMO FBX RETARGETING ENGINE ====================
+// 1-Click Demo Sound Preview ("하나! 후! · 둘! 후! · 셋! 내쉬세요!")
+document.getElementById("test-count-btn").addEventListener("click", () => {
+  voiceOn = true;
+  const vb = document.getElementById("voice-btn");
+  vb.textContent = "🔊 숫자·호흡 사운드 ON";
+  vb.classList.add("on");
+  ensureAudio();
+  const repN = flowState === "workout" ? currentRep : 1;
+  const word = KO_NUMS[repN] || "하나";
+  triggerVisualPop(`${repN}`, `${word}! 힘 집중!`);
+  playCountAccent(repN);
+  speakKo(`${word}! 내쉬세요! 다음, ${KO_NUMS[Math.min(10, repN + 1)]}!`, 1.06, true);
+});
+
+function triggerVisualPop(bigTxt, subTxt) {
+  popLabelBig = bigTxt;
+  popLabelSub = subTxt;
+  popTimer = 1.25;
+}
+
+// ==================== THREE.JS SCENE + 3-LAYER MUSCLE HIGHLIGHT ENGINE ====================
 const canvas = document.getElementById("webgl-canvas");
+const hudCanvas = document.getElementById("hud-overlay");
+const hudCtx = hudCanvas.getContext("2d");
+
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-renderer.setSize(700, 548, false);
+renderer.setSize(712, 556, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.16;
+renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(34, 700 / 548, 0.1, 30);
+const camera = new THREE.PerspectiveCamera(34, 712 / 556, 0.1, 30);
 
 scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.25));
-const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.2);
+const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.15);
 keyLight.position.set(2.4, 3.8, 2.8);
 scene.add(keyLight);
-const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.8);
+const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.75);
 rimLight.position.set(-2.4, 2.5, -2.5);
 scene.add(rimLight);
 
-// 3D Yoga / Workout Mat + Breathing Wave Ring on Floor
+// 3D Workout Mat + Breathing Wave Ring
 const matGeo = new THREE.BoxGeometry(1.72, 0.026, 0.88);
 const matMat = new THREE.MeshStandardMaterial({ color: 0x132338, roughness: 0.65, metalness: 0.1, emissive: 0xc084fc, emissiveIntensity: 0.18 });
 const yogaMat = new THREE.Mesh(matGeo, matMat);
@@ -542,11 +703,37 @@ breathRing.rotation.x = -Math.PI / 2;
 breathRing.position.y = 0.005;
 scene.add(breathRing);
 
+// Layer 2 of Muscle Highlight: 3D Additive Energy Aura Sprites attached to active 3D muscle midpoints!
+function makeAuraTexture() {
+  const c = document.createElement("canvas");
+  c.width = 128; c.height = 128;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grad.addColorStop(0.0, "rgba(255, 60, 40, 0.72)");
+  grad.addColorStop(0.35, "rgba(255, 16, 62, 0.56)");
+  grad.addColorStop(0.70, "rgba(220, 8, 48, 0.24)");
+  grad.addColorStop(1.0, "rgba(220, 8, 48, 0.0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  return tex;
+}
+const auraTex = makeAuraTexture();
+const auraSprites = [0, 1, 2].map(() => {
+  const sm = new THREE.SpriteMaterial({
+    map: auraTex, transparent: true, opacity: 0.0,
+    blending: THREE.NormalBlending, depthTest: false, depthWrite: false
+  });
+  const sp = new THREE.Sprite(sm);
+  sp.renderOrder = 10;
+  scene.add(sp);
+  return sp;
+});
+
 function cleanBone(raw) {
   return raw.replace(/^.*mixamorig:?/i, "").replace(/^.*:/, "").replace(/[^a-zA-Z0-9_]/g, "");
 }
 
-// Standard humanoid bone alias normalization (supports Mixamo + Tripo Auto-Rig + Blender Humanoid!)
 const BONE_ALIASES = {
   pelvis: "Hips", hip: "Hips", hips: "Hips", root: "Hips",
   spine: "Spine", spine01: "Spine", spine1: "Spine1", spine02: "Spine1", chest: "Spine1",
@@ -575,10 +762,12 @@ function canonicalBone(raw) {
   return BONE_ALIASES[c.toLowerCase()] || c;
 }
 
-function injectMuscleShader(mat, heatArr) {
+// Layer 1 of Muscle Highlight: High-Contrast Magma + Fresnel Rim-Fire 3D Vertex/Fragment Shader!
+function injectMuscleShader(mat, heatArr, pulseObj) {
   const cloned = mat.clone();
   cloned.onBeforeCompile = (shader) => {
     shader.uniforms.uBoneHeat = { value: heatArr };
+    shader.uniforms.uHeatPulse = pulseObj;
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\nuniform float uBoneHeat[80];\nvarying float vMHeat;`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
@@ -586,15 +775,16 @@ function injectMuscleShader(mat, heatArr) {
         vMHeat = uBoneHeat[b0]*skinWeight.x + uBoneHeat[b1]*skinWeight.y + uBoneHeat[b2]*skinWeight.z + uBoneHeat[b3]*skinWeight.w;
       `);
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying float vMHeat;`)
+      .replace("#include <common>", `#include <common>\nvarying float vMHeat;\nuniform float uHeatPulse;`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-        if (vMHeat > 0.02) {
-          float h = clamp(vMHeat, 0.0, 1.0);
-          vec3 c1 = vec3(0.98, 0.62, 0.08);
-          vec3 c2 = vec3(0.95, 0.14, 0.18);
-          vec3 mc = mix(c1, c2, h);
-          diffuseColor.rgb = mix(diffuseColor.rgb, mc, 0.62 * h);
-          totalEmissiveRadiance += mc * (0.30 * h);
+        if (vMHeat > 0.03) {
+          float h = clamp(vMHeat * 1.22, 0.0, 1.0);
+          float rim = pow(1.0 - abs(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0))), 1.55);
+          vec3 hotCore = vec3(0.92, 0.04, 0.14);
+          vec3 hotRim  = vec3(1.0, 0.42, 0.05);
+          vec3 mc = mix(hotCore, hotRim, clamp(rim * 0.78 + 0.14 * uHeatPulse, 0.0, 1.0));
+          diffuseColor.rgb = mix(diffuseColor.rgb, hotCore, clamp(0.88 * h, 0.0, 0.90));
+          totalEmissiveRadiance += mc * ((0.44 + 0.22 * uHeatPulse) * h);
         }
       `);
   };
@@ -616,6 +806,7 @@ const rawClipCache = {};
 let currentChar = null;
 let activeAction = null;
 let prevClipTime = 0;
+const uHeatPulse = { value: 0.5 };
 
 function prepareCharacterObject(modelScene, key) {
   const root = new THREE.Group();
@@ -642,15 +833,14 @@ function prepareCharacterObject(modelScene, key) {
     if (o.isSkinnedMesh) {
       o.frustumCulled = false;
       if (Array.isArray(o.material)) {
-        o.material = o.material.map(m => injectMuscleShader(m, heatArr));
+        o.material = o.material.map(m => injectMuscleShader(m, heatArr, uHeatPulse));
       } else if (o.material) {
-        o.material = injectMuscleShader(o.material, heatArr);
+        o.material = injectMuscleShader(o.material, heatArr, uHeatPulse);
       }
       skelList.push(o.skeleton);
     }
   });
 
-  // Ensure character faces +Z in rest pose (vector RightUpLeg -> LeftUpLeg aligned to +X)
   if (bonesByCanon.LeftUpLeg && bonesByCanon.RightUpLeg) {
     const lp = bonesByCanon.LeftUpLeg.getWorldPosition(new THREE.Vector3());
     const rp = bonesByCanon.RightUpLeg.getWorldPosition(new THREE.Vector3());
@@ -661,7 +851,6 @@ function prepareCharacterObject(modelScene, key) {
     }
   }
 
-  // Capture exact T-pose rest world quaternions & parent matrices for basis-independent 3D retargeting!
   const restByCanon = {};
   for (const [cb, bone] of Object.entries(bonesByCanon)) {
     const worldQ = bone.getWorldQuaternion(new THREE.Quaternion());
@@ -671,7 +860,6 @@ function prepareCharacterObject(modelScene, key) {
     restByCanon[cb] = { worldQ, parentWorldQ, worldPos, invParentMW };
   }
 
-  // Aesthetic sporty color upgrade on Xbot mannequin so it looks like Ring Fit's sleek cobalt/white trainer!
   if (key === "xbot") {
     modelScene.traverse((o) => {
       if (o.isSkinnedMesh && o.material) {
@@ -766,7 +954,6 @@ function retargetMixamoClip(rawPack, ch, urlKey) {
     if (!targetBone || !tRest || !sRest) continue;
 
     if (prop === "quaternion") {
-      // Exact world-rest conjugation: L_T(t) = (W^T_{p,0}^-1 * W^S_{p,0}) * L_S(t) * (W^S_{i,0}^-1 * W^T_{i,0})
       qA.copy(tRest.parentWorldQ).invert().multiply(sRest.parentWorldQ);
       qB.copy(sRest.worldQ).invert().multiply(tRest.worldQ);
       const outVals = new Float32Array(tr.values.length);
@@ -816,6 +1003,11 @@ function groundCharacterToMat(ch) {
   }
 }
 
+function currentMotionSpec() {
+  const cat = CATEGORIES[catIdx];
+  return cat.motions[subMotionIdx % cat.motions.length];
+}
+
 async function activateMotion() {
   const badge = document.getElementById("loading-badge");
   badge.style.display = "block";
@@ -823,10 +1015,9 @@ async function activateMotion() {
     currentChar = await loadCharByIndex(activeCharIdx);
     currentChar.root.visible = true;
   }
-  const cat = CATEGORIES[catIdx];
-  const mSpec = cat.motions[subMotionIdx % cat.motions.length];
-  const rawClip = await loadMixamoRawClip(mSpec.url);
-  const clip = retargetMixamoClip(rawClip, currentChar, mSpec.url);
+  const mSpec = currentMotionSpec();
+  const rawPack = await loadMixamoRawClip(mSpec.url);
+  const clip = retargetMixamoClip(rawPack, currentChar, mSpec.url);
 
   currentChar.mixer.stopAllAction();
   activeAction = currentChar.mixer.clipAction(clip);
@@ -834,6 +1025,7 @@ async function activateMotion() {
   activeAction.setLoop(THREE.LoopRepeat, Infinity);
   activeAction.play();
   prevClipTime = 0;
+  beatStage = 0;
   currentChar.mixer.update(0.001);
   groundCharacterToMat(currentChar);
 
@@ -841,7 +1033,7 @@ async function activateMotion() {
   window.__demoReady = true;
 }
 
-// Custom Tripo .glb / .fbx User File Loader!
+// Custom Tripo .glb / .fbx User File Loader
 document.getElementById("tripo-file").addEventListener("change", async (ev) => {
   const file = ev.target.files[0];
   if (!file) return;
@@ -868,13 +1060,27 @@ document.getElementById("tripo-file").addEventListener("change", async (ev) => {
   }
 });
 
-// ==================== GUIDED WORKOUT FLOW CONTROLLER ====================
+// ==================== GUIDED WORKOUT FLOW & VISUAL/VOICE COUNTER ====================
 
 function formatMMSS(sec) {
   const s = Math.max(0, Math.ceil(sec));
   const m = Math.floor(s / 60);
   const r = s % 60;
   return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
+function renderSegBar(repNow, isTutorial) {
+  const row = document.getElementById("seg-row");
+  let html = "";
+  for (let i = 1; i <= 10; i++) {
+    if (isTutorial) {
+      const active = ((tutRep - 1) % 10) + 1;
+      html += `<div class="seg ${i < active ? 'done' : (i === active ? 'curr' : '')}"></div>`;
+    } else {
+      html += `<div class="seg ${i < repNow ? 'done' : (i === repNow ? 'curr' : '')}"></div>`;
+    }
+  }
+  row.innerHTML = html;
 }
 
 function renderHomeCards() {
@@ -885,20 +1091,21 @@ function renderHomeCards() {
         <div style="font-size:17px;font-weight:900;margin-bottom:4px;">${c.title}</div>
         <div style="font-size:13.2px;color:#CBD5E1;font-weight:700;line-height:1.35;word-break:keep-all;">${c.sub}</div>
       </div>
-      <div style="font-size:12.5px;font-weight:900;color:${c.themeMain};margin-top:8px;">튜토리얼 → 10회 × 3세트 (예상 3분) ›</div>
+      <div style="font-size:12.5px;font-weight:900;color:${c.themeMain};margin-top:8px;">튜토리얼 → 숫자 카운트 10회×3세트 ›</div>
     </button>
   `).join("");
 }
 
 function updateFlowUI() {
   const cat = CATEGORIES[catIdx];
+  const mSpec = currentMotionSpec();
   const vp = document.getElementById("display-viewport");
   vp.style.setProperty("--theme-main", cat.themeMain);
   matMat.emissive.setHex(cat.themeHex);
   matEdges.material.color.setHex(cat.themeHex);
 
   document.getElementById("htext").textContent = cat.title;
-  document.getElementById("red-name").textContent = cat.redLabel;
+  document.getElementById("red-name").textContent = mSpec.redLabel;
 
   const homeOv = document.getElementById("home-overlay");
   const modOv = document.getElementById("modal-overlay");
@@ -909,24 +1116,22 @@ function updateFlowUI() {
   homeOv.style.display = (flowState === "home") ? "flex" : "none";
   modOv.style.display = (flowState === "tut_success" || flowState === "set_rest" || flowState === "complete") ? "flex" : "none";
 
-  // Highlight active step button on right controller
   ["home", "tut", "succ", "work"].forEach(k => document.getElementById("jmp-" + k)?.classList.remove("active"));
 
   if (flowState === "home") {
     document.getElementById("jmp-home").classList.add("active");
     hpill.textContent = "코스 선택 · 예상 3분";
     renderHomeCards();
-    btns.innerHTML = `
-      <button class="v-btn primary" onclick="window.selectCategory(${catIdx})">${cat.title} 시작 ›</button>
-    `;
+    btns.innerHTML = `<button class="v-btn primary" onclick="window.selectCategory(${catIdx})">${cat.title} 시작 ›</button>`;
   } else if (flowState === "tutorial") {
     document.getElementById("jmp-tut").classList.add("active");
-    modeTag.textContent = "STEP 1 · 0.55x 천천히 따라 하는 튜토리얼";
+    modeTag.textContent = "STEP 1 · 0.55x 튜토리얼";
     hpill.textContent = "튜토리얼 · 본 운동 예상 3분";
-    document.getElementById("prog-kicker").textContent = "튜토리얼 가이드";
-    document.getElementById("prog-main").textContent = "천천히 따라 하기";
-    document.getElementById("prog-sub").textContent = "자세·호흡 확인 후 아래 완료 클릭";
-    document.getElementById("rep-bar").style.width = "40%";
+    document.getElementById("prog-kicker").textContent = "튜토리얼 연습";
+    document.getElementById("prog-sub").textContent = "🔊 연습 카운트";
+    document.getElementById("prog-main").textContent = `연습 ${tutRep}회`;
+    document.getElementById("prog-word").textContent = `${KO_NUMS[((tutRep - 1) % 10) + 1]}!`;
+    renderSegBar(tutRep, true);
     document.getElementById("tip-name").textContent = cat.tutTip;
     btns.innerHTML = `
       <button class="v-btn primary" onclick="window.completeTutorial()">✓ 따라 하기 완료 (본 운동 시작)</button>
@@ -937,46 +1142,37 @@ function updateFlowUI() {
     hpill.textContent = "튜토리얼 성공! · 03:00 준비";
     document.getElementById("m-icon").textContent = "🎉";
     document.getElementById("m-title").textContent = "튜토리얼 성공!";
-    document.getElementById("m-desc").innerHTML = `<b>${cat.fullTitle}</b> 자세와 호흡이 준비되었습니다.<br/>이제 실제 운동 <b>10회 × 3세트</b>를 시작합니다!`;
-    document.getElementById("m-badge").textContent = "⏱️ 예상 소요 시간 3분 (03:00 타이머 작동 시작)";
-    btns.innerHTML = `
-      <button class="v-btn primary" onclick="window.startMainWorkout()">본 운동 1세트 바로 시작 ›</button>
-    `;
+    document.getElementById("m-desc").innerHTML = `<b>${cat.fullTitle}</b> 자세와 호흡이 준비되었습니다.<br/>이제 코치가 숫자를 대신 세어 주는 <b>10회 × 3세트</b> 본 운동을 시작합니다!`;
+    document.getElementById("m-badge").textContent = "⏱️ 예상 소요 시간 3분 (03:00 타이머 + 음성 숫자 카운트)";
+    btns.innerHTML = `<button class="v-btn primary" onclick="window.startMainWorkout()">본 운동 1세트 바로 시작 ›</button>`;
   } else if (flowState === "workout") {
     document.getElementById("jmp-work").classList.add("active");
-    const mName = cat.motions[subMotionIdx % cat.motions.length].label;
-    modeTag.textContent = `본 운동 · ${mName}`;
+    modeTag.textContent = `본 운동 · ${mSpec.label}`;
     hpill.textContent = `⏱️ 남은 시간 ${formatMMSS(remainSec)} / 예상 3분`;
-    document.getElementById("prog-kicker").textContent = `본 운동 진행 (총 3세트)`;
-    document.getElementById("prog-main").textContent = `${currentSet}세트 · ${currentRep} / ${TARGET_REPS}회`;
-    document.getElementById("prog-sub").textContent = `목표: 10회 × 3세트 (${Math.round(((currentSet - 1) * 10 + currentRep) / 30 * 100)}% 진행)`;
-    document.getElementById("rep-bar").style.width = `${(currentRep / TARGET_REPS) * 100}%`;
+    document.getElementById("prog-kicker").textContent = `${currentSet} / ${TARGET_SETS} 세트`;
+    document.getElementById("prog-sub").textContent = `🔊 음성 카운트`;
+    document.getElementById("prog-main").textContent = `${currentRep} / ${TARGET_REPS}회`;
+    document.getElementById("prog-word").textContent = `${KO_NUMS[currentRep]}!`;
+    renderSegBar(currentRep, false);
     document.getElementById("tip-name").textContent = cat.workTip;
     const altBtn = cat.motions.length > 1
       ? `<button class="v-btn" onclick="window.switchSubMotion()">동작 전환 (${cat.motions[(subMotionIdx+1)%cat.motions.length].label})</button>`
       : `<button class="v-btn" onclick="window.togglePause()">${timerPaused ? "▶ 타이머 재개" : "⏸ 일시정지"}</button>`;
-    btns.innerHTML = `
-      ${altBtn}
-      <button class="v-btn" onclick="window.openHome()">코스 목록</button>
-    `;
+    btns.innerHTML = `${altBtn}<button class="v-btn" onclick="window.openHome()">코스 목록</button>`;
   } else if (flowState === "set_rest") {
     hpill.textContent = `⏱️ 남은 시간 ${formatMMSS(remainSec)}`;
     document.getElementById("m-icon").textContent = "😮‍💨";
     document.getElementById("m-title").textContent = `${currentSet - 1}세트(10회) 완료!`;
-    document.getElementById("m-desc").innerHTML = `어깨 힘을 빼고 깊게 숨을 고르세요.<br/>잠시 후 <b>${currentSet} / 3세트 (10회)</b>로 이어집니다.`;
+    document.getElementById("m-desc").innerHTML = `어깨 힘을 빼고 깊게 숨을 고르세요.<br/>잠시 후 <b>${currentSet} / 3세트 (하나~열 카운트)</b>로 이어집니다.`;
     document.getElementById("m-badge").textContent = `남은 세트: ${4 - currentSet}세트 · 호흡을 편안히 정돈하세요`;
-    btns.innerHTML = `
-      <button class="v-btn primary" onclick="window.resumeNextSet()">${currentSet}세트 바로 시작 ›</button>
-    `;
+    btns.innerHTML = `<button class="v-btn primary" onclick="window.resumeNextSet()">${currentSet}세트 바로 시작 ›</button>`;
   } else if (flowState === "complete") {
     hpill.textContent = "✓ 3분 코스 완주!";
     document.getElementById("m-icon").textContent = "🏆";
     document.getElementById("m-title").textContent = "10회 × 3세트 완주 성공!";
-    document.getElementById("m-desc").innerHTML = `<b>${cat.fullTitle}</b> 총 30회와 호흡 가이드를 모두 마쳤습니다!<br/>자극 부위 경험치 <b>+35 XP</b> · 연속 달성 기록이 유지됩니다.`;
+    document.getElementById("m-desc").innerHTML = `<b>${cat.fullTitle}</b> 총 30회 카운트와 호흡 가이드를 모두 마쳤습니다!<br/>타겟 근육 경험치 <b>+35 XP</b> · 연속 달성 기록이 유지됩니다.`;
     document.getElementById("m-badge").textContent = "🔥 오늘의 3분 운동 클리어 · 스트릭 실드 충전 완료";
-    btns.innerHTML = `
-      <button class="v-btn primary" onclick="window.openHome()">다른 운동 코스 해 보기 ›</button>
-    `;
+    btns.innerHTML = `<button class="v-btn primary" onclick="window.openHome()">다른 운동 코스 해 보기 ›</button>`;
   }
 }
 
@@ -986,62 +1182,82 @@ window.openHome = function() {
 };
 
 window.selectCategory = async function(idx) {
+  ensureAudio();
   catIdx = idx;
   subMotionIdx = 0;
   flowState = "tutorial";
-  tutCycles = 0;
+  tutRep = 1;
+  beatStage = 0;
   userYawOffset = 0;
+  window._breathClock = 0;
   if (CATEGORIES[idx].musicAuto) setMeditationMusic(true);
   updateFlowUI();
   await activateMotion();
-  speakKo(CATEGORIES[idx].fullTitle + " 튜토리얼입니다. 천천히 호흡하며 동작을 따라 해 보세요.");
+  triggerVisualPop("연습 1", `${CATEGORIES[idx].motions[0].shortMuscle}`);
+  speakKo(`${CATEGORIES[idx].fullTitle} 튜토리얼입니다. 붉게 빛나는 부위에 집중하며 천천히 따라 해 보세요.`, 1.06, true);
 };
 
 window.completeTutorial = function() {
+  ensureAudio();
   flowState = "tut_success";
-  playChime([523.25, 659.25, 783.99, 1046.5], 0.95);
+  playChime([523.25, 659.25, 783.99, 1046.5], 0.9);
   updateFlowUI();
-  speakKo("튜토리얼 성공! 이제 십 회 삼 세트, 삼 분 본 운동을 시작합니다.");
+  speakKo("튜토리얼 성공! 이제 제가 숫자를 세어 드리는 십 회 삼 세트 본 운동을 시작합니다.", 1.08, true);
   clearTimeout(window._succTimer);
   if (window.manualTimeMs === null) {
     window._succTimer = setTimeout(() => {
       if (flowState === "tut_success") window.startMainWorkout();
-    }, 2400);
+    }, 2600);
   }
 };
 
 window.startMainWorkout = function() {
+  ensureAudio();
   clearTimeout(window._succTimer);
   flowState = "workout";
   currentSet = 1;
   currentRep = 1;
-  remainSec = 180.0; // Exact 3:00 timer!
+  remainSec = 180.0;
   timerPaused = false;
-  lastSpokenBreath = "";
+  beatStage = 0;
+  window._breathClock = 0;
   if (activeAction) { activeAction.time = 0; prevClipTime = 0; }
+  triggerVisualPop("1", "1세트 시작 · 하나!");
   updateFlowUI();
 };
 
 window.resumeNextSet = function() {
+  ensureAudio();
   clearTimeout(window._restTimer);
   flowState = "workout";
-  lastSpokenBreath = "";
+  beatStage = 0;
+  window._breathClock = 0;
   if (activeAction) { activeAction.time = 0; prevClipTime = 0; }
+  triggerVisualPop("1", `${currentSet}세트 시작!`);
   updateFlowUI();
 };
 
-window.advanceOneRep = function() {
+window.advanceOneRep = function(announceManual = false) {
+  ensureAudio();
   if (flowState !== "workout") window.startMainWorkout();
-  playChime([659.25, 880.0], 0.25);
+  playTone(987.77, 1174.66, 0.14, 0.08, "sine", 0);
   if (currentRep < TARGET_REPS) {
     currentRep += 1;
+    beatStage = 0;
+    const w = KO_NUMS[currentRep];
+    triggerVisualPop(`${currentRep}`, `${w}! (${currentRep}/10회)`);
+    if (announceManual) {
+      playCountAccent(currentRep);
+      speakKo(`${w}!`, 1.12, true);
+    }
     updateFlowUI();
   } else if (currentSet < TARGET_SETS) {
     currentSet += 1;
     currentRep = 1;
+    beatStage = 0;
     flowState = "set_rest";
-    playChime([523.25, 659.25, 783.99], 0.7);
-    speakKo(`${currentSet - 1}세트 완료! 호흡을 고른 뒤 ${currentSet}세트를 시작합니다.`);
+    playChime([523.25, 659.25, 783.99, 1046.5], 0.75);
+    speakKo(`열! ${currentSet - 1}세트 완료! 숨을 고른 뒤 ${currentSet}세트로 넘어갑니다.`, 1.06, true);
     updateFlowUI();
     clearTimeout(window._restTimer);
     if (window.manualTimeMs === null) {
@@ -1052,15 +1268,19 @@ window.advanceOneRep = function() {
   } else {
     flowState = "complete";
     playChime([523.25, 659.25, 783.99, 1046.5, 1318.5], 1.1);
-    speakKo("축하합니다! 십 회 삼 세트 본 운동을 모두 완주했습니다.");
+    speakKo("열! 축하합니다! 십 회 삼 세트, 서른 번을 모두 완주했습니다!", 1.06, true);
     updateFlowUI();
   }
 };
 
 window.switchSubMotion = async function() {
+  ensureAudio();
   subMotionIdx = (subMotionIdx + 1) % CATEGORIES[catIdx].motions.length;
   updateFlowUI();
   await activateMotion();
+  const ms = currentMotionSpec();
+  triggerVisualPop(`${currentRep}`, ms.shortMuscle);
+  speakKo(`${ms.label}. ${ms.redLabel}에 집중하세요.`, 1.08, true);
 };
 
 window.togglePause = function() {
@@ -1068,7 +1288,7 @@ window.togglePause = function() {
   updateFlowUI();
 };
 
-// ==================== CAMERA & REAL-TIME BREATH / TIMER LOOP ====================
+// ==================== 2D CANVAS HUD OVERLAY: TARGET MUSCLE RETICLES + GIANT NUMBER COUNTER ====================
 let curAz = 0.28, curPol = 1.38;
 let dragging = false, lastX = 0;
 document.getElementById("gl-wrap").addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; });
@@ -1097,81 +1317,325 @@ function applyBoneHeat(ch, boneNames, val) {
   }
 }
 
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function getHotspotWorldPos(ch, boneA, boneB, tLerp) {
+  const bA = ch.bonesByCanon[boneA];
+  const bB = ch.bonesByCanon[boneB] || bA;
+  if (!bA) return null;
+  const pA = bA.getWorldPosition(new THREE.Vector3());
+  const pB = bB ? bB.getWorldPosition(new THREE.Vector3()) : pA;
+  return pA.lerp(pB, tLerp);
+}
+
+function drawMuscleAndCounterHUD(ch, mSpec, phase01, isExhale, forcePct, pulseWave) {
+  const W = hudCanvas.width;   // 712
+  const H = hudCanvas.height;  // 556
+  hudCtx.clearRect(0, 0, W, H);
+
+  // 1) Project 3D Muscle Hotspots -> 3D Additive Aura Sprites + 2D Pulsing Target Reticles (( ● )) + Callout Pill!
+  let primaryScreen = null;
+  auraSprites.forEach(sp => { sp.material.opacity = 0; });
+
+  mSpec.hotspots.forEach((hs, idx) => {
+    const [bA, bB, tLerp, isPrimary] = hs;
+    const wp = getHotspotWorldPos(ch, bA, bB, tLerp);
+    if (!wp) return;
+
+    // Position 3D additive glow sprite right on the 3D muscle!
+    if (auraSprites[idx]) {
+      auraSprites[idx].position.copy(wp);
+      const sc = (isPrimary ? 0.44 : 0.34) * (0.85 + 0.30 * pulseWave) * (isExhale ? 1.18 : 0.85);
+      auraSprites[idx].scale.set(sc, sc, 1);
+      auraSprites[idx].material.opacity = isExhale ? (0.78 + 0.20 * pulseWave) : 0.42;
+    }
+
+    const ndc = wp.clone().project(camera);
+    if (ndc.z > 1) return;
+    const sx = (ndc.x * 0.5 + 0.5) * W;
+    const sy = (-ndc.y * 0.5 + 0.5) * H;
+    if (isPrimary) primaryScreen = { sx, sy };
+
+    // Outer expanding pulse ring
+    const baseR = isPrimary ? 24 : 18;
+    const rOuter = baseR + (isExhale ? 12 : 6) * pulseWave;
+    hudCtx.save();
+    hudCtx.beginPath();
+    hudCtx.arc(sx, sy, rOuter, 0, Math.PI * 2);
+    hudCtx.strokeStyle = isExhale
+      ? `rgba(255, 50, 80, ${0.88 - 0.35 * pulseWave})`
+      : `rgba(250, 204, 21, ${0.62 - 0.25 * pulseWave})`;
+    hudCtx.lineWidth = isPrimary ? 3.5 : 2.5;
+    hudCtx.stroke();
+
+    // Inner bright target ring + hot core dot
+    hudCtx.beginPath();
+    hudCtx.arc(sx, sy, baseR * 0.58, 0, Math.PI * 2);
+    hudCtx.fillStyle = isExhale ? "rgba(255, 30, 68, 0.38)" : "rgba(251, 146, 60, 0.26)";
+    hudCtx.fill();
+    hudCtx.strokeStyle = isExhale ? "#FDE047" : "#FB923C";
+    hudCtx.lineWidth = 2.6;
+    hudCtx.stroke();
+
+    hudCtx.beginPath();
+    hudCtx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+    hudCtx.fillStyle = "#FFF7ED";
+    hudCtx.fill();
+    hudCtx.restore();
+  });
+
+  // Leader Line + High-Contrast Muscle Force Callout Pill locked onto Primary Hotspot!
+  if (primaryScreen && (flowState === "tutorial" || flowState === "workout")) {
+    const { sx, sy } = primaryScreen;
+    const prefix = isExhale ? "🔥 힘 집중! " : "🎯 자극 부위: ";
+    const labelTxt = `${prefix}${mSpec.shortMuscle} ${forcePct}%`;
+    hudCtx.save();
+    hudCtx.font = "900 21px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+    const tw = hudCtx.measureText(labelTxt).width;
+    const pw = tw + 26;
+    const ph = 38;
+    // Place pill cleanly to bottom-left or left/right away from top-right counter
+    let px = sx < W * 0.52 ? Math.max(14, sx - pw - 28) : Math.min(W - pw - 14, sx + 28);
+    if (px + pw > W - 190 && sy < 175) px = Math.max(14, sx - pw - 28);
+    let py = Math.min(H - ph - 16, Math.max(66, sy + 28));
+
+    // Leader line from muscle dot to callout pill
+    const anchorX = px + pw * 0.5 < sx ? px + pw : px;
+    const anchorY = py + ph * 0.5;
+    hudCtx.beginPath();
+    hudCtx.moveTo(sx, sy);
+    hudCtx.lineTo(anchorX, anchorY);
+    hudCtx.strokeStyle = isExhale ? "#FF3B5C" : "#FBBF24";
+    hudCtx.lineWidth = 3.0;
+    hudCtx.stroke();
+
+    roundRectPath(hudCtx, px, py, pw, ph, 19);
+    hudCtx.fillStyle = isExhale ? "rgba(88, 12, 30, 0.92)" : "rgba(24, 32, 54, 0.90)";
+    hudCtx.fill();
+    hudCtx.lineWidth = 2.6;
+    hudCtx.strokeStyle = isExhale ? "#FF3B5C" : "#FBBF24";
+    hudCtx.stroke();
+
+    hudCtx.fillStyle = "#FFFFFF";
+    hudCtx.textBaseline = "middle";
+    hudCtx.fillText(labelTxt, px + 13, py + ph * 0.5 + 1);
+    hudCtx.restore();
+  }
+
+  // 2) Top-Right Persistent Giant Live Rep Counter + Circular Tempo Ring (Eyes-Free Clarity!)
+  if (flowState === "tutorial" || flowState === "workout") {
+    const isTut = flowState === "tutorial";
+    const repVal = isTut ? tutRep : currentRep;
+    const word = KO_NUMS[((repVal - 1) % 10) + 1];
+    const bx = W - 178, by = 14, bw = 164, bh = 114;
+
+    hudCtx.save();
+    roundRectPath(hudCtx, bx, by, bw, bh, 22);
+    hudCtx.fillStyle = "rgba(10, 16, 30, 0.88)";
+    hudCtx.fill();
+    hudCtx.lineWidth = 2.6;
+    hudCtx.strokeStyle = isExhale ? "#FDE047" : "rgba(96, 165, 250, 0.75)";
+    hudCtx.stroke();
+
+    // Circular progress ring on left of counter box
+    const cx = bx + 48, cy = by + 62, rad = 33;
+    hudCtx.beginPath();
+    hudCtx.arc(cx, cy, rad, 0, Math.PI * 2);
+    hudCtx.strokeStyle = "rgba(255,255,255,0.15)";
+    hudCtx.lineWidth = 7;
+    hudCtx.stroke();
+
+    hudCtx.beginPath();
+    hudCtx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * phase01);
+    hudCtx.strokeStyle = isExhale ? "#FF3B5C" : "#38BDF8";
+    hudCtx.lineWidth = 7;
+    hudCtx.lineCap = "round";
+    hudCtx.stroke();
+
+    // Giant number inside ring!
+    hudCtx.fillStyle = "#FDE047";
+    hudCtx.font = "900 34px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+    hudCtx.textAlign = "center";
+    hudCtx.textBaseline = "middle";
+    hudCtx.fillText(String(repVal), cx, cy + 2);
+
+    // Top-right set label & Korean voice count word ("셋!")
+    hudCtx.textAlign = "left";
+    hudCtx.fillStyle = "#93C5FD";
+    hudCtx.font = "800 17px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+    hudCtx.fillText(isTut ? "연습 중" : `${currentSet}세트`, bx + 90, by + 33);
+
+    hudCtx.fillStyle = "#FFFFFF";
+    hudCtx.font = "900 24px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+    hudCtx.fillText(`${word}!`, bx + 90, by + 63);
+
+    hudCtx.fillStyle = "#CBD5E1";
+    hudCtx.font = "800 16px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+    hudCtx.fillText(isTut ? "따라 하기" : `/ ${TARGET_REPS}회`, bx + 90, by + 91);
+    hudCtx.restore();
+  }
+
+  // 3) Pop-Scale Count Callout Banner at Top-Center when coach calls out the number!
+  if (popTimer > 0 && (flowState === "tutorial" || flowState === "workout")) {
+    const u = Math.min(1, popTimer / 1.25);
+    const scale = 1.0 + 0.22 * Math.pow(u, 2);
+    const alpha = Math.min(1, popTimer * 2.4);
+    hudCtx.save();
+    hudCtx.globalAlpha = alpha;
+    hudCtx.translate(W * 0.36, 98);
+    hudCtx.scale(scale, scale);
+
+    const txt = `🔊 ${popLabelBig}회 · ${popLabelSub}`;
+    hudCtx.font = "900 24px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+    const tw = hudCtx.measureText(txt).width;
+    const pw = tw + 34, ph = 46;
+    roundRectPath(hudCtx, -pw / 2, -ph / 2, pw, ph, 23);
+    hudCtx.fillStyle = "rgba(250, 204, 21, 0.95)";
+    hudCtx.fill();
+    hudCtx.lineWidth = 3;
+    hudCtx.strokeStyle = "#FFFFFF";
+    hudCtx.stroke();
+
+    hudCtx.fillStyle = "#0F172A";
+    hudCtx.textAlign = "center";
+    hudCtx.textBaseline = "middle";
+    hudCtx.fillText(txt, 0, 1);
+    hudCtx.restore();
+  }
+}
+
+// ==================== REAL-TIME ANIMATION, VOICE COUNTING & TIMER LOOP ====================
 window.stepDemo = function(dtSec) {
   if (!currentChar || !activeAction) return;
   const cat = CATEGORIES[catIdx];
+  const mSpec = currentMotionSpec();
 
-  // Tutorial plays at gentle 0.55x speed for easy learning; Main workout plays at natural speed!
-  const speed = (flowState === "tutorial") ? 0.55 : (flowState === "workout" && !timerPaused ? 0.92 : 0.35);
+  if (popTimer > 0) popTimer = Math.max(0, popTimer - dtSec);
+
+  const speed = (flowState === "tutorial") ? 0.55 : (flowState === "workout" && !timerPaused ? 0.90 : 0.35);
   currentChar.mixer.update(dtSec * speed);
   groundCharacterToMat(currentChar);
 
   const clip = activeAction.getClip();
   const dur = Math.max(0.5, clip.duration);
-  // For very short static clips (like Plank), use a natural 5.6-second breathing cycle!
   const useTimedBreath = (dur < 1.8 || cat.id === "meditation" || (cat.id === "yoga" && subMotionIdx === 1));
   window._breathClock = (window._breathClock || 0) + dtSec * (flowState === "tutorial" ? 0.72 : 1.0);
-  const breathCycleSec = cat.id === "meditation" ? 8.0 : 5.4;
+  const breathCycleSec = cat.id === "meditation" ? 7.6 : (useTimedBreath ? 5.2 : Math.max(2.4, dur / speed));
 
   let phase01 = 0;
+  let wrapped = false;
   if (useTimedBreath) {
-    const prevCycle = Math.floor((window._breathClock - dtSec) / breathCycleSec);
+    const prevCycle = Math.floor((window._breathClock - dtSec * (flowState === "tutorial" ? 0.72 : 1.0)) / breathCycleSec);
     const curCycle = Math.floor(window._breathClock / breathCycleSec);
     phase01 = (window._breathClock % breathCycleSec) / breathCycleSec;
-    if (flowState === "workout" && !timerPaused && curCycle > prevCycle && window._breathClock > 1.0) {
-      window.advanceOneRep();
-    }
+    if (curCycle > prevCycle && window._breathClock > 0.8) wrapped = true;
   } else {
     const tNow = activeAction.time % dur;
     phase01 = tNow / dur;
-    if (flowState === "workout" && !timerPaused && tNow < prevClipTime) {
-      window.advanceOneRep();
-    }
+    if (tNow < prevClipTime) wrapped = true;
     prevClipTime = tNow;
   }
 
-  // Live 3:00 (180s) Countdown Timer during Main Workout!
+  // Advance Rep Counter automatically on cycle completion!
+  if (wrapped && !timerPaused) {
+    if (flowState === "workout") {
+      window.advanceOneRep(false);
+    } else if (flowState === "tutorial") {
+      tutRep += 1;
+      beatStage = 0;
+      updateFlowUI();
+    }
+  }
+
+  // Live 03:00 Countdown Timer during Main Workout
   if (flowState === "workout" && !timerPaused) {
     remainSec = Math.max(0, remainSec - dtSec);
     document.getElementById("hpill").textContent = `⏱️ 남은 시간 ${formatMMSS(remainSec)} / 예상 3분`;
   }
 
-  // Synchronized Breathing Guide ("들이쉬세요" vs "내쉬세요")
+  // Synchronized Voice Number Counting + Rhythm Chimes across each Rep!
+  if ((flowState === "tutorial" || flowState === "workout") && !timerPaused) {
+    const repVal = flowState === "tutorial" ? tutRep : currentRep;
+    const koWord = KO_NUMS[((repVal - 1) % 10) + 1];
+
+    if (phase01 >= 0.03 && phase01 < 0.25 && beatStage < 1) {
+      beatStage = 1;
+      playTone(349.23, 440.0, 0.16, 0.07, "sine", 0); // Warm rising inhale tone
+      if (breathCycleSec >= 3.2) {
+        speakKo(cat.id === "meditation" ? "천천히 들이쉬고" : "들이쉬고", 1.12, false);
+      }
+    } else if (phase01 >= 0.26 && phase01 < 0.46 && beatStage < 2) {
+      beatStage = 2;
+      playTone(493.88, 493.88, 0.05, 0.04, "sine", 0); // Subtle mid-inhale tempo tick
+    } else if (phase01 >= 0.48 && beatStage < 3) {
+      beatStage = 3;
+      // PEAK EFFORT & LOUD CLEAR NUMBER COUNT!
+      playCountAccent(flowState === "workout" ? currentRep : 1);
+      if (flowState === "tutorial") {
+        triggerVisualPop(`연습 ${tutRep}`, `${koWord}! 내쉬세요`);
+        speakKo(`연습 ${koWord}, 내쉬세요`, 1.08, true);
+      } else {
+        const subMsg = currentRep === 10 ? "열! 마지막!" : `${koWord}! 내쉬세요!`;
+        triggerVisualPop(`${currentRep}`, subMsg);
+        if (cat.id === "meditation") {
+          speakKo(`${koWord}, 편안히 내쉬세요`, 1.02, true);
+        } else if (breathCycleSec < 3.4) {
+          speakKo(currentRep === 10 ? "마지막 열! 후!" : `${koWord}! 후!`, 1.14, true);
+        } else {
+          speakKo(currentRep === 10 ? "마지막 열! 길게 내쉬세요" : `${koWord}! 내쉬세요`, 1.10, true);
+        }
+      }
+    }
+  }
+
+  // Muscle Heat Intensity & Breathing Bar Update
   const bbox = document.getElementById("breath-box");
   const isInhale = phase01 < 0.48;
-  bbox.classList.toggle("exhale", !isInhale);
+  const isExhale = !isInhale;
+  bbox.classList.toggle("exhale", isExhale);
 
+  const pulseWave = 0.5 + 0.5 * Math.sin((window._breathClock || 0) * 8.5);
+  uHeatPulse.value = pulseWave;
+
+  let heatVal = 0.45;
   if (isInhale) {
     const u = phase01 / 0.48;
-    const rem = ((0.48 - phase01) * breathCycleSec).toFixed(1);
+    const rem = Math.max(0.1, (0.48 - phase01) * breathCycleSec).toFixed(1);
     document.getElementById("b-phase").textContent = cat.inhaleCall;
     document.getElementById("b-timer").textContent = `${rem}초`;
     document.getElementById("b-fill").style.width = `${Math.round(14 + u * 86)}%`;
     document.getElementById("b-guide").textContent = cat.inhaleSub;
     breathRing.scale.setScalar(0.85 + 0.32 * u);
     breathRingMat.color.setHex(0x38bdf8);
-    applyBoneHeat(currentChar, cat.heatBones, 0.22 + 0.30 * u);
-    if (lastSpokenBreath !== "in" && (flowState === "tutorial" || flowState === "workout")) {
-      lastSpokenBreath = "in";
-      speakKo("들이쉬세요");
-    }
+    heatVal = 0.38 + 0.32 * u;
   } else {
     const u = (phase01 - 0.48) / 0.52;
-    const rem = ((1.0 - phase01) * breathCycleSec).toFixed(1);
-    document.getElementById("b-phase").textContent = cat.exhaleCall;
+    const rem = Math.max(0.1, (1.0 - phase01) * breathCycleSec).toFixed(1);
+    const repVal = flowState === "tutorial" ? tutRep : currentRep;
+    const koWord = KO_NUMS[((repVal - 1) % 10) + 1];
+    document.getElementById("b-phase").textContent = `🔊 "${koWord}!" · ${cat.exhaleCall}`;
     document.getElementById("b-timer").textContent = `${rem}초`;
     document.getElementById("b-fill").style.width = `${Math.round(100 - u * 86)}%`;
     document.getElementById("b-guide").textContent = cat.exhaleSub;
     breathRing.scale.setScalar(1.17 - 0.32 * u);
-    breathRingMat.color.setHex(0xfb7185);
-    applyBoneHeat(currentChar, cat.heatBones, 0.55 + 0.45 * Math.sin(u * Math.PI));
-    if (lastSpokenBreath !== "out" && (flowState === "tutorial" || flowState === "workout")) {
-      lastSpokenBreath = "out";
-      speakKo("내쉬세요");
-    }
+    breathRingMat.color.setHex(0xff2e55);
+    heatVal = 0.78 + 0.22 * Math.sin(u * Math.PI);
   }
 
-  // Camera update
+  const forcePct = Math.round(heatVal * 100);
+  document.getElementById("force-pct").textContent = `${forcePct}%`;
+  document.getElementById("force-bar").style.width = `${forcePct}%`;
+  applyBoneHeat(currentChar, mSpec.heatBones, heatVal);
+
+  // Camera + 3D Render + 2D Target/Counter HUD Render
   const [tAz, tPol] = getCamAngles(cat);
   curAz = tAz + userYawOffset;
   curPol = tPol;
@@ -1183,6 +1647,7 @@ window.stepDemo = function(dtSec) {
   );
   camera.lookAt(0, cat.targetY, 0);
   renderer.render(scene, camera);
+  drawMuscleAndCounterHUD(currentChar, mSpec, phase01, isExhale, forcePct, pulseWave);
 };
 
 // Panel Wire-ups
@@ -1193,11 +1658,11 @@ document.getElementById("jmp-home").addEventListener("click", () => window.openH
 document.getElementById("jmp-tut").addEventListener("click", () => { flowState = "tutorial"; updateFlowUI(); });
 document.getElementById("jmp-succ").addEventListener("click", () => { clearTimeout(window._succTimer); flowState = "tut_success"; updateFlowUI(); });
 document.getElementById("jmp-work").addEventListener("click", () => window.startMainWorkout());
-document.getElementById("jmp-rep").addEventListener("click", () => window.advanceOneRep());
+document.getElementById("jmp-rep").addEventListener("click", () => window.advanceOneRep(true));
 document.getElementById("jmp-set").addEventListener("click", () => {
   if (flowState !== "workout") window.startMainWorkout();
   currentRep = TARGET_REPS;
-  window.advanceOneRep();
+  window.advanceOneRep(true);
 });
 document.querySelectorAll("[data-cam]").forEach(b => {
   b.addEventListener("click", () => {
@@ -1207,9 +1672,11 @@ document.querySelectorAll("[data-cam]").forEach(b => {
   });
 });
 document.getElementById("voice-btn").addEventListener("click", (e) => {
+  ensureAudio();
   voiceOn = !voiceOn;
-  e.target.textContent = voiceOn ? "🔊 호흡 음성 ON" : "🔈 호흡 음성 OFF";
+  e.target.textContent = voiceOn ? "🔊 숫자·호흡 사운드 ON" : "🔈 숫자·호흡 사운드 OFF";
   e.target.classList.toggle("on", voiceOn);
+  if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
 });
 document.getElementById("music-btn").addEventListener("click", () => setMeditationMusic(!musicOn));
 document.getElementById("skin-btn").addEventListener("click", async () => {
@@ -1225,7 +1692,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   if (window.manualTimeMs !== null || !window.__demoReady) return;
   const dt = Math.min(0.1, (now - prevNow) / 1000);
-  if (dt < 0.030) return; // 30 FPS cap
+  if (dt < 0.030) return;
   prevNow = now;
   window.stepDemo(dt);
 }
