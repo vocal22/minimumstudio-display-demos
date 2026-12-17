@@ -3,62 +3,60 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=600, initial-scale=1"/>
-<title>PulseForm · Meta Ray-Ban Display 600×600 Full-Color FK/IK Motion Coach</title>
+<title>PulseForm · Meta Ray-Ban Display 600×600 Real-Time 3D WebGL Motion Coach</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   body {
-    background: #070B12; color: #FFFFFF;
+    background: #060911; color: #FFFFFF;
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans CJK KR", "Helvetica Neue", sans-serif;
     min-height: 100vh; display: flex; align-items: center; justify-content: center;
     gap: 28px; padding: 18px; -webkit-font-smoothing: antialiased;
   }
   #display-viewport {
     width: 600px; height: 600px;
-    background: radial-gradient(circle at 50% 38%, #1C253B 0%, #101726 62%, #090D16 100%);
+    background: radial-gradient(circle at 46% 38%, #1A243B 0%, #0E1525 62%, #080C15 100%);
     border-radius: 40px; border: 2.5px solid var(--theme-main, #34D399);
     box-shadow: 0 24px 64px rgba(0,0,0,0.92);
-    padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 18px 22px; display: flex; flex-direction: column; justify-content: space-between;
     position: relative; overflow: hidden; flex-shrink: 0;
   }
   @media (max-width: 640px) {
-    body { padding: 0; background: #090D16; }
+    body { padding: 0; background: #080C15; }
     #sim-panel { display: none !important; }
     #display-viewport { width: 100vmin; height: 100vmin; border: none; border-radius: 0; box-shadow: none; }
   }
-  .hdr { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.14); }
-  .htitle { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+  .hdr { display: flex; align-items: center; justify-content: space-between; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,0.14); z-index: 5; }
+  .htitle { display: flex; align-items: center; gap: 9px; font-size: 19.5px; font-weight: 800; letter-spacing: -0.3px; }
   .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--theme-main, #34D399); box-shadow: 0 0 10px var(--theme-main, #34D399); }
-  .pill { font-size: 14.5px; font-weight: 900; padding: 4px 12px; border-radius: 15px; background: rgba(250,204,21,0.18); color: #FDE047; border: 1.5px solid rgba(250,204,21,0.55); }
-  .body-area { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; margin: 8px 0; }
-  .f-card {
-    border-radius: 18px; padding: 11px 15px; background: rgba(255,255,255,0.055);
-    border: 1.8px solid rgba(255,255,255,0.16); text-align: left; color: #FFF;
-    font-family: inherit; width: 100%; cursor: pointer; outline: none; transition: all 0.10s ease;
-  }
-  .f-card.focused {
-    border: 2.6px solid var(--theme-main, #34D399) !important;
-    background: rgba(36, 58, 92, 0.65) !important;
-  }
-  .l1 { font-size: 17.5px; font-weight: 800; margin-bottom: 2px; display: flex; justify-content: space-between; align-items: center; }
-  .l2 { font-size: 14.5px; font-weight: 700; color: #93C5FD; margin-bottom: 2px; }
-  .l3 { font-size: 14px; font-weight: 700; color: #FDA4AF; }
-  .btn-row { display: flex; gap: 12px; }
-  .v-btn {
-    flex: 1; height: 48px; border-radius: 24px; background: rgba(255,255,255,0.08);
-    border: 1.8px solid rgba(255,255,255,0.24); color: #E2E8F0;
-    font-size: 16.5px; font-weight: 800; font-family: inherit; cursor: pointer; outline: none;
-  }
-  .v-btn.focused { background: var(--theme-soft, rgba(52,211,153,0.26)); border: 2.6px solid var(--theme-main, #34D399); color: #FFF; }
+  .pill { font-size: 14px; font-weight: 900; padding: 4px 12px; border-radius: 15px; background: rgba(250,204,21,0.18); color: #FDE047; border: 1.5px solid rgba(250,204,21,0.55); }
 
+  .body-area { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; margin: 7px 0; position: relative; }
   .coach-stage {
-    border-radius: 22px; padding: 8px 12px; background: rgba(255,255,255,0.04);
-    border: 1.5px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    height: 292px;
+    border-radius: 22px; padding: 6px 10px 6px 6px; background: rgba(10,16,28,0.65);
+    border: 1.5px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    height: 304px; position: relative;
   }
-  #motion-canvas { width: 344px; height: 274px; flex-shrink: 0; border-radius: 14px; }
-  .side-cues { width: 172px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; height: 266px; }
-  .cue-red { background: linear-gradient(155deg, #471323, #2A0B15); border: 1.8px solid #FB7185; border-radius: 15px; padding: 10px 11px; }
-  .cue-mint { background: linear-gradient(155deg, #132C4A, #0D1D33); border: 1.8px solid #38BDF8; border-radius: 15px; padding: 10px 11px; }
+  .gl-wrap { width: 356px; height: 290px; position: relative; border-radius: 16px; overflow: hidden; flex-shrink: 0; cursor: grab; }
+  .gl-wrap:active { cursor: grabbing; }
+  #webgl-canvas { width: 100%; height: 100%; display: block; }
+  #hud-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #loading-badge {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: rgba(15,23,42,0.9); border: 1px solid #38BDF8; color: #BAE6FD;
+    padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; z-index: 6;
+  }
+
+  .side-cues { width: 170px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; height: 278px; }
+  .cue-red { background: linear-gradient(155deg, #471323, #2A0B15); border: 1.8px solid #FB7185; border-radius: 15px; padding: 9px 11px; }
+  .cue-mint { background: linear-gradient(155deg, #132C4A, #0D1D33); border: 1.8px solid #38BDF8; border-radius: 15px; padding: 9px 11px; }
   .cue-step { background: rgba(255,255,255,0.06); border: 1.4px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 8px 11px; }
   .pips { display: flex; gap: 5px; margin-top: 5px; }
   .pip { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.16); }
@@ -66,1006 +64,695 @@
   .pip.hold { background: #FF3B5C; box-shadow: 0 0 8px #FF3B5C; }
 
   .breath-box {
-    border-radius: 18px; padding: 10px 15px; background: rgba(19, 29, 48, 0.88);
+    border-radius: 18px; padding: 9px 14px; background: rgba(19, 29, 48, 0.88);
     border: 2px solid var(--theme-main, #34D399);
   }
-  .b-top { display: flex; justify-content: space-between; align-items: center; font-size: 17.5px; font-weight: 800; color: var(--theme-light, #A7F3D0); margin-bottom: 6px; }
-  .b-track { width: 100%; height: 15px; border-radius: 8px; background: #0B101B; overflow: hidden; border: 1px solid rgba(255,255,255,0.22); margin-bottom: 5px; }
-  .b-fill { height: 100%; width: 40%; background: linear-gradient(90deg, #38BDF8, #34D399, #FACC15, #FF3B5C); border-radius: 8px; }
-  .b-sub { font-size: 14px; font-weight: 700; color: #E2E8F0; display: flex; justify-content: space-between; }
+  .b-top { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 800; color: var(--theme-light, #A7F3D0); margin-bottom: 5px; }
+  .b-track { width: 100%; height: 14px; border-radius: 7px; background: #0B101B; overflow: hidden; border: 1px solid rgba(255,255,255,0.22); margin-bottom: 5px; }
+  .b-fill { height: 100%; width: 40%; background: linear-gradient(90deg, #38BDF8, #34D399, #FACC15, #FF3B5C); border-radius: 7px; }
+  .b-sub { font-size: 13.5px; font-weight: 700; color: #E2E8F0; display: flex; justify-content: space-between; }
+
+  .btn-row { display: flex; gap: 12px; }
+  .v-btn {
+    flex: 1; height: 46px; border-radius: 23px; background: rgba(255,255,255,0.08);
+    border: 1.8px solid rgba(255,255,255,0.24); color: #E2E8F0;
+    font-size: 16px; font-weight: 800; font-family: inherit; cursor: pointer; outline: none;
+  }
+  .v-btn.focused { background: var(--theme-soft, rgba(52,211,153,0.26)); border: 2.6px solid var(--theme-main, #34D399); color: #FFF; }
 
   #toast {
-    position: absolute; top: 66px; left: 50%; transform: translateX(-50%) scale(0.94);
-    background: #1E293B; border: 2px solid #FACC15; color: #FFF; padding: 8px 18px;
-    border-radius: 22px; font-size: 14.5px; font-weight: 800; opacity: 0; pointer-events: none;
+    position: absolute; top: 62px; left: 50%; transform: translateX(-50%) scale(0.94);
+    background: #1E293B; border: 2px solid #FACC15; color: #FFF; padding: 7px 16px;
+    border-radius: 20px; font-size: 14px; font-weight: 800; opacity: 0; pointer-events: none;
     transition: all 0.16s ease; z-index: 20; white-space: nowrap;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
   #sim-panel {
-    width: 420px; background: #111827; border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 24px; padding: 17px 19px; display: flex; flex-direction: column; gap: 10px;
+    width: 430px; background: #111827; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
   }
   .sp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .sp-title { font-size: 15.5px; font-weight: 800; color: #60A5FA; }
-  .lang-btn { background: rgba(96,165,250,0.18); border: 1px solid #60A5FA; color: #FFF; padding: 4px 11px; border-radius: 14px; font-size: 12px; font-weight: 800; cursor: pointer; }
-  .sp-desc { font-size: 12.2px; color: #CBD5E1; line-height: 1.46; word-break: keep-all; }
-  .sec-lbl { font-size: 11.8px; font-weight: 800; color: #93C5FD; margin-bottom: 4px; display: flex; justify-content: space-between; }
-  .nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .dp { height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.20); background: rgba(255,255,255,0.07); color: #FFF; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-  .dp.pinch { background: rgba(250,204,21,0.20); border-color: #FACC15; color: #FDE047; }
+  .lang-btn { background: rgba(96,165,250,0.18); border: 1px solid #60A5FA; color: #FFF; padding: 4px 10px; border-radius: 14px; font-size: 11.8px; font-weight: 800; cursor: pointer; }
+  .sp-desc { font-size: 12px; color: #CBD5E1; line-height: 1.45; word-break: keep-all; }
+  .sec-lbl { font-size: 11.8px; font-weight: 800; color: #93C5FD; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
   .q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .qbtn { padding: 8px 9px; border-radius: 10px; background: rgba(255,255,255,0.07); border: 1.4px solid rgba(255,255,255,0.22); color: #F8FAFC; font-size: 12px; font-weight: 800; cursor: pointer; text-align: left; }
+  .cam-row { display: flex; gap: 5px; }
+  .cbtn { flex: 1; padding: 6px 4px; border-radius: 8px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.22); color: #E2E8F0; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .cbtn.active { background: rgba(56,189,248,0.25); border-color: #38BDF8; color: #FFF; }
 </style>
 </head>
 <body>
 
-<div id="display-viewport" role="application" aria-label="PulseForm 600x600 Full-Color Motion Coach">
-  <div id="toast">★ Stage Cleared!</div>
+<div id="display-viewport" role="application" aria-label="PulseForm 600x600 3D WebGL Motion Coach">
+  <div id="toast">★ 3D Motion Active</div>
   <div class="hdr">
-    <div class="htitle"><span class="dot"></span><span id="htext">🟢 요가 · 전사 2번 런지</span></div>
+    <div class="htitle"><span class="dot"></span><span id="htext">🟢 요가 · 3D 전사 2번 런지</span></div>
     <span class="pill" id="hpill">★ PERFECT ×5</span>
   </div>
-  <div class="body-area" id="stage"></div>
-  <div class="btn-row" id="btns"></div>
+
+  <div class="body-area">
+    <div class="coach-stage">
+      <div class="gl-wrap" id="gl-wrap">
+        <div id="loading-badge">3D 트레이너 모델 로딩 중...</div>
+        <canvas id="webgl-canvas" width="712" height="580"></canvas>
+        <canvas id="hud-overlay" width="712" height="580"></canvas>
+      </div>
+      <div class="side-cues">
+        <div class="cue-red">
+          <div style="font-size:13px;font-weight:900;color:#FDE047;" id="charge-lbl">● 자극 열기 94%</div>
+          <div style="font-size:15px;font-weight:800;color:#FFF;margin-top:3px;line-height:1.24;" id="red-name">복부 코어 · 앞허벅지</div>
+        </div>
+        <div class="cue-mint">
+          <div style="font-size:13px;font-weight:900;color:#38BDF8;" id="mint-hdr">● 힘 빼기 (블루)</div>
+          <div style="font-size:14px;font-weight:700;color:#FFF;margin-top:3px;line-height:1.24;" id="relax-name">어깨 내리고 목 이완</div>
+        </div>
+        <div class="cue-step">
+          <div style="font-size:12.5px;font-weight:800;color:#E2E8F0;display:flex;justify-content:space-between;">
+            <span id="rhy-lbl">3D 카메라 각도</span>
+            <span id="cam-lbl" style="color:#38BDF8;">자동 입체뷰</span>
+          </div>
+          <div class="pips">
+            <div class="pip" id="pip0"></div><div class="pip" id="pip1"></div><div class="pip" id="pip2"></div><div class="pip" id="pip3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="breath-box">
+      <div class="b-top"><span id="b-phase">① 숨 들이쉬며 — 자세 낮추기</span><span id="b-timer">2.4s</span></div>
+      <div class="b-track"><div class="b-fill" id="b-fill"></div></div>
+      <div class="b-sub">
+        <span id="stage-hp">타겟 게이지: 84% · 3D 캐릭터를 드래그해 각도를 돌려 보세요</span>
+        <span>WebGL 3D · 30FPS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="v-btn focused" data-f="1" id="btn-next">다음 3D 운동 보기 ›</button>
+    <button class="v-btn" data-f="1" id="btn-cam">카메라 각도 회전 ↻</button>
+  </div>
 </div>
 
 <aside id="sim-panel">
   <div class="sp-top">
-    <span class="sp-title" id="sp-title">펄스폼 · 풀컬러 FK/IK 관절 모션 시뮬레이터</span>
+    <span class="sp-title">펄스폼 · 실시간 WebGL 3D 캐릭터 엔진</span>
     <div style="display:flex;gap:6px;">
-      <button class="lang-btn" onclick="toggleAudio()" id="abtn">🔈 음성 켜기</button>
-      <button class="lang-btn" onclick="toggleLang()" id="lbtn">EN / 한국어</button>
+      <button class="lang-btn" id="model-btn">👤 캐릭터: 3D 트레이너</button>
+      <button class="lang-btn" id="abtn">🔈 음성 켜기</button>
     </div>
   </div>
-  <div class="sp-desc" id="sp-desc"></div>
+  <div class="sp-desc">
+    <b>픽토그램이 아닌 실제 65관절 3D 스키닝(Three.js WebGL):</b> 이음새 없는 원피스 3D 인체 메쉬(얼굴·머리카락·옷 주름·운동화·손가락)가 실시간 관절 회전으로 움직이며, <b>GLSL 근육 버텍스 셰이더</b>가 자극 부위를 3D 표면 위에서 노랑 → 주황 → 루비 레드로 발광시킵니다.
+  </div>
   <div>
-    <div class="sec-lbl"><span>부위별 스킬 컬러 &amp; 고정 뼈대(FK/IK) 모션 4종:</span><span>24-bit RGB · 30FPS</span></div>
+    <div class="sec-lbl"><span>4종 실시간 3D 운동 모션 선택:</span><span>Three.js SkinnedMesh</span></div>
     <div class="q-grid">
-      <button class="qbtn" style="border-color:#34D399" onclick="startRoutine(0)" id="q0">🟢 ① 요가 전사 2번 런지</button>
-      <button class="qbtn" style="border-color:#FBBF24" onclick="startRoutine(1)" id="q1">🟠 ② 헬스 벤치프레스</button>
-      <button class="qbtn" style="border-color:#38BDF8" onclick="startRoutine(2)" id="q2">🔵 ③ 슬로우 코어 스쿼트</button>
-      <button class="qbtn" style="border-color:#C084FC" onclick="startRoutine(3)" id="q3">🟣 ④ 등 W 조이기 &amp; 호흡</button>
+      <button class="qbtn" style="border-color:#34D399" data-r="0">🟢 ① 요가 전사 2번 런지</button>
+      <button class="qbtn" style="border-color:#FBBF24" data-r="1">🟠 ② 헬스 3D 벤치프레스</button>
+      <button class="qbtn" style="border-color:#38BDF8" data-r="2">🔵 ③ 슬로우 코어 스쿼트</button>
+      <button class="qbtn" style="border-color:#C084FC" data-r="3">🟣 ④ 등 W 조이기 (후면 3D뷰)</button>
     </div>
   </div>
   <div>
-    <div class="sec-lbl"><span>조작 (뉴럴 밴드 핀치 / 안경 터치패드)</span><button class="lang-btn" onclick="openMastery(true)" style="padding:2px 8px;font-size:11px;">클리어 화면 ›</button></div>
-    <div class="nav-grid">
-      <div></div><button class="dp" onclick="moveFocus('up')">▲ 위</button><button class="dp" onclick="goBack()">‹ 목록</button>
-      <button class="dp" onclick="moveFocus('left')">◀ 좌</button><button class="dp pinch" onclick="activate()">● 핀치(선택)</button><button class="dp" onclick="moveFocus('right')">우 ▶</button>
-      <div></div><button class="dp" onclick="moveFocus('down')">▼ 아래</button><div></div>
+    <div class="sec-lbl"><span>3D 카메라 시점 전환 (마우스 드래그 회전도 가능):</span></div>
+    <div class="cam-row">
+      <button class="cbtn active" data-cam="auto">자동 최적뷰</button>
+      <button class="cbtn" data-cam="front">정면 (0°)</button>
+      <button class="cbtn" data-cam="iso">입체 (40°)</button>
+      <button class="cbtn" data-cam="side">옆모습 (85°)</button>
+      <button class="cbtn" data-cam="back">뒷모습 (155°)</button>
     </div>
-  </div>
-  <div>
-    <div class="sec-lbl"><span>안경 기울기 자세 안정도 시뮬레이터:</span><span id="imu-val">96%</span></div>
-    <input type="range" min="65" max="99" value="96" style="width:100%;accent-color:#38BDF8;" oninput="setImu(this.value)"/>
   </div>
 </aside>
 
-<script>
-let lang = "kr";
-let screen = "coach";
-let focusIdx = 0;
-let routineIdx = 0;
-let slowMode = false;
-let audioOn = false;
-let imuStability = 96;
-let streakDays = 14;
-let shields = 2;
-let coreXp = 85;
-let comboCount = 5;
-let stageHp = 84;
-let lockUntil = 0;
-let lastPhaseKey = "";
-let manualTimeMs = null;
-window.__boneLog = []; // populated for mathematical 0% stretch audit!
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-// 4 Ring-Fit-inspired distinct color-coded skill themes!
 const ROUTINES = [
   {
-    id: "warrior",
-    themeMain: "#34D399", themeLight: "#A7F3D0", themeSoft: "rgba(52,211,153,0.24)",
-    matFill: "rgba(52, 211, 153, 0.11)", matStroke: "rgba(110, 231, 183, 0.55)", arrowCol: "#A3E635",
-    krTitle: "🟢 요가 스킬 · 전사 2번 런지", enTitle: "🟢 YOGA · Warrior II Lunge",
-    krSub: "양발을 넓게 딛고 앞무릎을 90°로 굽히며 양팔을 수평으로 펼칩니다",
-    enSub: "Feet planted wide — bend front knee to 90° while raising arms level",
-    krMuscle: "복부 코어 · 앞허벅지 · 둔근 (+30 XP)", enMuscle: "Core · Front Quad · Glutes (+30 XP)",
-    redKr: "복부 코어 · 앞허벅지", redEn: "Core · Quad · Glute",
-    relaxKr: "어깨 내리고 목 힘 빼기", relaxEn: "Drop Shoulders · Neck Soft"
+    id: "warrior", themeMain: "#34D399", themeHex: 0x34D399, themeLight: "#A7F3D0", themeSoft: "rgba(52,211,153,0.25)",
+    title: "🟢 요가 · 3D 전사 2번 런지", red: "복부 코어 · 앞허벅지", relax: "어깨 내리고 목 이완",
+    defaultAzimuth: 0.22, defaultPolar: 1.40, camDist: 2.95, targetY: 0.84
   },
   {
-    id: "bench",
-    themeMain: "#FBBF24", themeLight: "#FDE68A", themeSoft: "rgba(251,191,36,0.24)",
-    matFill: "rgba(251, 191, 36, 0.10)", matStroke: "rgba(252, 211, 77, 0.55)", arrowCol: "#FBBF24",
-    krTitle: "🟠 상체 스킬 · 벤치프레스", enTitle: "🟠 UPPER · 3/4 Bench Press",
-    krSub: "팔꿈치를 굽혀 가슴까지 내린 뒤 대흉근을 모아 수직으로 밀어 올립니다",
-    enSub: "Bend elbows lowering bar to chest, then drive upward squeezing pecs",
-    krMuscle: "가슴(대흉근) · 어깨 전면 · 삼두 (+40 XP)", enMuscle: "Pecs · Front Delt · Triceps (+40 XP)",
-    redKr: "대흉근 · 어깨 전면 · 삼두", redEn: "Pecs · Front Delt · Tricep",
-    relaxKr: "목은 벤치에 편히 두기", relaxEn: "Keep Neck Relaxed on Pad"
+    id: "bench", themeMain: "#FBBF24", themeHex: 0xFBBF24, themeLight: "#FDE68A", themeSoft: "rgba(251,191,36,0.25)",
+    title: "🟠 상체 · 3D 벤치프레스", red: "대흉근 · 전면삼각근 · 삼두", relax: "목은 벤치에 편히 두기",
+    defaultAzimuth: 0.88, defaultPolar: 1.16, camDist: 2.55, targetY: 0.62
   },
   {
-    id: "squat",
-    themeMain: "#38BDF8", themeLight: "#BAE6FD", themeSoft: "rgba(56,189,248,0.24)",
-    matFill: "rgba(56, 189, 248, 0.11)", matStroke: "rgba(125, 211, 252, 0.55)", arrowCol: "#38BDF8",
-    krTitle: "🔵 하체 스킬 · 슬로우 스쿼트", enTitle: "🔵 LOWER · Slow Tempo Squat",
-    krSub: "발바닥을 고정한 채 엉덩이를 뒤로 빼며 허벅지가 수평이 되게 앉습니다",
-    enSub: "Feet planted — hinge hips back to 90° parallel thigh depth & hold",
-    krMuscle: "허벅지(대퇴사두) · 둔근 · 코어 (+35 XP)", enMuscle: "Quads · Glutes · Core (+35 XP)",
-    redKr: "허벅지 · 둔근 · 복부 코어", redEn: "Quads · Glutes · Core",
-    relaxKr: "상체 세우고 시선 정면", relaxEn: "Chest Proud · Gaze Ahead"
+    id: "squat", themeMain: "#38BDF8", themeHex: 0x38BDF8, themeLight: "#BAE6FD", themeSoft: "rgba(56,189,248,0.25)",
+    title: "🔵 하체 · 3D 슬로우 스쿼트", red: "허벅지 · 둔근 · 복부 코어", relax: "허리 펴고 시선 정면",
+    defaultAzimuth: 0.66, defaultPolar: 1.38, camDist: 2.88, targetY: 0.82
   },
   {
-    id: "back",
-    themeMain: "#C084FC", themeLight: "#E9D5FF", themeSoft: "rgba(192,132,252,0.25)",
-    matFill: "rgba(192, 132, 252, 0.11)", matStroke: "rgba(216, 180, 254, 0.55)", arrowCol: "#F472B6",
-    krTitle: "🟣 회복 스킬 · 등 W 조이기 & 호흡", enTitle: "🟣 POSTURE · Back W-Squeeze",
-    krSub: "양팔을 Y자에서 W자로 접어 내리며 날개뼈 아래쪽(하부승모)을 조입니다",
-    enSub: "Fold arms from Y into W squeeze to engage mid/lower traps & breathe",
-    krMuscle: "등 중앙 · 하부승모근 · 횡격막 (+25 XP)", enMuscle: "Mid/Lower Traps · Diaphragm (+25 XP)",
-    redKr: "등 중앙 · 하부승모근", redEn: "Mid & Lower Traps",
-    relaxKr: "목 · 승모근 위쪽 이완", relaxEn: "Relax Upper Neck Traps"
+    id: "back", themeMain: "#C084FC", themeHex: 0xC084FC, themeLight: "#E9D5FF", themeSoft: "rgba(192,132,252,0.26)",
+    title: "🟣 등 · 3D 날개뼈 W 조이기", red: "등 중앙 · 하부승모근", relax: "상부 승모근(목) 힘 빼기",
+    defaultAzimuth: 2.66, defaultPolar: 1.28, camDist: 2.25, targetY: 0.68
   }
 ];
+
+let routineIdx = 0;
+let camPreset = "auto";
+let userYawOffset = 0;
+let audioOn = false;
+let comboCount = 5;
+let stageHp = 84;
+let lastPhaseKey = "";
+let activeModelKey = "michelle"; // michelle | xbot
+window.manualTimeMs = null;
+window.__modelReady = false;
+
+const canvas = document.getElementById("webgl-canvas");
+const hudCvs = document.getElementById("hud-overlay");
+const hudCtx = hudCvs.getContext("2d");
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(712, 580, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 712 / 580, 0.1, 30);
+
+// Rich 3-Point Studio Game Lighting (Key + Cool Rim + Warm Fill + Hemisphere)
+const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.15);
+scene.add(hemi);
+const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.2);
+keyLight.position.set(2.4, 3.8, 2.8);
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.85);
+rimLight.position.set(-2.5, 2.4, -2.6);
+scene.add(rimLight);
+const backFill = new THREE.DirectionalLight(0xfde68a, 1.1);
+backFill.position.set(0.4, 2.2, -3.0);
+scene.add(backFill);
+
+// 3D Glowing Yoga Mat & Floor Hold-Charge Ring
+const matGroup = new THREE.Group();
+scene.add(matGroup);
+const matGeo = new THREE.BoxGeometry(1.75, 0.025, 0.78);
+const matMat = new THREE.MeshStandardMaterial({ color: 0x132a2e, roughness: 0.7, metalness: 0.1, emissive: 0x34d399, emissiveIntensity: 0.16 });
+const yogaMat = new THREE.Mesh(matGeo, matMat);
+yogaMat.position.y = -0.012;
+matGroup.add(yogaMat);
+
+const matBorder = new THREE.LineSegments(
+  new THREE.EdgesGeometry(matGeo),
+  new THREE.LineBasicMaterial({ color: 0x34d399 })
+);
+matBorder.position.y = -0.012;
+matGroup.add(matBorder);
+
+// 3D Floor Hold-Charge Ring
+const ringBg = new THREE.Mesh(
+  new THREE.RingGeometry(0.54, 0.61, 64),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
+);
+ringBg.rotation.x = -Math.PI / 2;
+ringBg.position.y = 0.004;
+scene.add(ringBg);
+
+let chargeRingMesh = null;
+function updateFloorChargeArc(charge01, isPerfect) {
+  if (chargeRingMesh) { scene.remove(chargeRingMesh); chargeRingMesh.geometry.dispose(); }
+  const theta = Math.max(0.08, Math.PI * 2 * Math.min(1, charge01));
+  const geo = new THREE.RingGeometry(0.535, 0.615, 56, 1, -Math.PI / 2, theta);
+  const col = isPerfect ? 0xfde047 : (charge01 > 0.78 ? 0xff244c : 0xfb923c);
+  chargeRingMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+  chargeRingMesh.rotation.x = -Math.PI / 2;
+  chargeRingMesh.position.y = 0.006;
+  scene.add(chargeRingMesh);
+}
+
+// 3D Gym Bench + 3D Metallic Olympic Barbell (shown in Scene 1 Bench Press!)
+const benchGroup = new THREE.Group();
+const padMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(0.36, 0.09, 1.28),
+  new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.2 })
+);
+padMesh.position.set(0, 0.42, -0.10);
+benchGroup.add(padMesh);
+const legMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.3 });
+for (const zPos of [-0.58, 0.38]) {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.06), legMat);
+  leg.position.set(0, 0.21, zPos);
+  benchGroup.add(leg);
+}
+benchGroup.visible = false;
+scene.add(benchGroup);
+
+const barbellGroup = new THREE.Group();
+const barShaft = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.016, 0.016, 1.56, 16),
+  new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.85, roughness: 0.18 })
+);
+barShaft.rotation.z = Math.PI / 2;
+barbellGroup.add(barShaft);
+const plateMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35, metalness: 0.3, emissive: 0xfbbf24, emissiveIntensity: 0.22 });
+const rimMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.6, roughness: 0.25 });
+for (const s of [-1, 1]) {
+  const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.036, 28), plateMat);
+  pl.rotation.z = Math.PI / 2;
+  pl.position.x = s * 0.58;
+  barbellGroup.add(pl);
+  const pl2 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.026, 24), rimMat);
+  pl2.rotation.z = Math.PI / 2;
+  pl2.position.x = s * 0.625;
+  barbellGroup.add(pl2);
+}
+barbellGroup.visible = false;
+scene.add(barbellGroup);
+
+// ==================== 3D SKINNED CHARACTER LOADER & GLSL MUSCLE SHADER ====================
+
+const MODEL_URLS = {
+  michelle: [
+    "./models/Michelle.glb",
+    "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Michelle.glb"
+  ],
+  xbot: [
+    "./models/Xbot.glb",
+    "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb"
+  ]
+};
+
+const loadedChars = {};
+let currentChar = null;
+
+function cleanBoneName(raw) {
+  return raw.replace(/^.*mixamorig:?/i, "").replace(/[^a-zA-Z0-9_]/g, "");
+}
+
+function injectMuscleHeatShader(mat, heatUniformArray) {
+  const cloned = mat.clone();
+  cloned.onBeforeCompile = (shader) => {
+    shader.uniforms.uBoneHeat = { value: heatUniformArray };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>\nuniform float uBoneHeat[72];\nvarying float vMuscleHeat;`)
+      .replace("#include <begin_vertex>", `#include <begin_vertex>
+        int bi0 = int(skinIndex.x); int bi1 = int(skinIndex.y); int bi2 = int(skinIndex.z); int bi3 = int(skinIndex.w);
+        vMuscleHeat = uBoneHeat[bi0]*skinWeight.x + uBoneHeat[bi1]*skinWeight.y + uBoneHeat[bi2]*skinWeight.z + uBoneHeat[bi3]*skinWeight.w;
+      `);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\nvarying float vMuscleHeat;`)
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        if (vMuscleHeat > 0.015) {
+          float h = clamp(vMuscleHeat, 0.0, 1.0);
+          vec3 cLow = vec3(0.98, 0.62, 0.06);
+          vec3 cMid = vec3(0.96, 0.24, 0.06);
+          vec3 cHi  = vec3(0.92, 0.03, 0.12);
+          vec3 mCol = h < 0.5 ? mix(cLow, cMid, h * 2.0) : mix(cMid, cHi, (h - 0.5) * 2.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, mCol, 0.68 * h);
+          totalEmissiveRadiance += mCol * (0.28 * h + 0.34 * h * h);
+        } else if (vMuscleHeat < -0.015) {
+          float r = clamp(-vMuscleHeat, 0.0, 1.0);
+          vec3 rCol = vec3(0.12, 0.62, 0.96);
+          totalEmissiveRadiance += rCol * (0.22 * r);
+        }
+      `);
+  };
+  cloned.needsUpdate = true;
+  return cloned;
+}
+
+const loader = new GLTFLoader();
+
+async function loadCharacter(key) {
+  if (loadedChars[key]) return loadedChars[key];
+  const urls = MODEL_URLS[key];
+  let gltf = null;
+  for (const u of urls) {
+    try {
+      gltf = await new Promise((res, rej) => loader.load(u, res, undefined, rej));
+      if (gltf) break;
+    } catch (e) {}
+  }
+  if (!gltf) throw new Error("Failed to load 3D character " + key);
+
+  const root = new THREE.Group();
+  const model = gltf.scene;
+  root.add(model);
+
+  // If model has a TPose clip (like Michelle.glb), snap once to symmetric TPose before recording rest quaternions!
+  const tposeClip = (gltf.animations || []).find(a => /tpose/i.test(a.name));
+  if (tposeClip) {
+    const mixer = new THREE.AnimationMixer(model);
+    const act = mixer.clipAction(tposeClip);
+    act.play();
+    mixer.update(0);
+    act.stop();
+  }
+
+  // Normalize height to ~1.70m
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(model);
+  const h = box.max.y - box.min.y;
+  if (h > 0.01) {
+    const s = 1.70 / h;
+    model.scale.multiplyScalar(s);
+  }
+  root.updateMatrixWorld(true);
+  const box2 = new THREE.Box3().setFromObject(model);
+  model.position.y -= box2.min.y;
+  root.updateMatrixWorld(true);
+
+  const bones = {};
+  const heatArr = new Float32Array(72);
+  const skelList = [];
+
+  model.traverse((obj) => {
+    if (obj.isBone) {
+      const cn = cleanBoneName(obj.name);
+      if (!bones[cn]) bones[cn] = obj;
+      obj.userData.restQuat = obj.quaternion.clone();
+      obj.userData.restPos = obj.position.clone();
+    }
+    if (obj.isSkinnedMesh) {
+      obj.frustumCulled = false;
+      obj.material = injectMuscleHeatShader(obj.material, heatArr);
+      skelList.push(obj.skeleton);
+    }
+  });
+
+  scene.add(root);
+  root.visible = false;
+  const entry = { key, root, model, bones, heatArr, skelList };
+  loadedChars[key] = entry;
+  return entry;
+}
+
+async function switchModel(key) {
+  document.getElementById("loading-badge").style.display = "block";
+  const ch = await loadCharacter(key);
+  if (currentChar) currentChar.root.visible = false;
+  currentChar = ch;
+  currentChar.root.visible = true;
+  activeModelKey = key;
+  document.getElementById("loading-badge").style.display = "none";
+  document.getElementById("model-btn").textContent = key === "michelle" ? "👤 캐릭터: 3D 트레이너" : "🤖 캐릭터: 3D 마네킹";
+  window.__modelReady = true;
+}
+
+// ==================== WORLD-DIRECTION 3D SKELETAL KINEMATICS ====================
+
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
+const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _qRoll = new THREE.Quaternion();
+
+function resetPose(ch) {
+  ch.root.position.set(0, 0, 0);
+  ch.root.rotation.set(0, 0, 0);
+  for (const b of Object.values(ch.bones)) {
+    b.quaternion.copy(b.userData.restQuat);
+    b.position.copy(b.userData.restPos);
+  }
+  ch.heatArr.fill(0);
+  ch.root.updateMatrixWorld(true);
+}
+
+function setBoneHeat(ch, names, val) {
+  for (const skel of ch.skelList) {
+    skel.bones.forEach((b, idx) => {
+      if (idx < 72 && names.includes(cleanBoneName(b.name))) {
+        ch.heatArr[idx] = val;
+      }
+    });
+  }
+}
+
+function aimBone(ch, bName, cName, wx, wy, wz, rollRad = 0) {
+  const bone = ch.bones[bName], child = ch.bones[cName];
+  if (!bone || !child || !bone.parent) return;
+  bone.parent.updateMatrixWorld(true);
+  bone.updateMatrixWorld(true);
+  child.updateMatrixWorld(true);
+
+  bone.getWorldPosition(_v1);
+  child.getWorldPosition(_v2);
+  const curDir = _v2.sub(_v1).normalize();
+  const tgtDir = _v3.set(wx, wy, wz).normalize();
+
+  _q1.setFromUnitVectors(curDir, tgtDir);
+  if (rollRad !== 0) {
+    _qRoll.setFromAxisAngle(tgtDir, rollRad);
+    _q1.premultiply(_qRoll);
+  }
+  bone.getWorldQuaternion(_q2);
+  const newWorldQ = _q1.multiply(_q2);
+  bone.parent.getWorldQuaternion(_q3).invert();
+  bone.quaternion.copy(_q3.multiply(newWorldQ));
+  bone.updateMatrixWorld(true);
+}
+
+function groundLowestFoot(ch, floorY = 0.015) {
+  ch.root.updateMatrixWorld(true);
+  let minY = Infinity;
+  for (const nm of ["LeftToeBase", "RightToeBase", "LeftFoot", "RightFoot"]) {
+    const b = ch.bones[nm];
+    if (b) {
+      b.getWorldPosition(_v1);
+      if (_v1.y < minY) minY = _v1.y;
+    }
+  }
+  if (isFinite(minY)) {
+    ch.root.position.y += (floorY - minY);
+    ch.root.updateMatrixWorld(true);
+  }
+}
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function lerp(a, b, t) { return a + (b - a) * t; }
 function smoothstep(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
 function deg(d) { return d * Math.PI / 180; }
-function polar(x, y, len, rad) { return [x + len * Math.cos(rad), y + len * Math.sin(rad)]; }
 
-/**
- * Exact 2-Bone Law-of-Cosines Analytic Inverse Kinematics:
- * Guarantees dist(root, joint) === L1 and dist(joint, target) === L2 (when dist <= L1+L2)!
- * ZERO limb stretching ever!
- */
-function solveIK2(ax, ay, bx, by, L1, L2, bendSign) {
-  let dx = bx - ax, dy = by - ay;
-  let d = Math.hypot(dx, dy);
-  const maxD = L1 + L2 - 0.2;
-  const minD = Math.abs(L1 - L2) + 0.2;
-  if (d > maxD) {
-    dx *= maxD / d; dy *= maxD / d; d = maxD;
-  } else if (d < minD) {
-    dx *= minD / (d || 1); dy *= minD / (d || 1); d = minD;
+function pose3DCharacter(ch, rIdx, prog, charge) {
+  resetPose(ch);
+  yogaMat.visible = (rIdx !== 1);
+  matBorder.visible = (rIdx !== 1);
+  benchGroup.visible = (rIdx === 1);
+  barbellGroup.visible = (rIdx === 1);
+
+  if (rIdx === 0) {
+    // ① 3D YOGA WARRIOR II: Wide stance -> front left leg (+X) bends cleanly to 90-deg lunge, arms sweep horizontal!
+    const thighAng = lerp(deg(24), deg(82), prog);
+    const backAng  = lerp(deg(24), deg(50), prog);
+    const armUp    = lerp(deg(22), deg(89), prog);
+
+    aimBone(ch, "LeftUpLeg", "LeftLeg", Math.sin(thighAng), -Math.cos(thighAng), 0.08);
+    aimBone(ch, "LeftLeg", "LeftFoot", 0.05, -1.0, 0.04); // Vertical 90-deg front shin!
+    aimBone(ch, "LeftFoot", "LeftToeBase", 0.85, -0.15, 0.45);
+
+    aimBone(ch, "RightUpLeg", "RightLeg", -Math.sin(backAng), -Math.cos(backAng), 0.0);
+    aimBone(ch, "RightLeg", "RightFoot", -Math.sin(backAng), -Math.cos(backAng), 0.0);
+    aimBone(ch, "RightFoot", "RightToeBase", -0.25, -0.15, 0.95);
+
+    aimBone(ch, "LeftArm", "LeftForeArm", Math.sin(armUp), -Math.cos(armUp), 0.04);
+    aimBone(ch, "LeftForeArm", "LeftHand", Math.sin(armUp), -Math.cos(armUp) * 0.85, 0.08);
+    aimBone(ch, "RightArm", "RightForeArm", -Math.sin(armUp), -Math.cos(armUp), 0.04);
+    aimBone(ch, "RightForeArm", "RightHand", -Math.sin(armUp), -Math.cos(armUp) * 0.85, 0.08);
+
+    // Turn head gently toward front left hand (+X)
+    aimBone(ch, "Neck", "Head", 0.22 * prog, 0.97, 0.12, -0.55 * prog);
+    groundLowestFoot(ch, 0.02);
+
+    setBoneHeat(ch, ["LeftUpLeg", "Hips", "Spine", "Spine1"], charge);
+    setBoneHeat(ch, ["Neck"], -0.75);
+
+  } else if (rIdx === 1) {
+    // ② 3D BENCH PRESS: Supine squarely on 3D Gym Bench (hips at z=+0.42, shoulders/head on pad z=-0.10..-0.65)!
+    ch.root.rotation.x = -Math.PI / 2;
+    ch.root.position.set(0, 0.52, 1.18);
+    ch.root.updateMatrixWorld(true);
+
+    // Knees bent over +Z end of bench, feet planted toward floor
+    aimBone(ch, "LeftUpLeg", "LeftLeg", 0.22, -0.15, 0.96);
+    aimBone(ch, "LeftLeg", "LeftFoot", 0.16, -0.96, 0.20);
+    aimBone(ch, "RightUpLeg", "RightLeg", -0.22, -0.15, 0.96);
+    aimBone(ch, "RightLeg", "RightFoot", -0.16, -0.96, 0.20);
+
+    // Arms press from elbows lowered below bench (-Y) up to full chest press lockout (+Y)!
+    const uY = lerp(-0.38, 0.86, prog);
+    const uX = lerp(0.90, 0.36, prog);
+    aimBone(ch, "LeftArm", "LeftForeArm", uX, uY, 0.14);
+    aimBone(ch, "LeftForeArm", "LeftHand", -0.10, 0.99, 0.04);
+    aimBone(ch, "RightArm", "RightForeArm", -uX, uY, 0.14);
+    aimBone(ch, "RightForeArm", "RightHand", 0.10, 0.99, 0.04);
+
+    // Lock 3D Olympic Barbell directly across LeftHand & RightHand world positions!
+    const lh = ch.bones.LeftHand.getWorldPosition(new THREE.Vector3());
+    const rh = ch.bones.RightHand.getWorldPosition(new THREE.Vector3());
+    barbellGroup.position.copy(lh).add(rh).multiplyScalar(0.5);
+    barbellGroup.position.y += 0.04;
+
+    setBoneHeat(ch, ["Spine2", "LeftShoulder", "RightShoulder", "LeftArm", "RightArm"], Math.max(0.25, charge));
+    setBoneHeat(ch, ["Neck"], -0.7);
+
+  } else if (rIdx === 2) {
+    // ③ 3D SLOW TEMPO SQUAT: Feet planted, knees track over toes, hips hinge back to 90-deg parallel, arms forward!
+    const hipFlex   = lerp(deg(6), deg(84), prog);
+    const kneeFwd   = lerp(deg(4), deg(28), prog);
+    const trunkLean = lerp(deg(3), deg(26), prog);
+    const armFwd    = lerp(deg(10), deg(88), prog);
+
+    aimBone(ch, "Spine", "Spine1", 0, Math.cos(trunkLean), Math.sin(trunkLean));
+    aimBone(ch, "Spine1", "Spine2", 0, Math.cos(trunkLean), Math.sin(trunkLean));
+    aimBone(ch, "Neck", "Head", 0, 0.99, 0.10);
+
+    aimBone(ch, "LeftUpLeg", "LeftLeg", 0.18, -Math.cos(hipFlex), Math.sin(hipFlex));
+    aimBone(ch, "LeftLeg", "LeftFoot", 0.05, -Math.cos(kneeFwd), -Math.sin(kneeFwd));
+    aimBone(ch, "LeftFoot", "LeftToeBase", 0.12, -0.12, 0.98);
+
+    aimBone(ch, "RightUpLeg", "RightLeg", -0.18, -Math.cos(hipFlex), Math.sin(hipFlex));
+    aimBone(ch, "RightLeg", "RightFoot", -0.05, -Math.cos(kneeFwd), -Math.sin(kneeFwd));
+    aimBone(ch, "RightFoot", "RightToeBase", -0.12, -0.12, 0.98);
+
+    aimBone(ch, "LeftArm", "LeftForeArm", lerp(0.22, -0.04, prog), -Math.cos(armFwd), Math.sin(armFwd));
+    aimBone(ch, "LeftForeArm", "LeftHand", -0.06, -Math.cos(armFwd) * 0.7, Math.sin(armFwd) + 0.15);
+    aimBone(ch, "RightArm", "RightForeArm", lerp(-0.22, 0.04, prog), -Math.cos(armFwd), Math.sin(armFwd));
+    aimBone(ch, "RightForeArm", "RightHand", 0.06, -Math.cos(armFwd) * 0.7, Math.sin(armFwd) + 0.15);
+
+    groundLowestFoot(ch, 0.02);
+    setBoneHeat(ch, ["LeftUpLeg", "RightUpLeg", "Hips", "Spine"], charge);
+    setBoneHeat(ch, ["Neck"], -0.65);
+
+  } else {
+    // ④ 3D SEATED BACK W-SQUEEZE & BREATH (Rear-3/4 3D camera shows shoulder blades & mid/lower traps igniting!)
+    // Cross-legged seated pose on mat
+    aimBone(ch, "LeftUpLeg", "LeftLeg", 0.72, -0.18, 0.66);
+    aimBone(ch, "LeftLeg", "LeftFoot", -0.82, -0.22, 0.52);
+    aimBone(ch, "RightUpLeg", "RightLeg", -0.72, -0.18, 0.66);
+    aimBone(ch, "RightLeg", "RightFoot", 0.82, -0.22, 0.52);
+
+    // Arms pull smoothly from overhead wide Y-reach down & back into deep W scapular retraction!
+    const uX = lerp(0.72, 0.48, prog);
+    const uY = lerp(0.68, -0.76, prog);
+    const uZ = lerp(0.06, -0.34, prog); // pulls elbows slightly back behind torso plane to squeeze scapulae!
+    const fX = lerp(0.62, 0.64, prog);
+    const fY = lerp(0.78, 0.74, prog);
+
+    aimBone(ch, "LeftArm", "LeftForeArm", uX, uY, uZ);
+    aimBone(ch, "LeftForeArm", "LeftHand", fX, fY, -0.08);
+    aimBone(ch, "RightArm", "RightForeArm", -uX, uY, uZ);
+    aimBone(ch, "RightForeArm", "RightHand", -fX, fY, -0.08);
+
+    groundLowestFoot(ch, 0.02);
+    setBoneHeat(ch, ["Spine1", "Spine2", "LeftShoulder", "RightShoulder"], Math.max(0.24, charge));
+    setBoneHeat(ch, ["Neck"], -0.8);
   }
-  const cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
-  const angA = Math.acos(cosA) * (bendSign >= 0 ? 1 : -1);
-  const base = Math.atan2(dy, dx);
-  const jx = ax + L1 * Math.cos(base + angA);
-  const jy = ay + L1 * Math.sin(base + angA);
-  return [jx, jy, ax + dx, ay + dy];
 }
 
-function applyTheme() {
+// ==================== 2D OVERLAY ARROWS & PERFECT BADGE ====================
+
+function drawOverlay2D(rIdx, prog, isPerfect, pulse) {
+  const W = hudCvs.width, H = hudCvs.height;
+  hudCtx.clearRect(0, 0, W, H);
+  const r = ROUTINES[rIdx];
+
+  // Subtle curved motion guide arrow during glide phase
+  if (prog < 0.92) {
+    hudCtx.save();
+    hudCtx.strokeStyle = r.themeMain;
+    hudCtx.lineWidth = 3.5;
+    hudCtx.setLineDash([8, 6]);
+    hudCtx.lineDashOffset = -pulse * 28;
+    hudCtx.beginPath();
+    if (rIdx === 0) { hudCtx.moveTo(465, 340); hudCtx.quadraticCurveTo(535, 355, 548, 415); }
+    else if (rIdx === 1) { hudCtx.moveTo(215, 315); hudCtx.quadraticCurveTo(200, 235, 215, 165); }
+    else if (rIdx === 2) { hudCtx.moveTo(250, 260); hudCtx.quadraticCurveTo(190, 320, 210, 405); }
+    else { hudCtx.moveTo(165, 165); hudCtx.quadraticCurveTo(175, 255, 235, 315); }
+    hudCtx.stroke();
+    hudCtx.restore();
+  }
+
+  if (isPerfect) {
+    const bx = W * 0.5;
+    hudCtx.save();
+    hudCtx.shadowColor = "rgba(250, 204, 21, 0.7)";
+    hudCtx.shadowBlur = 16;
+    hudCtx.fillStyle = "rgba(38, 16, 28, 0.92)";
+    hudCtx.strokeStyle = "#FDE047";
+    hudCtx.lineWidth = 2.6;
+    hudCtx.beginPath(); hudCtx.roundRect(bx - 130, 14, 260, 38, 19); hudCtx.fill(); hudCtx.stroke();
+    hudCtx.shadowBlur = 0;
+    hudCtx.fillStyle = "#FEF08A";
+    hudCtx.font = "900 19px -apple-system, 'Apple SD Gothic Neo', sans-serif";
+    hudCtx.textAlign = "center";
+    hudCtx.fillText("★ PERFECT 버티기!", bx, 40);
+    hudCtx.restore();
+  }
+}
+
+// ==================== CAMERA ORBIT & MASTER 30 FPS LOOP ====================
+
+let curAzimuth = 0.24, curPolar = 1.42;
+
+function getTargetAngles(r) {
+  if (camPreset === "front") return [0.0, 1.40];
+  if (camPreset === "iso")   return [0.70, 1.32];
+  if (camPreset === "side")  return [1.48, 1.38];
+  if (camPreset === "back")  return [2.72, 1.30];
+  return [r.defaultAzimuth, r.defaultPolar];
+}
+
+// Mouse / touch drag to rotate 3D camera freely!
+let dragging = false, lastX = 0;
+const wrapEl = document.getElementById("gl-wrap");
+wrapEl.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; });
+window.addEventListener("pointerup", () => { dragging = false; });
+window.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  userYawOffset -= (e.clientX - lastX) * 0.012;
+  lastX = e.clientX;
+});
+
+function applyRoutineUI() {
   const r = ROUTINES[routineIdx];
   const vp = document.getElementById("display-viewport");
   vp.style.setProperty("--theme-main", r.themeMain);
   vp.style.setProperty("--theme-light", r.themeLight);
   vp.style.setProperty("--theme-soft", r.themeSoft);
+  document.getElementById("htext").textContent = r.title;
+  document.getElementById("red-name").textContent = r.red;
+  document.getElementById("relax-name").textContent = r.relax;
+  matMat.emissive.setHex(r.themeHex);
+  matBorder.material.color.setHex(r.themeHex);
 }
 
-function setImu(v) {
-  imuStability = parseInt(v, 10);
-  const el = document.getElementById("imu-val");
-  if (el) el.textContent = imuStability + "%";
-}
-function guard() {
-  if (performance.now() < lockUntil) return true;
-  lockUntil = performance.now() + 140;
-  return false;
-}
-function toast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(window._pt);
-  window._pt = setTimeout(() => t.classList.remove("show"), 1800);
-}
-function speakCue(txt) {
-  if (!audioOn || !("speechSynthesis" in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(txt);
-    u.lang = lang === "en" ? "en-US" : "ko-KR";
-    u.rate = 1.04;
-    window.speechSynthesis.speak(u);
-  } catch (e) {}
-}
-function toggleAudio() {
-  audioOn = !audioOn;
-  document.getElementById("abtn").textContent = audioOn ? "🔊 음성 켜짐" : "🔈 음성 켜기";
-}
-function toggleLang() { lang = lang === "en" ? "kr" : "en"; lastPhaseKey = ""; renderUI(); }
-function startRoutine(idx) { routineIdx = idx; screen = "coach"; lastPhaseKey = ""; renderUI(); }
-function openMastery(cleared) {
-  if (cleared) { coreXp = Math.min(100, coreXp + 10); toast(lang === "en" ? "★ Stage Clear! +35 XP" : "★ 스테이지 클리어! +35 XP"); }
-  screen = "mastery"; renderUI();
-}
-function goBack() { if (guard()) return; screen = screen === "home" ? "coach" : "home"; renderUI(); }
-function nextSkill() { routineIdx = (routineIdx + 1) % ROUTINES.length; lastPhaseKey = ""; renderUI(); }
-function shareCard() { toast(lang === "en" ? "★ Muscle Heatmap Copied!" : "★ 오늘 자극한 근육 히트맵 복사됨!"); }
-
-function getFocusables() { return Array.from(document.querySelectorAll('#display-viewport [data-f="1"]')); }
-function syncFocus() { getFocusables().forEach((el, i) => el.classList.toggle("focused", i === focusIdx)); }
-function moveFocus(dir) {
-  if (guard()) return;
-  const list = getFocusables();
-  if (!list.length) return;
-  focusIdx = (dir === "down" || dir === "right") ? (focusIdx + 1) % list.length : (focusIdx - 1 + list.length) % list.length;
-  syncFocus();
-}
-function activate() { if (guard()) return; const list = getFocusables(); if (list[focusIdx]) list[focusIdx].click(); }
-
-function renderUI() {
-  applyTheme();
-  const en = lang === "en";
-  document.getElementById("sp-desc").innerHTML = en
-    ? "<b>Fixed-Bone FK/IK Rig + Full-Color Skill Palette:</b> Every limb maintains <b>100% constant bone length (0% stretching)</b>. Warm-toned trainer character wears sporty indigo/pearl activewear, with color-coded skill themes and <b>yellow → orange → ruby-red muscle ignition</b>."
-    : "<b>고정 뼈대 길이(FK/IK) + 풀컬러 부위별 테마:</b> 팔다리 뼈 길이가 1px도 늘어나지 않는 실제 관절 회전 물리(FK/IK)를 적용했습니다. 피부톤·운동복·운동화를 갖춘 트레이너 캐릭터 위에 <b>노랑 → 주황 → 루비 레드 3단계 근육 발광</b>과 4가지 부위별 스킬 테마 컬러가 살아납니다.";
-  const st = document.getElementById("stage");
-  const bt = document.getElementById("btns");
-  const ht = document.getElementById("htext");
-  const hp = document.getElementById("hpill");
-
-  if (screen === "home") {
-    ht.textContent = en ? "PulseForm · Color Skill Deck" : "펄스폼 · 부위별 컬러 스킬 선택";
-    hp.textContent = en ? `🔥 Day ${streakDays} · 🛡️×${shields}` : `🔥 ${streakDays}일째 · 🛡️×${shields}`;
-    st.innerHTML = ROUTINES.slice(0, 3).map((r, i) => `
-      <button class="f-card" data-f="1" onclick="startRoutine(${i})" style="border-left: 5px solid ${r.themeMain};">
-        <div class="l1"><span>${en ? r.enTitle : r.krTitle}</span><span>›</span></div>
-        <div class="l2">${en ? r.enSub : r.krSub}</div>
-        <div class="l3">${en ? r.enMuscle : r.krMuscle}</div>
-      </button>
-    `).join("");
-    bt.innerHTML = `
-      <button class="v-btn" data-f="1" onclick="startRoutine(0)">${en ? "Start Skill ›" : "스킬 시작 ›"}</button>
-      <button class="v-btn" data-f="1" onclick="openMastery(false)">${en ? "Muscle Map" : "근육 도감"}</button>
-    `;
-  } else if (screen === "coach") {
-    const r = ROUTINES[routineIdx];
-    ht.textContent = en ? r.enTitle : r.krTitle;
-    hp.textContent = `★ PERFECT ×${comboCount}`;
-    st.innerHTML = `
-      <div class="coach-stage">
-        <canvas id="motion-canvas" width="688" height="548"></canvas>
-        <div class="side-cues">
-          <div class="cue-red">
-            <div style="font-size:13.5px;font-weight:900;color:#FDE047;" id="charge-lbl">${en ? "● MUSCLE HEAT" : "● 자극 충전 94%"}</div>
-            <div style="font-size:15.5px;font-weight:800;color:#FFF;margin-top:3px;line-height:1.25;">${en ? r.redEn : r.redKr}</div>
-          </div>
-          <div class="cue-mint">
-            <div style="font-size:13.5px;font-weight:900;color:#38BDF8;">${en ? "● RELAX (BLUE)" : "● 힘 빼기 (블루)"}</div>
-            <div style="font-size:14.5px;font-weight:700;color:#FFF;margin-top:3px;line-height:1.25;">${en ? r.relaxEn : r.relaxKr}</div>
-          </div>
-          <div class="cue-step">
-            <div style="font-size:13px;font-weight:800;color:#E2E8F0;display:flex;justify-content:space-between;">
-              <span>${en ? "Rhythm" : "동작 박자"}</span>
-              <span style="color:${r.themeMain};">${imuStability}%</span>
-            </div>
-            <div class="pips">
-              <div class="pip" id="pip0"></div><div class="pip" id="pip1"></div><div class="pip" id="pip2"></div><div class="pip" id="pip3"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="breath-box">
-        <div class="b-top"><span id="b-phase">숨 들이쉬며 자세 낮추기</span><span id="b-timer">2.4s</span></div>
-        <div class="b-track"><div class="b-fill" id="b-fill"></div></div>
-        <div class="b-sub">
-          <span id="stage-hp">${en ? `Target Gauge: ${stageHp}% · Match Ghost Guide` : `타겟 게이지: ${stageHp}% · 점선 목표 자세에 맞추세요`}</span>
-          <span>30 FPS</span>
-        </div>
-      </div>
-    `;
-    bt.innerHTML = `
-      <button class="v-btn" data-f="1" onclick="nextSkill()">${en ? "Next Skill Color ›" : "다음 부위 스킬 ›"}</button>
-      <button class="v-btn" data-f="1" onclick="goBack()">${en ? "Skill Deck" : "스킬 목록"}</button>
-    `;
-  } else {
-    ht.textContent = en ? "Stage Clear! · Muscle Map" : "스테이지 클리어! · 근육 도감";
-    hp.textContent = en ? `🔥 Day ${streakDays}` : `🔥 ${streakDays}일 연속`;
-    st.innerHTML = `
-      <div class="f-card" style="border-color:#34D399;background:rgba(16,64,52,0.7);">
-        <div class="l1"><span style="color:#6EE7B7">${en ? `Core & Lower Body Lv.4 (${coreXp}%) · +35 XP` : `코어 · 하체 스킬 Lv.4 (${coreXp}%) · +35 XP`}</span><span>★</span></div>
-        <div class="l2" style="color:#FFF">${en ? `Hold Steadiness ${imuStability}% · PERFECT ×${comboCount} · Shield 🛡️×${shields}` : `버티기 안정도 ${imuStability}% · PERFECT ×${comboCount} · 실드 🛡️×${shields}`}</div>
-        <div class="l3" style="color:#FDE047">${en ? "Partner Streak: You & Jihoon both cleared today!" : "파트너 스트릭: 지훈님과 오늘 둘 다 3분 스테이지 달성!"}</div>
-      </div>
-      <div class="f-card">
-        <div class="l1"><span>${en ? "Color Skill Mastery" : "부위별 컬러 스킬 레벨"}</span></div>
-        <div class="l2">${en ? `🟢 Yoga/Core Lv.4  ·  🟠 Chest/Upper Lv.3  ·  🔵 Legs Lv.4` : `🟢 요가·코어 Lv.4  ·  🟠 상체·가슴 Lv.3  ·  🔵 하체 Lv.4`}</div>
-        <div class="l3" style="color:#E9D5FF">${en ? "🟣 Back & Breath Lv.5 — 3-day streak earns +1 Shield" : "🟣 등·복식호흡 Lv.5 — 3일 연속 달성마다 실드 +1"}</div>
-      </div>
-    `;
-    bt.innerHTML = `
-      <button class="v-btn" data-f="1" onclick="shareCard()">${en ? "Share Heatmap" : "근육 히트맵 공유"}</button>
-      <button class="v-btn" data-f="1" onclick="startRoutine(0)">${en ? "‹ Back to Motion" : "‹ 모션 보기"}</button>
-    `;
-  }
-  focusIdx = 0;
-  syncFocus();
-}
-
-// ==================== FULL-COLOR 2.5D TRAINER RENDERING PRIMITIVES ====================
-
-const MAT_PALETTES = {
-  skin:   ["#FFE2CC", "#F3B38A", "#BE7752", "#FFD6B8"],
-  top:    ["#FFFFFF", "#DCE8F8", "#8EA6C8", "#E0F2FE"], // crisp pearl-white / ice athletic tank
-  topBack:["#E2EEFC", "#B3C7E4", "#6E85A8", "#CBE0F8"],
-  pants:  ["#5B73B8", "#35477D", "#1C2647", "#60A5FA"], // vibrant indigo-cobalt athletic leggings
-  pantsDk:["#465B96", "#293763", "#151D38", "#4F7CAC"]
+window.setRoutineAndCam = function(rIdx, preset = "auto") {
+  routineIdx = rIdx;
+  camPreset = preset;
+  userYawOffset = 0;
+  const r = ROUTINES[rIdx];
+  [curAzimuth, curPolar] = getTargetAngles(r);
+  applyRoutineUI();
 };
 
-function drawLimb(ctx, x1, y1, r1, x2, y2, r2, bulge, ghost, matKey, muscleCharge, themeCol) {
-  const dx = x2 - x1, dy = y2 - y1;
-  const len = Math.hypot(dx, dy) || 1;
-  const ux = dx / len, uy = dy / len;
-  const nx = -uy, ny = ux;
-  const mx = (x1 + x2) * 0.5 + nx * bulge * 0.5;
-  const my = (y1 + y2) * 0.5 + ny * bulge * 0.5;
-  const mr = (r1 + r2) * 0.53 + Math.abs(bulge) * 0.28;
-  const k = 0.56;
-
-  const p1Lx = x1 + nx * r1, p1Ly = y1 + ny * r1;
-  const p1Rx = x1 - nx * r1, p1Ry = y1 - ny * r1;
-  const p2Lx = x2 + nx * r2, p2Ly = y2 + ny * r2;
-  const p2Rx = x2 - nx * r2, p2Ry = y2 - ny * r2;
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(p1Lx, p1Ly);
-  ctx.quadraticCurveTo(mx + nx * mr, my + ny * mr, p2Lx, p2Ly);
-  ctx.bezierCurveTo(p2Lx + ux * r2 * k * 2, p2Ly + uy * r2 * k * 2, p2Rx + ux * r2 * k * 2, p2Ry + uy * r2 * k * 2, p2Rx, p2Ry);
-  ctx.quadraticCurveTo(mx - nx * mr, my - ny * mr, p1Rx, p1Ry);
-  ctx.bezierCurveTo(p1Rx - ux * r1 * k * 2, p1Ry - uy * r1 * k * 2, p1Lx - ux * r1 * k * 2, p1Ly - uy * r1 * k * 2, p1Lx, p1Ly);
-  ctx.closePath();
-
-  if (ghost) {
-    ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
-    ctx.fill();
-    ctx.setLineDash([6, 5]);
-    ctx.strokeStyle = themeCol || "rgba(167, 243, 208, 0.45)";
-    ctx.globalAlpha = 0.52;
-    ctx.lineWidth = 2.0;
-    ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  // Base full-color material (skin, pearl top, or indigo leggings)
-  const pal = MAT_PALETTES[matKey] || MAT_PALETTES.pants;
-  const g = ctx.createLinearGradient(mx + nx * mr, my + ny * mr, mx - nx * mr, my - ny * mr);
-  g.addColorStop(0.0, pal[0]);
-  g.addColorStop(0.42, pal[1]);
-  g.addColorStop(0.85, pal[2]);
-  g.addColorStop(1.0, pal[3]);
-  ctx.fillStyle = g;
-  ctx.fill();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-  ctx.lineWidth = 2.0;
-  ctx.stroke();
-
-  // Thermal Muscle Activation Overlay (Yellow #FACC15 -> Orange #FB923C -> Blazing Ruby #FF244C!)
-  if (muscleCharge > 0.02) {
-    const c = clamp(muscleCharge, 0, 1);
-    const rC = 255;
-    const gC = c < 0.5 ? Math.round(lerp(204, 120, c * 2)) : Math.round(lerp(120, 32, (c - 0.5) * 2));
-    const bC = c < 0.5 ? Math.round(lerp(21, 45, c * 2)) : Math.round(lerp(45, 78, (c - 0.5) * 2));
-
-    ctx.save();
-    ctx.shadowColor = `rgba(${rC}, ${gC}, ${bC}, ${0.45 + 0.5 * c})`;
-    ctx.shadowBlur = 14 + 16 * c;
-    const mg = ctx.createLinearGradient(mx + nx * mr, my + ny * mr, mx - nx * mr, my - ny * mr);
-    mg.addColorStop(0.0, `rgba(255, 245, 180, ${0.55 + 0.4 * c})`);
-    mg.addColorStop(0.45, `rgba(${rC}, ${gC}, ${bC}, ${0.65 + 0.33 * c})`);
-    mg.addColorStop(1.0, `rgba(165, 16, 48, ${0.6 + 0.35 * c})`);
-    ctx.fillStyle = mg;
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = c > 0.8 ? "#FEF08A" : "#FED7AA";
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
-function drawSneaker(ctx, ax, ay, dir, ghost, accentCol) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(ax - dir * 10, ay - 7);
-  ctx.lineTo(ax + dir * 24, ay + 1);
-  ctx.quadraticCurveTo(ax + dir * 28, ay + 9, ax + dir * 20, ay + 9);
-  ctx.lineTo(ax - dir * 11, ay + 9);
-  ctx.quadraticCurveTo(ax - dir * 13, ay + 1, ax - dir * 10, ay - 7);
-  ctx.closePath();
-  if (ghost) {
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = accentCol || "#A7F3D0";
-    ctx.globalAlpha = 0.45;
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-  } else {
-    // Crisp white sneaker + neon sole stripe!
-    ctx.fillStyle = "#F8FAFC";
-    ctx.fill();
-    ctx.strokeStyle = "#334155";
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-    ctx.strokeStyle = accentCol || "#A3E635";
-    ctx.lineWidth = 3.5;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(ax - dir * 10, ay + 7.5);
-    ctx.lineTo(ax + dir * 22, ay + 7.5);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawHand(ctx, hx, hy, r, ghost, themeCol) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(hx, hy, r, 0, Math.PI * 2);
-  if (ghost) {
-    ctx.strokeStyle = themeCol; ctx.globalAlpha = 0.4; ctx.lineWidth = 1.5; ctx.stroke();
-  } else {
-    ctx.fillStyle = "#F6BE9A"; ctx.fill();
-    ctx.strokeStyle = "#FFEAD9"; ctx.lineWidth = 1.6; ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawTorso(ctx, sx, sy, sw, hx, hy, hw, ghost, coreCharge, breath01, themeCol) {
-  ctx.save();
-  // Warm skin neck + Cool Sky-Blue Relax Aura on upper traps!
-  const spineAng = Math.atan2(hy - sy, hx - sx);
-  const neckTopX = sx - Math.cos(spineAng) * 18;
-  const neckTopY = sy - Math.sin(spineAng) * 18;
-  if (!ghost) {
-    ctx.save();
-    ctx.shadowColor = "rgba(56, 189, 248, 0.65)";
-    ctx.shadowBlur = 12;
-    ctx.strokeStyle = "#F3B38A";
-    ctx.lineWidth = 13;
-    ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(sx, sy + 2); ctx.lineTo(neckTopX, neckTopY); ctx.stroke();
-    // Cool Aqua-Blue shoulder relaxation trim
-    ctx.strokeStyle = "#38BDF8";
-    ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.moveTo(sx - sw * 0.95, sy + 2); ctx.quadraticCurveTo(sx, sy - 7, sx + sw * 0.95, sy + 2); ctx.stroke();
-    ctx.restore();
-  }
-
-  // Pearl-White / Ice Sporty Tank Top
-  ctx.beginPath();
-  ctx.moveTo(sx - sw, sy);
-  ctx.quadraticCurveTo(sx, sy - 8, sx + sw, sy);
-  ctx.bezierCurveTo(sx + sw * 1.02, lerp(sy, hy, 0.42), hx + hw * 1.1, lerp(sy, hy, 0.75), hx + hw, hy);
-  ctx.quadraticCurveTo(hx, hy + 10, hx - hw, hy);
-  ctx.bezierCurveTo(hx - hw * 1.1, lerp(sy, hy, 0.75), sx - sw * 1.02, lerp(sy, hy, 0.42), sx - sw, sy);
-  ctx.closePath();
-
-  if (ghost) {
-    ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
-    ctx.fill();
-    ctx.setLineDash([6, 5]);
-    ctx.strokeStyle = themeCol;
-    ctx.globalAlpha = 0.48;
-    ctx.lineWidth = 2.0;
-    ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  const tg = ctx.createLinearGradient(sx - sw, sy, sx + sw, hy);
-  tg.addColorStop(0.0, "#FFFFFF");
-  tg.addColorStop(0.55, "#DAE6F6");
-  tg.addColorStop(1.0, "#9BB0CE");
-  ctx.fillStyle = tg;
-  ctx.fill();
-  ctx.strokeStyle = "#FFFFFF";
-  ctx.lineWidth = 2.2;
-  ctx.stroke();
-
-  // Sporty side accent stripe in Skill Theme Color!
-  ctx.strokeStyle = themeCol;
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  ctx.moveTo(sx - sw + 4, sy + 8);
-  ctx.quadraticCurveTo(lerp(sx - sw, hx - hw, 0.5) + 4, lerp(sy, hy, 0.5), hx - hw + 3, hy - 4);
-  ctx.stroke();
-
-  // Breathing Lung / Ribcage Sky-Mint Glow inside upper chest
-  const lungR = 13 + 7 * breath01;
-  const lx = lerp(sx, hx, 0.28), ly = lerp(sy, hy, 0.28);
-  const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, lungR * 1.7);
-  lg.addColorStop(0, `rgba(56, 189, 248, ${0.28 + 0.32 * breath01})`);
-  lg.addColorStop(1, "rgba(56, 189, 248, 0)");
-  ctx.fillStyle = lg;
-  ctx.beginPath(); ctx.ellipse(lx, ly, sw * (0.56 + 0.16 * breath01), lungR, 0, 0, Math.PI * 2); ctx.fill();
-
-  // Core / Abdominal Thermal Muscle Ignition (Yellow -> Orange -> Ruby Red!)
-  if (coreCharge > 0.02) {
-    const c = clamp(coreCharge, 0, 1);
-    const cx = lerp(sx, hx, 0.60), cy = lerp(sy, hy, 0.60);
-    const sLen = Math.hypot(hx - sx, hy - sy);
-    const rot = spineAng - Math.PI / 2;
-    const cw = hw * 0.72, ch = sLen * 0.28;
-    const gC = c < 0.5 ? Math.round(lerp(195, 110, c * 2)) : Math.round(lerp(110, 32, (c - 0.5) * 2));
-    const bC = c < 0.5 ? 25 : 72;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(rot);
-    ctx.shadowColor = `rgba(255, ${gC}, ${bC}, ${0.5 + 0.45 * c})`;
-    ctx.shadowBlur = 16 + 14 * c;
-    const cg = ctx.createLinearGradient(0, -ch, 0, ch);
-    cg.addColorStop(0, "#FEF08A");
-    cg.addColorStop(0.45, `rgb(255, ${gC}, ${bC})`);
-    cg.addColorStop(1, "#9F1239");
-    ctx.fillStyle = cg;
-    ctx.beginPath(); ctx.roundRect(-cw, -ch, cw * 2, ch * 1.9, 10); ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = "#FEF9C3"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.strokeStyle = "rgba(136, 19, 55, 0.55)"; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, -ch + 3); ctx.lineTo(0, ch * 0.85);
-    ctx.moveTo(-cw + 3, -ch * 0.24); ctx.lineTo(cw - 3, -ch * 0.24);
-    ctx.moveTo(-cw + 3, ch * 0.30); ctx.lineTo(cw - 3, ch * 0.30);
-    ctx.stroke();
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
-function drawTrainerHead(ctx, x, y, r, ghost, lookDir, themeCol) {
-  ctx.save();
-  if (ghost) {
-    ctx.beginPath(); ctx.ellipse(x, y, r * 0.86, r * 1.04, 0, 0, Math.PI * 2);
-    ctx.setLineDash([4, 4]); ctx.strokeStyle = themeCol; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.8; ctx.stroke();
-    ctx.restore();
-    return;
-  }
-  // Sporty energetic ponytail behind head!
-  const px = x - (lookDir || -1) * r * 0.78;
-  ctx.fillStyle = "#2A1F3D";
-  ctx.strokeStyle = "#5B467D";
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(px, y - r * 0.45);
-  ctx.quadraticCurveTo(px - (lookDir || -1) * 22, y - r * 0.75, px - (lookDir || -1) * 26, y + 6);
-  ctx.quadraticCurveTo(px - (lookDir || -1) * 10, y + 4, px, y - r * 0.1);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  // Warm human skin face/head
-  const hg = ctx.createRadialGradient(x - r * 0.25, y - r * 0.3, 2, x, y, r * 1.25);
-  hg.addColorStop(0.0, "#FFE6D2");
-  hg.addColorStop(0.6, "#F1B086");
-  hg.addColorStop(1.0, "#C57C56");
-  ctx.fillStyle = hg;
-  ctx.beginPath(); ctx.ellipse(x, y, r * 0.86, r * 1.04, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = "#FFF2E6"; ctx.lineWidth = 2; ctx.stroke();
-
-  // Hair cap + Sporty Headband in Skill Theme Color!
-  ctx.fillStyle = "#261C38";
-  ctx.beginPath();
-  ctx.ellipse(x, y - r * 0.42, r * 0.88, r * 0.64, 0, Math.PI, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = themeCol;
-  ctx.lineWidth = 4.2;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(x - r * 0.84, y - r * 0.32);
-  ctx.quadraticCurveTo(x, y - r * 0.48, x + r * 0.84, y - r * 0.32);
-  ctx.stroke();
-
-  // Sleek dark-tinted Meta Ray-Ban Display glasses on trainer!
-  ctx.fillStyle = "#111827";
-  ctx.strokeStyle = "#E2E8F0";
-  ctx.lineWidth = 1.4;
-  const gx = x + (lookDir || 0) * 4;
-  ctx.beginPath();
-  ctx.roundRect(gx - r * 0.65, y - 4, r * 1.3, 9, 3);
-  ctx.fill(); ctx.stroke();
-  ctx.restore();
-}
-
-function drawMotionArrow(ctx, x1, y1, cx, cy, x2, y2, pulse01, color) {
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 3.2;
-  ctx.setLineDash([7, 5]);
-  ctx.lineDashOffset = -pulse01 * 24;
-  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, cy, x2, y2); ctx.stroke();
-  ctx.setLineDash([]);
-  const ang = Math.atan2(y2 - cy, x2 - cx);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(x2, y2);
-  ctx.lineTo(x2 - 12 * Math.cos(ang - 0.45), y2 - 12 * Math.sin(ang - 0.45));
-  ctx.lineTo(x2 - 12 * Math.cos(ang + 0.45), y2 - 12 * Math.sin(ang + 0.45));
-  ctx.closePath(); ctx.fill();
-  ctx.restore();
-}
-
-function drawHoldChargeRing(ctx, cx, cy, radius, charge01, isPerfect, en, W, themeCol) {
-  ctx.save();
-  ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.13)"; ctx.lineWidth = 6.5; ctx.stroke();
-
-  const col = charge01 > 0.86 ? "#FF2E55" : (charge01 > 0.5 ? "#FB923C" : "#FACC15");
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(charge01, 0.05, 1));
-  ctx.strokeStyle = col;
-  ctx.shadowColor = col;
-  ctx.shadowBlur = isPerfect ? 22 : 10;
-  ctx.lineWidth = 7.5;
-  ctx.lineCap = "round";
-  ctx.stroke();
-
-  if (isPerfect) {
-    ctx.beginPath(); ctx.arc(cx, cy, radius + 14, 0, Math.PI * 2);
-    ctx.strokeStyle = "#FDE047"; ctx.lineWidth = 2.8; ctx.stroke();
-
-    const bx = (W || 688) * 0.5;
-    ctx.shadowColor = "rgba(250, 204, 21, 0.65)"; ctx.shadowBlur = 16;
-    ctx.fillStyle = "rgba(38, 16, 28, 0.92)";
-    ctx.strokeStyle = "#FDE047"; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.roundRect(bx - 126, 12, 252, 36, 18); ctx.fill(); ctx.stroke();
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#FEF08A";
-    ctx.font = "900 18.5px -apple-system, 'Apple SD Gothic Neo', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(en ? "★ PERFECT HOLD!" : "★ PERFECT 버티기!", bx, 36);
-  }
-  ctx.restore();
-}
-
-// ==================== 4 FIXED-BONE-LENGTH (0.00% STRETCH) SCENES ====================
-
-// ---------- SCENE 0: YOGA WARRIOR II (Planted Wide Stance -> Exact 2-Bone IK Lunge + Pure FK Arms) ----------
-function renderWarriorScene(ctx, W, H, p, charge, breath, pulse, isPerfect, en, rTheme) {
-  const groundY = H - 28;
-  const THIGH = 104, SHIN = 100, TORSO = 106, UARM = 64, FARM = 60;
-  // Planted yoga mat
-  ctx.fillStyle = rTheme.matFill; ctx.strokeStyle = rTheme.matStroke; ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(46, groundY - 12); ctx.lineTo(W - 46, groundY - 12);
-  ctx.lineTo(W - 20, groundY + 12); ctx.lineTo(20, groundY + 12);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  // Both feet planted firmly on sticky yoga mat (0 sliding, 0 bone stretching!)
-  const lAnkleX = 206, lAnkleY = groundY - 8;
-  const rAnkleX = 468, rAnkleY = groundY - 8;
-
-  function drawPose(prog, ghost) {
-    // Hip sinks & shifts forward toward front leg while staying strictly within <= 203.8px of BOTH ankles!
-    const hipX = lerp(337, 306, prog);
-    const hipY = lerp(lAnkleY - 152, lAnkleY - 102, prog);
-    // Exact 2-Bone IK: +1 bends front left knee UP/FORWARD over left ankle; -1 keeps back right knee anatomically upward!
-    const [lKneeX, lKneeY] = solveIK2(hipX - 6, hipY, lAnkleX, lAnkleY, THIGH - 4, SHIN, 1);
-    const [rKneeX, rKneeY] = solveIK2(hipX + 6, hipY, rAnkleX, rAnkleY, THIGH - 4, SHIN, -1);
-    // Pure FK vertical torso
-    const [shX, shY] = polar(hipX, hipY, TORSO, -Math.PI / 2);
-
-    // Pure FK left & right arms (constant UARM=64, FARM=60!)
-    const lShX = shX - 28, lShY = shY + 6;
-    const rShX = shX + 28, rShY = shY + 6;
-    const armDrop = lerp(deg(68), deg(2), prog);
-    const elbBend = lerp(deg(14), deg(2), prog);
-    const [lElbX, lElbY] = polar(lShX, lShY, UARM, Math.PI - armDrop);
-    const [lHandX, lHandY] = polar(lElbX, lElbY, FARM, Math.PI - armDrop + elbBend);
-    const [rElbX, rElbY] = polar(rShX, rShY, UARM, armDrop);
-    const [rHandX, rHandY] = polar(rElbX, rElbY, FARM, armDrop - elbBend);
-
-    if (!ghost) {
-      window.__boneLog.push(["warrior",
-        Math.hypot(lKneeX - (hipX - 6), lKneeY - hipY), Math.hypot(lAnkleX - lKneeX, lAnkleY - lKneeY),
-        Math.hypot(rKneeX - (hipX + 6), rKneeY - hipY), Math.hypot(rAnkleX - rKneeX, rAnkleY - rKneeY),
-        Math.hypot(shX - hipX, shY - hipY),
-        Math.hypot(lElbX - lShX, lElbY - lShY), Math.hypot(lHandX - lElbX, lHandY - lElbY)
-      ]);
-    }
-
-    const mc = ghost ? 0 : charge;
-    drawLimb(ctx, hipX + 6, hipY, 18, rKneeX, rKneeY, 14, -3, ghost, "pantsDk", 0, rTheme.themeMain);
-    drawLimb(ctx, rKneeX, rKneeY, 13.5, rAnkleX, rAnkleY, 10, -2, ghost, "pantsDk", 0, rTheme.themeMain);
-    drawSneaker(ctx, rAnkleX, rAnkleY, 0.7, ghost, rTheme.themeMain);
-
-    drawLimb(ctx, lKneeX, lKneeY, 14, lAnkleX, lAnkleY, 10.5, 4, ghost, "pants", 0, rTheme.themeMain);
-    drawSneaker(ctx, lAnkleX, lAnkleY, -1.0, ghost, rTheme.themeMain);
-    drawLimb(ctx, hipX - 6, hipY, 20, lKneeX, lKneeY, 15, 7, ghost, "pants", mc, rTheme.themeMain);
-
-    drawLimb(ctx, lShX, lShY, 12.5, lElbX, lElbY, 10.5, -2.5, ghost, "skin", 0, rTheme.themeMain);
-    drawLimb(ctx, lElbX, lElbY, 10, lHandX, lHandY, 7.5, -1.5, ghost, "skin", 0, rTheme.themeMain);
-    drawHand(ctx, lHandX, lHandY, 8, ghost, rTheme.themeMain);
-
-    drawLimb(ctx, rShX, rShY, 12.5, rElbX, rElbY, 10.5, 2.5, ghost, "skin", 0, rTheme.themeMain);
-    drawLimb(ctx, rElbX, rElbY, 10, rHandX, rHandY, 7.5, 1.5, ghost, "skin", 0, rTheme.themeMain);
-    drawHand(ctx, rHandX, rHandY, 8, ghost, rTheme.themeMain);
-
-    drawTorso(ctx, shX, shY, 33, hipX, hipY, 23, ghost, mc, breath, rTheme.themeMain);
-    drawTrainerHead(ctx, shX, shY - 40, 23, ghost, -1, rTheme.themeMain);
-  }
-
-  drawPose(1.0, true);
-  if (p < 0.92) {
-    drawMotionArrow(ctx, 290, groundY - 170, 240, groundY - 156, 214, groundY - 122, pulse, "#FB923C");
-    drawMotionArrow(ctx, 224, groundY - 184, 168, groundY - 238, 184, groundY - 284, pulse, rTheme.arrowCol);
-  }
-  drawHoldChargeRing(ctx, lerp(337, 306, p), lerp(lAnkleY - 205, lAnkleY - 155, p), 76, charge, isPerfect, en, W, rTheme.themeMain);
-  drawPose(p, false);
-}
-
-// ---------- SCENE 1: 3/4 BENCH PRESS (Exact 2-Bone IK Arms — 0.00% Arm Stretch!) ----------
-function renderBenchScene(ctx, W, H, p, charge, breath, pulse, isPerfect, en, rTheme) {
-  const groundY = H - 26;
-  const UARM = 76, FARM = 74; // Constant 76px upper arm + 74px forearm (max reach 150px)!
-  // Warm upholstered workout bench
-  ctx.fillStyle = "#1E293B"; ctx.strokeStyle = rTheme.matStroke; ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(86, groundY - 108); ctx.lineTo(446, groundY - 140);
-  ctx.lineTo(488, groundY - 110); ctx.lineTo(128, groundY - 78);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = "#64748B"; ctx.lineWidth = 7.5;
-  ctx.beginPath();
-  ctx.moveTo(146, groundY - 78); ctx.lineTo(146, groundY);
-  ctx.moveTo(432, groundY - 110); ctx.lineTo(432, groundY - 14);
-  ctx.stroke();
-
-  const shX = 236, shY = groundY - 134;
-  const hipX = 390, hipY = groundY - 140;
-  const ankleX = 492, ankleY = groundY - 10;
-  // bendSign = -1 places knee ABOVE hip-to-ankle line (anatomical knee bend down to planted foot!)
-  const [kneeX, kneeY] = solveIK2(hipX, hipY, ankleX, ankleY, 96, 94, -1);
-
-  function drawBenchPose(prog, ghost) {
-    // Parallel shoulder-width grip -> arms press nearly straight at top lockout (0.00px stretch!)
-    const gripX = 228, gripY = lerp(shY - 48, shY - 145, prog);
-    const farShX = shX + 48, farShY = shY - 14;
-    const farGripX = gripX + 48, farGripY = gripY - 14;
-
-    const [elbX, elbY] = solveIK2(shX, shY, gripX, gripY, UARM, FARM, -1);
-    const [farElbX, farElbY] = solveIK2(farShX, farShY, farGripX, farGripY, UARM, FARM, -1);
-
-    if (!ghost) {
-      window.__boneLog.push(["bench",
-        Math.hypot(elbX - shX, elbY - shY), Math.hypot(gripX - elbX, gripY - elbY),
-        Math.hypot(farElbX - farShX, farElbY - farShY), Math.hypot(farGripX - farElbX, farGripY - farElbY),
-        Math.hypot(hipX - shX, hipY - shY)
-      ]);
-    }
-
-    const mc = ghost ? 0 : charge;
-    // Far arm
-    drawLimb(ctx, farShX, farShY, 13.5, farElbX, farElbY, 11, -3, ghost, "skin", mc * 0.85, rTheme.themeMain);
-    drawLimb(ctx, farElbX, farElbY, 10.5, farGripX, farGripY, 8, -1.5, ghost, "skin", 0, rTheme.themeMain);
-
-    // Planted legs
-    drawLimb(ctx, hipX, hipY, 19, kneeX, kneeY, 14.5, -5, ghost, "pants", 0, rTheme.themeMain);
-    drawLimb(ctx, kneeX, kneeY, 14, ankleX, ankleY, 10.5, 4, ghost, "pants", 0, rTheme.themeMain);
-    drawSneaker(ctx, ankleX, ankleY, 1.0, ghost, rTheme.themeMain);
-
-    // Torso in Pearl Tank Top
-    drawLimb(ctx, shX, shY, 25, hipX, hipY, 19.5, -12 - 4 * breath, ghost, "top", 0, rTheme.themeMain);
-
-    // Neck + Head resting on bench
-    if (!ghost) {
-      ctx.strokeStyle = "#F3B38A"; ctx.lineWidth = 12; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(188, groundY - 123); ctx.lineTo(214, groundY - 128); ctx.stroke();
-    }
-    drawTrainerHead(ctx, 162, groundY - 123, 23, ghost, 1, rTheme.themeMain);
-
-    // Sculpted Pectoral Chest Muscle Plate
-    if (!ghost) {
-      drawLimb(ctx, shX + 6, shY - 8, 20, shX + 64, shY - 14, 16, -9, false, "top", Math.max(0.24, mc), rTheme.themeMain);
-    }
-
-    // Near Pressing Arm (Constant UARM=76, FARM=74!)
-    drawLimb(ctx, shX, shY, 15.5, elbX, elbY, 12, -4, ghost, "skin", Math.max(0.22, mc), rTheme.themeMain);
-    drawLimb(ctx, elbX, elbY, 11.5, gripX, gripY, 8.8, -2, ghost, "skin", 0, rTheme.themeMain);
-    drawHand(ctx, gripX, gripY, 8.5, ghost, rTheme.themeMain);
-
-    // Colorful Olympic Barbell (Gold/Cyan Plates!)
-    ctx.save();
-    ctx.globalAlpha = ghost ? 0.30 : 1.0;
-    ctx.strokeStyle = ghost ? rTheme.themeLight : "#F8FAFC";
-    ctx.lineWidth = ghost ? 3.5 : 7;
-    ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(gripX - 78, gripY + 22); ctx.lineTo(farGripX + 74, farGripY - 21); ctx.stroke();
-    ctx.fillStyle = "#1E3A8A"; ctx.strokeStyle = rTheme.themeMain; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(gripX - 50, gripY + 14, 12, 36, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(farGripX + 46, farGripY - 13, 11, 32, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
-  }
-
-  drawBenchPose(1.0, true);
-  if (p < 0.92) {
-    drawMotionArrow(ctx, 122, shY - 44, 112, shY - 96, 122, shY - 146, pulse, rTheme.arrowCol);
-  }
-  drawHoldChargeRing(ctx, 256, groundY - 180, 76, charge, isPerfect, en, W, rTheme.themeMain);
-  drawBenchPose(p, false);
-}
-
-// ---------- SCENE 2: 3/4 SLOW CORE SQUAT (Pure FK Chain From Planted Ankle — 0.00% Stretch!) ----------
-function renderSquatScene(ctx, W, H, p, charge, breath, pulse, isPerfect, en, rTheme) {
-  const groundY = H - 28;
-  const SHIN = 98, THIGH = 102, TORSO = 106, UARM = 62, FARM = 58;
-  ctx.fillStyle = rTheme.matFill; ctx.strokeStyle = rTheme.matStroke; ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(76, groundY - 10); ctx.lineTo(W - 76, groundY - 10);
-  ctx.lineTo(W - 46, groundY + 12); ctx.lineTo(46, groundY + 12);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  const ankleX = 334, ankleY = groundY - 8;
-
-  function drawSquatPose(prog, ghost) {
-    // Pure Forward Kinematics chain from planted foot: Ankle -> Knee -> Hip -> Shoulder -> Elbow -> Hand!
-    // Every single bone length is 100.000% constant by construction!
-    const shinAng = lerp(deg(84), deg(58), prog);      // Ankle dorsiflexion forward
-    const thighAng = lerp(deg(85), deg(4), prog);      // Standing upright (85 deg) -> Parallel squat (4 deg)!
-    const torsoAng = lerp(deg(87), deg(60), prog);     // Natural athletic trunk lean matching shin angle
-    const uArmAng = lerp(deg(86), deg(6), prog);       // Arms swing forward to counterbalance
-    const fArmAng = lerp(deg(80), deg(-4), prog);
-
-    const kneeX = ankleX - SHIN * Math.cos(shinAng);
-    const kneeY = ankleY - SHIN * Math.sin(shinAng);
-    const hipX = kneeX + THIGH * Math.cos(thighAng);
-    const hipY = kneeY - THIGH * Math.sin(thighAng);
-    const shX = hipX - TORSO * Math.cos(torsoAng);
-    const shY = hipY - TORSO * Math.sin(torsoAng);
-    const elbX = shX - UARM * Math.cos(uArmAng);
-    const elbY = shY + UARM * Math.sin(uArmAng);
-    const handX = elbX - FARM * Math.cos(fArmAng);
-    const handY = elbY + FARM * Math.sin(fArmAng);
-
-    if (!ghost) {
-      window.__boneLog.push(["squat",
-        Math.hypot(kneeX - ankleX, kneeY - ankleY),
-        Math.hypot(hipX - kneeX, hipY - kneeY),
-        Math.hypot(shX - hipX, shY - hipY),
-        Math.hypot(elbX - shX, elbY - shY),
-        Math.hypot(handX - elbX, handY - elbY)
-      ]);
-    }
-
-    const mc = ghost ? 0 : charge;
-    // Far leg (constant 3/4 depth offset (-16, -5) preserves exact bone lengths!)
-    drawLimb(ctx, kneeX - 16, kneeY - 5, 13.5, ankleX - 16, ankleY - 5, 10, -3, ghost, "pantsDk", 0, rTheme.themeMain);
-    drawSneaker(ctx, ankleX - 16, ankleY - 5, -1.0, ghost, rTheme.themeMain);
-    drawLimb(ctx, hipX - 16, hipY - 5, 19, kneeX - 16, kneeY - 5, 14, -6, ghost, "pantsDk", mc * 0.82, rTheme.themeMain);
-
-    drawTorso(ctx, shX, shY, 26, hipX, hipY, 21, ghost, mc, breath, rTheme.themeMain);
-
-    drawLimb(ctx, kneeX, kneeY, 14.5, ankleX, ankleY, 10.5, -4, ghost, "pants", 0, rTheme.themeMain);
-    drawSneaker(ctx, ankleX, ankleY, -1.0, ghost, rTheme.themeMain);
-    drawLimb(ctx, hipX, hipY, 21.5, kneeX, kneeY, 15.5, -8, ghost, "pants", mc, rTheme.themeMain);
-
-    drawLimb(ctx, shX, shY + 5, 12.5, elbX, elbY, 10, 2.5, ghost, "skin", 0, rTheme.themeMain);
-    drawLimb(ctx, elbX, elbY, 9.8, handX, handY, 7.5, 1.5, ghost, "skin", 0, rTheme.themeMain);
-    drawHand(ctx, handX, handY, 8, ghost, rTheme.themeMain);
-
-    drawTrainerHead(ctx, shX - 6, shY - 38, 23, ghost, -1, rTheme.themeMain);
-    return [hipX, hipY];
-  }
-
-  drawSquatPose(1.0, true);
-  if (p < 0.92) {
-    drawMotionArrow(ctx, 376, groundY - 216, 446, groundY - 176, 428, groundY - 116, pulse, "#FB923C");
-    drawMotionArrow(ctx, 290, groundY - 196, 214, groundY - 204, 184, groundY - 226, pulse, rTheme.arrowCol);
-  }
-  drawHoldChargeRing(ctx, lerp(338, 368, p), lerp(groundY - 230, groundY - 156, p), 76, charge, isPerfect, en, W, rTheme.themeMain);
-  drawSquatPose(p, false);
-}
-
-// ---------- SCENE 3: DESK BACK W-SQUEEZE & BREATH (Pure Angular FK Arms — 0.00% Stretch!) ----------
-function renderBackScene(ctx, W, H, p, charge, breath, pulse, isPerfect, en, rTheme) {
-  const groundY = H - 26;
-  const TORSO = 136, UARM = 68, FARM = 64, THIGH = 86, SHIN = 82;
-  const hipX = W * 0.50, hipY = groundY - 48;
-  const shX = hipX, shY = hipY - TORSO;
-
-  // Constant cross-legged FK knees
-  const [lKneeX, lKneeY] = polar(hipX - 16, hipY, THIGH, deg(164));
-  const [lFootX, lFootY] = polar(lKneeX, lKneeY, SHIN, deg(8));
-  const [rKneeX, rKneeY] = polar(hipX + 16, hipY, THIGH, deg(16));
-  const [rFootX, rFootY] = polar(rKneeX, rKneeY, SHIN, deg(172));
-
-  function drawBackPose(prog, ghost) {
-    const lShX = shX - 36, lShY = shY + 6;
-    const rShX = shX + 36, rShY = shY + 6;
-    // Pure angular FK: Upper arm rotates from overhead Y (-132 deg left / -48 deg right) down into W (+124 deg left / +56 deg right)!
-    const rUpperAng = lerp(deg(-46), deg(56), prog);
-    const rForeAng  = lerp(deg(-58), deg(-54), prog);
-    const lUpperAng = Math.PI - rUpperAng;
-    const lForeAng  = Math.PI - rForeAng;
-
-    const [lElbX, lElbY] = polar(lShX, lShY, UARM, lUpperAng);
-    const [lHandX, lHandY] = polar(lElbX, lElbY, FARM, lForeAng);
-    const [rElbX, rElbY] = polar(rShX, rShY, UARM, rUpperAng);
-    const [rHandX, rHandY] = polar(rElbX, rElbY, FARM, rForeAng);
-
-    if (!ghost) {
-      window.__boneLog.push(["back",
-        Math.hypot(lElbX - lShX, lElbY - lShY), Math.hypot(lHandX - lElbX, lHandY - lElbY),
-        Math.hypot(rElbX - rShX, rElbY - rShY), Math.hypot(rHandX - rElbX, rHandY - rElbY),
-        Math.hypot(shX - hipX, shY - hipY)
-      ]);
-    }
-
-    const mc = ghost ? 0 : charge;
-    drawLimb(ctx, hipX - 16, hipY, 17, lKneeX, lKneeY, 13, -4, ghost, "pantsDk", 0, rTheme.themeMain);
-    drawLimb(ctx, lKneeX, lKneeY, 12.5, lFootX, lFootY, 9.5, 3, ghost, "pants", 0, rTheme.themeMain);
-    drawLimb(ctx, hipX + 16, hipY, 17, rKneeX, rKneeY, 13, 4, ghost, "pantsDk", 0, rTheme.themeMain);
-    drawLimb(ctx, rKneeX, rKneeY, 12.5, rFootX, rFootY, 9.5, -3, ghost, "pants", 0, rTheme.themeMain);
-
-    drawLimb(ctx, lShX, lShY, 13, lElbX, lElbY, 10.8, -3, ghost, "skin", 0, rTheme.themeMain);
-    drawLimb(ctx, lElbX, lElbY, 10.4, lHandX, lHandY, 7.8, -1.5, ghost, "skin", 0, rTheme.themeMain);
-    drawHand(ctx, lHandX, lHandY, 8.2, ghost, rTheme.themeMain);
-
-    drawLimb(ctx, rShX, rShY, 13, rElbX, rElbY, 10.8, 3, ghost, "skin", 0, rTheme.themeMain);
-    drawLimb(ctx, rElbX, rElbY, 10.4, rHandX, rHandY, 7.8, 1.5, ghost, "skin", 0, rTheme.themeMain);
-    drawHand(ctx, rHandX, rHandY, 8.2, ghost, rTheme.themeMain);
-
-    drawTorso(ctx, shX, shY, 40, hipX, hipY, 26, ghost, 0, breath, rTheme.themeMain);
-
-    // Twin constant-length Mid/Lower Trapezius plates sliding & rotating toward spine!
-    if (!ghost) {
-      const sqX = lerp(25, 12, prog);
-      const trapAng = lerp(deg(76), deg(86), prog);
-      const [lBotX, lBotY] = polar(shX - sqX, shY + 16, 68, trapAng);
-      const [rBotX, rBotY] = polar(shX + sqX, shY + 16, 68, Math.PI - trapAng);
-      drawLimb(ctx, shX - sqX, shY + 16, 13.5, lBotX, lBotY, 8.5, -3.5, false, "topBack", Math.max(0.22, mc), rTheme.themeMain);
-      drawLimb(ctx, shX + sqX, shY + 16, 13.5, rBotX, rBotY, 8.5, 3.5, false, "topBack", Math.max(0.22, mc), rTheme.themeMain);
-    }
-
-    drawTrainerHead(ctx, shX, shY - 42, 23, ghost, 0, rTheme.themeMain);
-  }
-
-  drawBackPose(1.0, true);
-  if (p < 0.92) {
-    drawMotionArrow(ctx, W * 0.22, groundY - 256, W * 0.24, groundY - 184, W * 0.34, groundY - 140, pulse, rTheme.arrowCol);
-    drawMotionArrow(ctx, W * 0.78, groundY - 256, W * 0.76, groundY - 184, W * 0.66, groundY - 140, pulse, rTheme.arrowCol);
-  }
-  drawHoldChargeRing(ctx, W * 0.50, groundY - 152, 76, charge, isPerfect, en, W, rTheme.themeMain);
-  drawBackPose(p, false);
-}
-
-// ==================== 30 FPS MASTER ANIMATION LOOP ====================
-let lastFrame = 0;
-
 window.renderAtTime = function(nowMs) {
-  if (screen !== "coach") return;
-  const cvs = document.getElementById("motion-canvas");
-  if (!cvs) return;
-  const ctx = cvs.getContext("2d");
-  const W = cvs.width, H = cvs.height;
-  ctx.clearRect(0, 0, W, H);
-
-  const cycleMs = slowMode ? 9000 : 6000;
+  if (!currentChar) return;
+  const cycleMs = 6000;
   const t = (nowMs % cycleMs) / cycleMs;
-  const en = lang === "en";
-  const rTheme = ROUTINES[routineIdx];
+  const r = ROUTINES[routineIdx];
 
-  let poseProg = 0, charge = 0, breath = 0, phaseKey = "move", barPct = 0, remS = "0.0";
+  let poseProg = 0, charge = 0, phaseKey = "move", barPct = 0, remS = "0.0";
   let pipIdx = 0, isPerfect = false;
 
   if (t < 0.34) {
     const u = t / 0.34;
     poseProg = smoothstep(u);
-    charge = 0.18 + 0.38 * poseProg;
-    breath = Math.sin(u * Math.PI * 0.5);
-    phaseKey = "move";
-    barPct = u * 55;
+    charge = 0.20 + 0.38 * poseProg;
+    phaseKey = "move"; barPct = u * 55;
     remS = ((0.34 - t) * cycleMs / 1000).toFixed(1);
     pipIdx = u < 0.5 ? 0 : 1;
   } else if (t < 0.72) {
     const u = (t - 0.34) / 0.38;
     poseProg = 1.0;
-    charge = clamp(0.58 + 0.48 * smoothstep(u * 1.15), 0, 1);
-    isPerfect = u > 0.52;
-    breath = 1.0 - 0.55 * u;
+    charge = clamp(0.60 + 0.45 * smoothstep(u * 1.15), 0, 1);
+    isPerfect = u > 0.50;
     phaseKey = isPerfect ? "perfect" : "hold";
     barPct = 55 + u * 45;
     remS = ((0.72 - t) * cycleMs / 1000).toFixed(1);
@@ -1074,69 +761,99 @@ window.renderAtTime = function(nowMs) {
     const u = (t - 0.72) / 0.28;
     poseProg = 1.0 - smoothstep(u);
     charge = 0.20 * poseProg;
-    breath = 0.45 * (1 - u);
-    phaseKey = "return";
-    barPct = (1 - u) * 100;
+    phaseKey = "return"; barPct = (1 - u) * 100;
     remS = ((1.0 - t) * cycleMs / 1000).toFixed(1);
     pipIdx = 0;
   }
 
   const phaseLabels = {
-    move: en ? "1. INHALE — Match Dotted Target Pose" : "① 숨 들이쉬며 — 점선 목표 자세로 이동",
-    hold: en ? "2. EXHALE & HOLD — Heating Up Muscle!" : "② 내쉬며 버티기 — 근육 열기 충전(노랑→빨강)!",
-    perfect: en ? "★ PERFECT HOLD! — Target Gauge Hit!" : "★ PERFECT 버티기! — 스테이지 타겟 타격!",
-    return: en ? "3. RELEASE — Smooth Return" : "③ 천천히 복귀 — 호흡 고르기"
+    move: "① 숨 들이쉬며 — 3D 트레이너 동작을 따라 이동",
+    hold: "② 내쉬며 버티기 — 3D 근육 열기 상승 중!",
+    perfect: "★ PERFECT 버티기! — 근육 100% 루비 점화!",
+    return: "③ 천천히 복귀 — 호흡 고르며 시작 자세로"
   };
 
-  if (phaseKey !== lastPhaseKey && manualTimeMs === null) {
-    if (phaseKey === "perfect") {
-      comboCount += 1;
-      stageHp = Math.min(100, stageHp + 4);
-      document.getElementById("hpill").textContent = `★ PERFECT ×${comboCount}`;
-    }
-    lastPhaseKey = phaseKey;
-    if (phaseKey === "move" || phaseKey === "hold") speakCue(phaseLabels[phaseKey]);
-  }
-
-  const bp = document.getElementById("b-phase");
-  const btm = document.getElementById("b-timer");
-  const bf = document.getElementById("b-fill");
-  const cl = document.getElementById("charge-lbl");
-  if (bp) bp.textContent = phaseLabels[phaseKey];
-  if (btm) btm.textContent = remS + "s";
-  if (bf) bf.style.width = Math.max(8, Math.round(barPct)) + "%";
-  const pctNum = Math.round(charge * 100);
-  if (cl) cl.textContent = isPerfect ? (en ? "● 100% PERFECT!" : "● 100% 풀차지!") : (en ? `● HEAT ${pctNum}%` : `● 자극 열기 ${pctNum}%`);
+  document.getElementById("b-phase").textContent = phaseLabels[phaseKey];
+  document.getElementById("b-timer").textContent = remS + "s";
+  document.getElementById("b-fill").style.width = Math.max(8, Math.round(barPct)) + "%";
+  document.getElementById("charge-lbl").textContent = isPerfect ? "● 100% 풀차지!" : `● 자극 열기 ${Math.round(charge * 100)}%`;
   for (let i = 0; i < 4; i++) {
-    const pEl = document.getElementById("pip" + i);
-    if (pEl) pEl.className = "pip" + (i <= pipIdx ? (i >= 2 ? " hold" : " on") : "");
+    document.getElementById("pip" + i).className = "pip" + (i <= pipIdx ? (i >= 2 ? " hold" : " on") : "");
   }
 
-  if (routineIdx === 0) renderWarriorScene(ctx, W, H, poseProg, charge, breath, t, isPerfect, en, rTheme);
-  else if (routineIdx === 1) renderBenchScene(ctx, W, H, poseProg, charge, breath, t, isPerfect, en, rTheme);
-  else if (routineIdx === 2) renderSquatScene(ctx, W, H, poseProg, charge, breath, t, isPerfect, en, rTheme);
-  else renderBackScene(ctx, W, H, poseProg, charge, breath, t, isPerfect, en, rTheme);
+  // Pose 3D character + GLSL muscle shader + floor ring
+  pose3DCharacter(currentChar, routineIdx, poseProg, charge);
+  updateFloorChargeArc(charge, isPerfect);
+
+  // Smooth camera framing
+  const [tgtAz, tgtPol] = getTargetAngles(r);
+  if (window.manualTimeMs !== null) {
+    curAzimuth = tgtAz + userYawOffset;
+    curPolar = tgtPol;
+  } else {
+    curAzimuth = lerp(curAzimuth, tgtAz + userYawOffset, 0.12);
+    curPolar = lerp(curPolar, tgtPol, 0.12);
+  }
+  const dist = r.camDist;
+  camera.position.set(
+    dist * Math.sin(curPolar) * Math.sin(curAzimuth),
+    r.targetY + dist * Math.cos(curPolar),
+    dist * Math.sin(curPolar) * Math.cos(curAzimuth)
+  );
+  camera.lookAt(0, r.targetY, routineIdx === 1 ? -0.10 : 0);
+
+  renderer.render(scene, camera);
+  drawOverlay2D(routineIdx, poseProg, isPerfect, t);
 };
 
-function tick(now) {
-  requestAnimationFrame(tick);
-  if (manualTimeMs !== null) return;
+// UI Buttons & Keyboard D-pad
+document.querySelectorAll("[data-r]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    routineIdx = parseInt(btn.dataset.r, 10);
+    userYawOffset = 0;
+    applyRoutineUI();
+  });
+});
+document.querySelectorAll("[data-cam]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    camPreset = btn.dataset.cam;
+    userYawOffset = 0;
+    document.querySelectorAll("[data-cam]").forEach(b => b.classList.toggle("active", b === btn));
+    document.getElementById("cam-lbl").textContent = btn.textContent;
+  });
+});
+document.getElementById("btn-next").addEventListener("click", () => {
+  routineIdx = (routineIdx + 1) % ROUTINES.length;
+  userYawOffset = 0;
+  applyRoutineUI();
+});
+const CAM_CYCLE = ["auto", "iso", "side", "back", "front"];
+document.getElementById("btn-cam").addEventListener("click", () => {
+  const next = CAM_CYCLE[(CAM_CYCLE.indexOf(camPreset) + 1) % CAM_CYCLE.length];
+  document.querySelector(`[data-cam="${next}"]`).click();
+});
+document.getElementById("model-btn").addEventListener("click", () => {
+  switchModel(activeModelKey === "michelle" ? "xbot" : "michelle");
+});
+document.getElementById("abtn").addEventListener("click", () => {
+  audioOn = !audioOn;
+  document.getElementById("abtn").textContent = audioOn ? "🔊 음성 켜짐" : "🔈 음성 켜기";
+});
+
+let lastFrame = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (window.manualTimeMs !== null || !window.__modelReady) return;
   if (now - lastFrame < 33) return;
   lastFrame = now;
   window.renderAtTime(now);
 }
 
-window.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
-  else if (e.key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
-  else if (e.key === "ArrowLeft") { e.preventDefault(); moveFocus("left"); }
-  else if (e.key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
-  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
-  else if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); goBack(); }
+applyRoutineUI();
+switchModel("michelle").then(() => {
+  window.renderAtTime(0);
+  requestAnimationFrame(loop);
 });
-
-renderUI();
-requestAnimationFrame(tick);
 </script>
 </body>
 </html>
