@@ -331,7 +331,7 @@
       <button class="ts-btn" id="ts-today" onclick="jumpScenario('today')">1. Today's Promises</button>
       <button class="ts-btn" id="ts-brief" onclick="jumpScenario('briefing')">2. 14:00 Briefing</button>
       <button class="ts-btn" id="ts-memo" onclick="jumpScenario('dictate')">3. 3s Memo (Emma/Luca)</button>
-      <button class="ts-btn" id="ts-share" onclick="jumpScenario('share')">4. Share 3-Line Recap</button>
+      <button class="ts-btn" id="ts-share" onclick="jumpScenario('social')">4. Mutual Social &amp; Team</button>
     </div>
   </div>
 
@@ -365,7 +365,7 @@ const DATA = {
     spDesc: "<b>Right-Eye 600×600 · Dark Gradient (No Pure #000000) · ≥14sp Centered · 6 Controls:</b> Up · Down · Left · Right · Pinch · Back (Neural Band or touchpad; 0% head gestures). Target-snap focus, 2–3 large choices, transition input-lock, and 1-pinch Calendar ↔ Undated AI fallback.",
     padLbl: "Hardware Control Pad (6 Controls · 30 FPS / 30Hz)",
     testLbl: "Reviewer Test Scenarios (Quick Jump Outside 6-Control Pad)",
-    ts: ["1. Today's Promises", "2. 14:00 Briefing", "3. 3s Memo (Emma/Luca)", "4. Share 3-Line Recap"],
+    ts: ["1. Today's Promises", "2. 14:00 Briefing", "3. 3s Memo (Emma/Luca)", "4. Mutual Social & Team"],
     specHtml: "• <b>Post-Meeting 3s Voice Memo</b>: Splits Firm Calendar deadlines (Emma) vs. Undated Follow-Up Queue (Luca).<br/>• <b>2s Pre-Meeting Briefing &amp; Morning Check</b>: Surfaces 'Today's Promises', 'Bring up next' talking point &amp; 1-pinch 'Promise Kept ✓'.<br/>• <b>1-Tap 'Agreed Next Steps' 3-Line Card</b>: Shares a clean 3-line summary link; offline cache + Web Setup page in one HTTPS Web App.",
     people: {
       emma: {
@@ -411,7 +411,7 @@ const DATA = {
     spDesc: "<b>오른쪽 눈 600×600 · 다크 그라데이션(순수 검정 회피) · 최소 14sp 중앙 배치 · 6가지 기본 조작:</b> 상·하·좌·우·선택·뒤로(머리 움직임 제스처 0%). 타깃 스냅, 한 화면 2~3개 큰 선택지, 전환 중 중복 입력 방지, AI 오분류 시 1핀치 캘린더↔미정 즉시 전환 지원.",
     padLbl: "하드웨어 조작 패드 (6가지 기본 조작 · 30 FPS / 30Hz)",
     testLbl: "심사자 빠른 화면 전환 (6가지 기본 조작 외 테스트 바로가기)",
-    ts: ["1. 오늘의 약속", "2. 14:00 브리핑", "3. 3초 메모 (에마/루카)", "4. ‘다음 진행 사항’ 공유"],
+    ts: ["1. 오늘의 약속", "2. 14:00 브리핑", "3. 3초 메모 (에마/루카)", "4. 상호 확인 · 팀 보드"],
     specHtml: "• <b>미팅 직후 혼자 남기는 3초 음성 메모</b>: 확정 일정(에마→캘린더)과 날짜 미정 약속(루카→대기 목록) 자동 분리.<br/>• <b>미팅 전 2초 브리핑 &amp; 아침 점검</b>: ‘오늘의 약속’, ‘이번에 챙길 이야기’ 한 줄 요약 및 핀치 한 번 ‘약속 지킴 ✓’.<br/>• <b>‘다음 진행 사항(Agreed Next Steps)’ 3줄 요약 카드 공유</b>: 웹 링크 원탭 공유 · 오프라인 캐시 및 같은 웹앱 내 웹 설정 페이지.",
     people: {
       emma: {
@@ -499,13 +499,12 @@ function jumpScenario(mode) {
     screen = "dictate";
     focusIdx = 1;
     render();
-  } else if (mode === "share") {
+  } else if (mode === "share" || mode === "social") {
     historyStack = [{ screen: "today", focusIdx: 0 }];
     selectedPersonId = "emma";
-    screen = "people";
+    screen = "social";
     focusIdx = 0;
     render();
-    shareRecapLink();
   }
 }
 
@@ -661,7 +660,27 @@ function render() {
       `).join("")}
     `;
     btns.innerHTML = `
-      <button class="v-btn" data-focusable="1" onclick="shareRecapLink()">${lang === "en" ? "Share 3-Line Recap" : "‘다음 진행 사항’ 공유"}</button>
+      <button class="v-btn" data-focusable="1" onclick="pushScreen('social')">${lang === "en" ? "🤝 Mutual & Team" : "🤝 상호 확인 · 팀"}</button>
+      <button class="v-btn" data-focusable="1" onclick="goBack()">${lang === "en" ? "‹ Back" : "‹ 뒤로"}</button>
+    `;
+  } else if (screen === "social") {
+    const confirmed = !!window.__emmaMutualConfirmed;
+    hdr.textContent = lang === "en" ? "Real Social · Team & Pass" : "진짜 소셜 · 상호 확인 & 팀";
+    sub.textContent = lang === "en" ? "Booth 18/20 🔥" : "팀 18/20 달성 🔥";
+    body.innerHTML = `
+      <button class="f-item ${confirmed ? 'firm-card' : ''}" data-focusable="1" onclick="window.__emmaMutualConfirmed=!window.__emmaMutualConfirmed; showToast(window.__emmaMutualConfirmed ? (lang==='en'?'👍 Emma tapped Confirm on shared link!':'👍 에마가 공유 링크에서 [약속 확인]을 눌렀습니다!') : 'Reset'); render();">
+        <div class="c-l1"><span>${lang === "en" ? "2-Way Mutual Promise Card" : "양방향 ‘상호 약속 확인’ 카드"}</span><span>${confirmed ? "👍✓" : "↗"}</span></div>
+        <div class="c-l2">${confirmed ? (lang === "en" ? "Confirmed by Emma ✓ · Added to Emma's SeeWith" : "에마 확인 완료 ✓ · 상대방 SeeWith에도 등록됨") : (lang === "en" ? "Pinch to simulate Emma tapping [👍 Confirm] on link" : "선택 시 상대방 링크 [👍 약속 확인] 실시간 반영 테스트")}</div>
+        <div class="c-l3">${lang === "en" ? "Fri 17:00 PC demo build · Organic B2B viral loop" : "금 17:00 PC 빌드 발송 · 미팅 상대가 자연스럽게 유입"}</div>
+      </button>
+      <button class="f-item" data-focusable="1" onclick="showToast(lang==='en'?'🤝 Pass #4821 synced Looking-For tags to both glasses!':'🤝 패스 #4821로 양쪽 안경에 공개 관심사·약속 동기화 완료!')">
+        <div class="c-l1"><span>${lang === "en" ? "4-Digit Handshake Pass (#4821)" : "대면 2초 ‘4자리 만남 패스’ (#4821)"}</span><span>🤝</span></div>
+        <div class="c-l2">${lang === "en" ? "Looking For: Console Publisher · 0% Face ID" : "공개 관심사: 콘솔 퍼블리셔 미팅 희망 · 안면인식 0%"}</div>
+        <div class="c-l3">${lang === "en" ? "Booth Team Room: 18/20 meetings logged with teammates 🔥" : "부스 팀 라이브 보드: 동료 3명과 오늘 18/20 미팅 공동 달성 🔥"}</div>
+      </button>
+    `;
+    btns.innerHTML = `
+      <button class="v-btn" data-focusable="1" onclick="shareRecapLink()">${lang === "en" ? "Share Mutual Link" : "상호 확인 링크 공유"}</button>
       <button class="v-btn" data-focusable="1" onclick="goBack()">${lang === "en" ? "‹ Back" : "‹ 뒤로"}</button>
     `;
   } else if (screen === "queue") {

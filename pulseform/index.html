@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=600, initial-scale=1"/>
+<title>PulseForm · Meta Ray-Ban Display 600×600 Posture, Muscle &amp; Breath Coach Prototype</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: #070D11; color: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif;
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    gap: 28px; padding: 20px; -webkit-font-smoothing: antialiased;
+  }
+  /* Slide 9: Right-Eye 1:1 Dark-Gradient Viewport (Avoids Pure Black #000000), Resolution-Independent, >=14sp */
+  #display-viewport {
+    width: min(600px, 96vmin); aspect-ratio: 1 / 1;
+    background: radial-gradient(circle at 50% 42%, #142A2E 0%, #0C181D 58%, #081015 100%);
+    border-radius: 6.2%; border: 2.5px solid rgba(94, 235, 212, 0.42);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.90);
+    padding: 4.2% 4.8%; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden; flex-shrink: 0;
+  }
+  @media (max-width: 640px) {
+    body { padding: 0; background: #081015; }
+    #sim-panel { display: none !important; }
+    #display-viewport { border: none; border-radius: 0; box-shadow: none; }
+  }
+  .hdr { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .htitle { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 800; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #5EEBD4; box-shadow: 0 0 8px #5EEBD4; }
+  .pill { font-size: 14px; font-weight: 800; padding: 4px 11px; border-radius: 14px; background: rgba(94,235,212,0.15); color: #5EEBD4; border: 1px solid rgba(94,235,212,0.42); }
+  .body-area { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; margin: 8px 0; }
+  .f-card {
+    border-radius: 18px; padding: 12px 15px; background: rgba(255,255,255,0.045);
+    border: 1.8px solid rgba(255,255,255,0.15); text-align: left; color: #FFF;
+    font-family: inherit; width: 100%; cursor: pointer; outline: none; transition: all 0.10s ease;
+  }
+  .f-card.focused {
+    border: 2.6px solid #5EEBD4 !important;
+    background: rgba(20, 72, 66, 0.62) !important;
+    box-shadow: 0 0 0 3px rgba(94,235,212,0.20) !important;
+  }
+  .l1 { font-size: 18px; font-weight: 800; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .l2 { font-size: 15px; font-weight: 700; color: #88F2DF; margin-bottom: 2px; }
+  .l3 { font-size: 14px; font-weight: 600; color: #FF9C9C; }
+  .btn-row { display: flex; gap: 12px; }
+  .v-btn {
+    flex: 1; height: 48px; border-radius: 24px; background: rgba(255,255,255,0.07);
+    border: 1.8px solid rgba(255,255,255,0.22); color: #DCE8E8;
+    font-size: 16px; font-weight: 800; font-family: inherit; cursor: pointer; outline: none; transition: all 0.10s ease;
+  }
+  .v-btn.focused { background: rgba(94,235,212,0.25); border: 2.6px solid #5EEBD4; color: #FFF; box-shadow: 0 0 0 3px rgba(94,235,212,0.20); }
+  .coach-stage {
+    border-radius: 20px; padding: 10px 14px; background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .breath-box {
+    border-radius: 18px; padding: 11px 15px; background: rgba(17, 45, 45, 0.82);
+    border: 2px solid rgba(94,235,212,0.75);
+  }
+  .b-top { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 800; color: #5EEBD4; margin-bottom: 7px; }
+  .b-track { width: 100%; height: 15px; border-radius: 8px; background: #091518; overflow: hidden; border: 1px solid rgba(94,235,212,0.35); margin-bottom: 6px; }
+  .b-fill { height: 100%; width: 40%; background: linear-gradient(90deg, #5EEBD4, #4ADE80); border-radius: 8px; transition: width 0.08s linear; }
+  .b-sub { font-size: 14px; font-weight: 700; color: #D2E8E4; display: flex; justify-content: space-between; }
+  #toast {
+    position: absolute; top: 68px; left: 50%; transform: translateX(-50%) scale(0.94);
+    background: #124436; border: 2px solid #4ADE80; color: #FFF; padding: 8px 18px;
+    border-radius: 22px; font-size: 14.5px; font-weight: 800; opacity: 0; pointer-events: none;
+    transition: all 0.16s ease; z-index: 20; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+  /* Reviewer Control Panel */
+  #sim-panel {
+    width: 420px; background: #10181E; border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px; padding: 17px 19px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .sp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .sp-title { font-size: 15.5px; font-weight: 800; color: #5EEBD4; }
+  .lang-btn { background: rgba(94,235,212,0.16); border: 1px solid #5EEBD4; color: #FFF; padding: 4px 11px; border-radius: 14px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .sp-desc { font-size: 12px; color: #B9CDD2; line-height: 1.44; }
+  .sec-lbl { font-size: 11.8px; font-weight: 800; color: #8FEFE0; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .dp { height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.20); background: rgba(255,255,255,0.06); color: #FFF; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .dp.pinch { background: rgba(94,235,212,0.22); border-color: #5EEBD4; color: #5EEBD4; }
+  .q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .qbtn { padding: 7px 9px; border-radius: 9px; background: rgba(94,235,212,0.08); border: 1px solid rgba(94,235,212,0.3); color: #E2F4F0; font-size: 11.8px; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div id="display-viewport" role="application" aria-label="PulseForm 600x600 Meta Ray-Ban Display Web App">
+  <div id="toast">✓ Stage Cleared!</div>
+  <div class="hdr">
+    <div class="htitle"><span class="dot" id="hdot"></span><span id="htext">PulseForm</span></div>
+    <span class="pill" id="hpill">🔥 Day 14 · 🛡️×2</span>
+  </div>
+  <div class="body-area" id="stage"></div>
+  <div class="btn-row" id="btns"></div>
+</div>
+
+<aside id="sim-panel">
+  <div class="sp-top">
+    <span class="sp-title" id="sp-title">PulseForm · 600×600 Display Simulator</span>
+    <div style="display:flex;gap:6px;">
+      <button class="lang-btn" onclick="toggleAudio()" id="abtn">🔊 Voice Off</button>
+      <button class="lang-btn" onclick="toggleLang()" id="lbtn">한국어 / EN</button>
+    </div>
+  </div>
+  <div class="sp-desc" id="sp-desc"></div>
+  <div>
+    <div class="sec-lbl"><span id="pad-lbl">6 Supported Controls (Neural Band / Touchpad · 0% Head UI)</span><span>30 FPS</span></div>
+    <div class="nav-grid">
+      <div></div><button class="dp" onclick="moveFocus('up')" id="dp-up">▲ Up</button><button class="dp" onclick="goBack()" id="dp-back">‹ Back</button>
+      <button class="dp" onclick="moveFocus('left')" id="dp-left">◀ Left</button><button class="dp pinch" onclick="activate()" id="dp-pinch">● Pinch (Select)</button><button class="dp" onclick="moveFocus('right')" id="dp-right">Right ▶</button>
+      <div></div><button class="dp" onclick="moveFocus('down')" id="dp-down">▼ Down</button><div></div>
+    </div>
+  </div>
+  <div>
+    <div class="sec-lbl"><span id="imu-lbl">Glasses Head-IMU Hold Stability Simulator (DeviceOrientation):</span><span id="imu-val">96%</span></div>
+    <input type="range" min="62" max="99" value="96" style="width:100%;accent-color:#5EEBD4;" oninput="setImu(this.value)"/>
+  </div>
+  <div>
+    <div class="sec-lbl"><span id="q-lbl">Quick Reviewer Jump:</span></div>
+    <div class="q-grid">
+      <button class="qbtn" onclick="startRoutine(0)" id="q0">1. Yoga Warrior &amp; Core</button>
+      <button class="qbtn" onclick="startRoutine(1)" id="q1">2. Desk Neck IMU Reset</button>
+      <button class="qbtn" onclick="startRoutine(2)" id="q2">3. Box Breathing 4-4-4</button>
+      <button class="qbtn" onclick="openMastery(true)" id="q3">4. Stage Clear &amp; Body Map</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+let lang = "en";
+let screen = "home"; // home | coach | mastery
+let focusIdx = 0;
+let routineIdx = 0;
+let poseStep = 0;
+let slowMode = false;
+let audioOn = false;
+let imuStability = 96;
+let streakDays = 14;
+let shields = 2;
+let coreXp = 85;
+let lockUntil = 0;
+let lastPhaseSpoken = "";
+
+const ROUTINES = [
+  {
+    id: "yoga",
+    enTitle: "1. Morning Yoga & Core · 3 min",
+    krTitle: "1. 모닝 요가 & 코어 · 3분",
+    enSub: "Warrior II → Plank Hold (Keep neck straight, 0 phone craning)",
+    krSub: "전사 2번 → 코어 플랭크 (고개 꺾지 않고 바른 척추 정렬 유지)",
+    enMuscle: "RED Target: Core & Glutes (+30 XP)",
+    krMuscle: "빨간 타겟 근육: 복부 코어 · 둔근 (+30 XP)",
+    redLabelEn: "Core · Glutes", redLabelKr: "복부 코어 · 둔근",
+    relaxEn: "Relax Neck & Shoulders", relaxKr: "목 · 상부승모근 힘 빼기",
+    posesEn: ["Warrior II Hold (1/2)", "Core Plank Hold (2/2)"],
+    posesKr: ["전사 2번 홀드 (1/2)", "코어 플랭크 버티기 (2/2)"]
+  },
+  {
+    id: "neck",
+    enTitle: "2. Desk Neck & Spine Reset · 2 min",
+    krTitle: "2. 거북목 · 라운드숄더 리셋 · 2분",
+    enSub: "Chin tuck & scapular squeeze + Glasses IMU head-tilt check",
+    krSub: "턱 당기기 · 견갑골 조이기 + 안경 IMU 고개 기울기 정렬",
+    enMuscle: "RED Target: Mid/Lower Traps (+25 XP)",
+    krMuscle: "빨간 타겟 근육: 중·하부 승모근 (+25 XP)",
+    redLabelEn: "Lower Traps · Thoracic", redLabelKr: "중·하부 승모근 · 흉추",
+    relaxEn: "Unclench Jaw & Upper Neck", relaxKr: "턱 · 뒷목 긴장 풀기",
+    posesEn: ["Scapular Squeeze (1/2)", "Chin-Tuck Alignment (2/2)"],
+    posesKr: ["날개뼈 모으기 (1/2)", "거북목 수평 정렬 (2/2)"]
+  },
+  {
+    id: "breath",
+    enTitle: "3. Box Breathing & Squat · 3 min",
+    krTitle: "3. 복식호흡 명상 & 슬로우 스쿼트 · 3분",
+    enSub: "4s Inhale · 2s Hold · 4s Exhale rhythm pacer (Displayless ready)",
+    krSub: "4초 들숨 · 2초 멈춤 · 4초 날숨 싱크 (Displayless 오디오 호환)",
+    enMuscle: "RED Target: Diaphragm & Quads (+25 XP)",
+    krMuscle: "빨간 타겟 부위: 횡격막 복식호흡 · 하체 (+25 XP)",
+    redLabelEn: "Diaphragm · Deep Core", redLabelKr: "횡격막 · 심부 코어",
+    relaxEn: "Steady Head Stillness", relaxKr: "상체 흔들림 최소화",
+    posesEn: ["4-2-4 Diaphragm Breath (1/2)", "Slow Tempo Squat (2/2)"],
+    posesKr: ["4-2-4 복식호흡 싱크 (1/2)", "슬로우 템포 스쿼트 (2/2)"]
+  }
+];
+
+if (window.DeviceOrientationEvent) {
+  window.addEventListener("deviceorientation", (ev) => {
+    if (ev.beta !== null && ev.gamma !== null) {
+      const tiltPenalty = Math.min(30, Math.round((Math.abs(ev.gamma) * 0.6)));
+      imuStability = Math.max(68, Math.min(99, 98 - tiltPenalty));
+      const el = document.getElementById("imu-val");
+      if (el) el.textContent = imuStability + "%";
+    }
+  });
+}
+
+function setImu(v) {
+  imuStability = parseInt(v, 10);
+  document.getElementById("imu-val").textContent = imuStability + "%";
+}
+
+function guard() {
+  if (performance.now() < lockUntil) return true;
+  lockUntil = performance.now() + 150;
+  return false;
+}
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._pt);
+  window._pt = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function speakCue(txt) {
+  if (!audioOn || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = lang === "en" ? "en-US" : "ko-KR";
+    u.rate = 1.02;
+    u.volume = 0.8;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function toggleAudio() {
+  audioOn = !audioOn;
+  document.getElementById("abtn").textContent = audioOn ? "🔊 Voice On" : "🔈 Voice Off";
+  toast(audioOn ? (lang === "en" ? "Open-ear voice pacing ON" : "오픈이어 음성 호흡 코칭 켜짐") : (lang === "en" ? "Silent visual mode" : "무음 시각 코칭 모드"));
+}
+
+function toggleLang() {
+  lang = lang === "en" ? "kr" : "en";
+  lastPhaseSpoken = "";
+  render();
+}
+
+function startRoutine(idx) {
+  routineIdx = idx;
+  poseStep = 0;
+  screen = "coach";
+  focusIdx = 0;
+  lastPhaseSpoken = "";
+  render();
+}
+
+function openMastery(cleared) {
+  if (cleared) {
+    coreXp = Math.min(100, coreXp + 15);
+    toast(lang === "en" ? "✓ +30 XP · Day 14 Streak Extended 🔥" : "✓ +30 XP · 14일 연속 달성 불꽃 유지 🔥");
+  }
+  screen = "mastery";
+  focusIdx = 0;
+  render();
+}
+
+function goBack() {
+  if (guard()) return;
+  if (screen !== "home") {
+    screen = "home";
+    focusIdx = routineIdx;
+    render();
+  }
+}
+
+function getFocusables() {
+  return Array.from(document.querySelectorAll('#display-viewport [data-f="1"]'));
+}
+
+function syncFocus() {
+  const list = getFocusables();
+  list.forEach((el, i) => el.classList.toggle("focused", i === focusIdx));
+}
+
+function moveFocus(dir) {
+  if (guard()) return;
+  const list = getFocusables();
+  if (!list.length) return;
+  if (dir === "down" || dir === "right") focusIdx = (focusIdx + 1) % list.length;
+  else focusIdx = (focusIdx - 1 + list.length) % list.length;
+  syncFocus();
+}
+
+function activate() {
+  if (guard()) return;
+  const list = getFocusables();
+  if (list[focusIdx]) list[focusIdx].click();
+}
+
+function nextPoseOrClear() {
+  if (poseStep === 0) {
+    poseStep = 1;
+    lastPhaseSpoken = "";
+    toast(lang === "en" ? "Pose 2/2 · Keep breathing steady" : "동작 2/2 · 빨간 근육에 집중하며 호흡하세요");
+    render();
+  } else {
+    openMastery(true);
+  }
+}
+
+function toggleTempo() {
+  slowMode = !slowMode;
+  toast(slowMode ? (lang === "en" ? "Tempo: Gentle 10s cycle" : "템포: 여유로운 10초 호흡 주기") : (lang === "en" ? "Tempo: Standard 7s cycle" : "템포: 기본 7초 호흡 주기"));
+  render();
+}
+
+function shareCard() {
+  toast(lang === "en" ? "✓ Muscle Heatmap & Day-14 Buddy Streak Link Copied!" : "✓ 오늘 깨운 빨간 근육 히트맵 & 연대 스트릭 링크 복사됨!");
+}
+
+function renderSidebar() {
+  const en = lang === "en";
+  document.getElementById("sp-title").textContent = en ? "PulseForm · 600×600 Display Simulator" : "펄스폼(PulseForm) · 600×600 시뮬레이터";
+  document.getElementById("sp-desc").innerHTML = en
+    ? "<b>Why Glasses:</b> Looking sideways at a floor phone breaks yoga/core neck alignment. PulseForm keeps your spine aligned with a <b>30 FPS silhouette</b>, <b>RED target-muscle highlights</b>, <b>synced breath pacing</b> (0% mic needed; Displayless-compatible), <b>Glasses IMU Hold Stability</b>, and <b>push-free Duolingo-style 3-min streaks</b>."
+    : "<b>왜 안경인가:</b> 바닥의 폰을 보려 고개를 꺾으면 요가·스트레칭 정렬이 무너집니다. 바른 시선 그대로 <b>30 FPS 실루엣 · 힘줄 빨간 근육 하이라이트 · 호흡 싱크 페이서</b>(마이크 불필요 · Displayless 호환) · <b>안경 IMU 자세 안정도</b> · <b>푸시 알람 없는 듀오링고식 3분 스트릭/근육 도감</b>을 제공합니다.";
+  document.getElementById("q0").textContent = en ? "1. Yoga Warrior & Core" : "1. 모닝 요가 & 코어";
+  document.getElementById("q1").textContent = en ? "2. Desk Neck IMU Reset" : "2. 거북목 IMU 리셋";
+  document.getElementById("q2").textContent = en ? "3. Box Breathing & Squat" : "3. 복식호흡 & 스쿼트";
+  document.getElementById("q3").textContent = en ? "4. Stage Clear & Body Map" : "4. 클리어 & 근육 도감";
+}
+
+function render() {
+  renderSidebar();
+  const en = lang === "en";
+  const st = document.getElementById("stage");
+  const bt = document.getElementById("btns");
+  const ht = document.getElementById("htext");
+  const hp = document.getElementById("hpill");
+
+  if (screen === "home") {
+    ht.textContent = en ? "PulseForm · 3-Min Stage" : "펄스폼 · 오늘의 3분 코스";
+    hp.textContent = en ? `🔥 Day ${streakDays} · 🛡️×${shields}` : `🔥 ${streakDays}일 연속 · 🛡️×${shields}`;
+    st.innerHTML = ROUTINES.map((r, i) => `
+      <button class="f-card" data-f="1" onclick="startRoutine(${i})">
+        <div class="l1"><span>${en ? r.enTitle : r.krTitle}</span><span>›</span></div>
+        <div class="l2">${en ? r.enSub : r.krSub}</div>
+        <div class="l3">${en ? r.enMuscle : r.krMuscle}</div>
+      </button>
+    `).join("");
+    bt.innerHTML = `
+      <button class="v-btn" data-f="1" onclick="startRoutine(0)">${en ? "Start 3-Min Stage" : "3분 스테이지 시작"}</button>
+      <button class="v-btn" data-f="1" onclick="openMastery(false)">${en ? "Body Map (Lv.4)" : "근육 도감 (Lv.4)"}</button>
+    `;
+  } else if (screen === "coach") {
+    const r = ROUTINES[routineIdx];
+    ht.textContent = en ? r.posesEn[poseStep] : r.posesKr[poseStep];
+    hp.textContent = en ? `IMU Hold ${imuStability}%` : `안정도 ${imuStability}%`;
+    st.innerHTML = `
+      <div class="coach-stage">
+        <svg id="pose-svg" viewBox="0 0 260 220" width="235" height="205"></svg>
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#3A1418;border:1.8px solid #FF6B6B;border-radius:14px;padding:9px 12px;">
+            <div style="font-size:14px;font-weight:800;color:#FF9494;">${en ? "● ENGAGE (RED)" : "● 힘줄 근육 (빨강)"}</div>
+            <div style="font-size:15.5px;font-weight:800;color:#FFF;margin-top:2px;">${en ? r.redLabelEn : r.redLabelKr}</div>
+          </div>
+          <div style="background:#103230;border:1.8px solid #5EEBD4;border-radius:14px;padding:9px 12px;">
+            <div style="font-size:14px;font-weight:800;color:#5EEBD4;">${en ? "● RELAX & IMU HOLD" : "● 힘 뺄 곳 & IMU 정렬"}</div>
+            <div style="font-size:14.5px;font-weight:700;color:#FFF;margin-top:2px;">${en ? r.relaxEn : r.relaxKr} (${imuStability}%)</div>
+          </div>
+        </div>
+      </div>
+      <div class="breath-box">
+        <div class="b-top"><span id="b-phase">INHALE (3s)</span><span id="b-timer">3.0s</span></div>
+        <div class="b-track"><div class="b-fill" id="b-fill"></div></div>
+        <div class="b-sub">
+          <span>${en ? "Follow breath bar & red muscle glow" : "호흡 바와 빨간 근육 수축 리듬을 따라 하세요"}</span>
+          <span>${slowMode ? (en ? "Gentle" : "느린 템포") : "30 FPS"}</span>
+        </div>
+      </div>
+    `;
+    bt.innerHTML = `
+      <button class="v-btn" data-f="1" onclick="nextPoseOrClear()">${poseStep === 0 ? (en ? "Next Pose (2/2) ›" : "다음 동작 (2/2) ›") : (en ? "✓ Complete Stage" : "✓ 스테이지 완료")}</button>
+      <button class="v-btn" data-f="1" onclick="toggleTempo()">${slowMode ? (en ? "Standard Tempo" : "기본 템포") : (en ? "Slower Tempo" : "템포 느리게")}</button>
+    `;
+  } else if (screen === "mastery") {
+    ht.textContent = en ? "Stage Clear! · Body Mastery" : "클리어! · 내 몸 근육 각성 도감";
+    hp.textContent = en ? `🔥 Day ${streakDays}` : `🔥 ${streakDays}일 연속`;
+    st.innerHTML = `
+      <div class="f-card" style="border-color:rgba(74,222,128,0.55);background:rgba(18,54,43,0.7);">
+        <div class="l1"><span style="color:#65F096">${en ? `Core & Posture Lv.4 (${coreXp}%) · +30 XP` : `복부 코어 · 자세 정렬 Lv.4 (${coreXp}%) · +30 XP`}</span><span>🔥</span></div>
+        <div class="l2" style="color:#FFF">${en ? `Glasses IMU Hold Stability: ${imuStability}% · Streak Shield 🛡️×${shields} active` : `안경 IMU 자세 흔들림 안정도 ${imuStability}% · 스트릭 실드 🛡️×${shields} 보유`}</div>
+        <div class="l3" style="color:#FAD06C">${en ? "Buddy Streak: You & Jihoon both cleared 3 min today!" : "친구 연대 스트릭: 오늘 지훈님과 함께 3분 루틴 달성 완료!"}</div>
+      </div>
+      <div class="f-card">
+        <div class="l1"><span>${en ? "Awakened Muscle Map (No Push Needed)" : "부위별 각성 레벨 (푸시 알람 없는 습관)"}</span></div>
+        <div class="l2">${en ? `● Core/Glutes Lv.4 (${coreXp}%)  ·  ● Neck/Traps Lv.3 (74%)` : `● 복부·둔근 Lv.4 (${coreXp}%)  ·  ● 목·하부승모 Lv.3 (74%)`}</div>
+        <div class="l3" style="color:#9ED8D0">${en ? "● Diaphragm Breath Lv.5 (94%) — 3-day streak earns +1 Shield" : "● 복식호흡 리듬 Lv.5 (94%) — 3일 연속 달성마다 실드 +1 지급"}</div>
+      </div>
+    `;
+    bt.innerHTML = `
+      <button class="v-btn" data-f="1" onclick="shareCard()">${en ? "Share Heatmap Card" : "근육 히트맵 공유"}</button>
+      <button class="v-btn" data-f="1" onclick="goBack()">${en ? "‹ All Stages" : "‹ 코스 목록"}</button>
+    `;
+  }
+  focusIdx = 0;
+  syncFocus();
+}
+
+// 30 FPS (33ms) animation loop for silhouette + red target muscle pulse + breath bar
+let lastFrame = 0;
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (now - lastFrame < 33) return;
+  lastFrame = now;
+  if (screen !== "coach") return;
+
+  const svg = document.getElementById("pose-svg");
+  if (!svg) return;
+  const cycleMs = slowMode ? 10000 : 7000;
+  const t = (now % cycleMs) / cycleMs; // 0..1
+  let phaseKey = "in", pct = 0, rem = 0, pulse = 0;
+  const en = lang === "en";
+
+  if (t < 0.42) {
+    phaseKey = "in";
+    pct = (t / 0.42) * 100;
+    rem = ((0.42 - t) * cycleMs / 1000).toFixed(1);
+    pulse = t / 0.42;
+  } else if (t < 0.56) {
+    phaseKey = "hold";
+    pct = 100;
+    rem = ((0.56 - t) * cycleMs / 1000).toFixed(1);
+    pulse = 1.0;
+  } else {
+    phaseKey = "out";
+    pct = (1 - (t - 0.56) / 0.44) * 100;
+    rem = ((1.0 - t) * cycleMs / 1000).toFixed(1);
+    pulse = 0.55 + 0.45 * Math.sin(((t - 0.56) / 0.44) * Math.PI);
+  }
+
+  const labels = {
+    in: en ? "INHALE NOSE — Expand" : "코로 깊게 들이쉬세요",
+    hold: en ? "HOLD — Engage Red Muscle" : "잠시 멈춤 — 빨간 근육 집중",
+    out: en ? "EXHALE — Brace & Hold" : "길게 내쉬세요 — 코어 유지"
+  };
+  if (phaseKey !== lastPhaseSpoken) {
+    lastPhaseSpoken = phaseKey;
+    speakCue(labels[phaseKey]);
+  }
+  const bp = document.getElementById("b-phase");
+  const btm = document.getElementById("b-timer");
+  const bf = document.getElementById("b-fill");
+  if (bp) bp.textContent = labels[phaseKey];
+  if (btm) btm.textContent = rem + "s";
+  if (bf) bf.style.width = Math.max(8, Math.round(pct)) + "%";
+
+  const dip = Math.round(pulse * 12);
+  const redOp = (0.55 + 0.42 * pulse).toFixed(2);
+  if (routineIdx === 0 && poseStep === 1) {
+    // Core Plank silhouette
+    svg.innerHTML = `
+      <circle cx="58" cy="${108 - dip*0.2}" r="15" fill="#1D3A3E" stroke="#8CEFE0" stroke-width="3"/>
+      <line x1="72" y1="${114 - dip*0.2}" x2="196" y2="146" stroke="#D5EAE7" stroke-width="14" stroke-linecap="round"/>
+      <line x1="82" y1="120" x2="76" y2="178" stroke="#CFE5E2" stroke-width="9" stroke-linecap="round"/>
+      <line x1="196" y1="146" x2="218" y2="178" stroke="#CFE5E2" stroke-width="10" stroke-linecap="round"/>
+      <rect x="105" y="${116 - dip*0.15}" width="58" height="22" rx="10" transform="rotate(14 134 127)" fill="#FF4D4D" fill-opacity="${redOp}" stroke="#FFA4A4" stroke-width="2"/>
+      <line x1="30" y1="182" x2="235" y2="182" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+    `;
+  } else if (routineIdx === 1) {
+    // Desk Neck & Lower Trap alignment silhouette
+    const headShift = Math.round((1 - pulse) * 9);
+    svg.innerHTML = `
+      <line x1="130" y1="24" x2="130" y2="196" stroke="rgba(94,235,212,0.28)" stroke-dasharray="4 4" stroke-width="2"/>
+      <circle cx="${130 + headShift}" cy="56" r="18" fill="#1D3A3E" stroke="#5EEBD4" stroke-width="3"/>
+      <line x1="${130 + headShift*0.5}" y1="74" x2="130" y2="92" stroke="#5EEBD4" stroke-width="8" stroke-linecap="round"/>
+      <rect x="108" y="94" width="44" height="74" rx="14" fill="#234247" stroke="#CFE5E2" stroke-width="2.5"/>
+      <line x1="106" y1="102" x2="${78 - dip*0.4}" y2="136" stroke="#CFE5E2" stroke-width="9" stroke-linecap="round"/>
+      <line x1="154" y1="102" x2="${182 + dip*0.4}" y2="136" stroke="#CFE5E2" stroke-width="9" stroke-linecap="round"/>
+      <rect x="114" y="106" width="32" height="36" rx="9" fill="#FF4D4D" fill-opacity="${redOp}" stroke="#FFA4A4" stroke-width="2"/>
+    `;
+  } else {
+    // Warrior II / Tempo Squat silhouette with glowing red core & legs
+    svg.innerHTML = `
+      <circle cx="130" cy="${44 + dip*0.5}" r="16" fill="#1D3A3E" stroke="#8CEFE0" stroke-width="3"/>
+      <line x1="130" y1="${60 + dip*0.5}" x2="130" y2="${74 + dip*0.5}" stroke="#5EEBD4" stroke-width="7" stroke-linecap="round"/>
+      <line x1="56" y1="${78 + dip*0.5}" x2="204" y2="${78 + dip*0.5}" stroke="#CFE5E2" stroke-width="9" stroke-linecap="round"/>
+      <rect x="115" y="${76 + dip*0.5}" width="30" height="58" rx="10" fill="#234247" stroke="#CFE5E2" stroke-width="2"/>
+      <rect x="118" y="${92 + dip*0.5}" width="24" height="36" rx="8" fill="#FF4D4D" fill-opacity="${redOp}" stroke="#FFA4A4" stroke-width="2"/>
+      <path d="M120,${134 + dip*0.5} L86,${162 + dip*0.3} L82,198" fill="none" stroke="#FF5959" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="140" y1="${134 + dip*0.5}" x2="184" y2="198" stroke="#CFE5E2" stroke-width="10" stroke-linecap="round"/>
+    `;
+  }
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); moveFocus("left"); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
+  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+  else if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); goBack(); }
+});
+
+render();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
