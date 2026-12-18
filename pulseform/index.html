@@ -279,68 +279,63 @@
   }
   .home-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34D399; box-shadow: 0 0 8px #34D399; }
   .home-hero-side {
-    flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 7px;
+    flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     pointer-events: auto;
   }
   .coach-bubble {
-    position: relative; border-radius: 17px; padding: 8px 11px;
+    flex: 1.18; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; border-radius: 18px; padding: 11px 13px;
     background: linear-gradient(155deg, #24375C 0%, #101D36 100%);
-    border: 1.8px solid rgba(250,204,21,0.72);
-    box-shadow: inset 0 1.5px 0 rgba(254,240,138,0.34), 0 5px 0 #071020, 0 0 16px rgba(250,204,21,0.16);
+    border: 1.8px solid rgba(250,204,21,0.74);
+    box-shadow: inset 0 1.5px 0 rgba(254,240,138,0.36), 0 5px 0 #071020, 0 0 18px rgba(250,204,21,0.18);
   }
   .coach-bubble::before {
-    content: ""; position: absolute; left: -8px; top: 24px;
+    content: ""; position: absolute; left: -8px; top: 32px;
     width: 12px; height: 12px; background: #1D3052;
-    border-left: 1.8px solid rgba(250,204,21,0.72); border-bottom: 1.8px solid rgba(250,204,21,0.72);
+    border-left: 1.8px solid rgba(250,204,21,0.74); border-bottom: 1.8px solid rgba(250,204,21,0.74);
     transform: rotate(45deg);
   }
-  .cb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
-  .cb-kicker { font-size: 9.8px; font-weight: 900; color: #FDE047; letter-spacing: 0.45px; text-transform: uppercase; }
+  .cb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .cb-kicker { font-size: 10.4px; font-weight: 900; color: #FDE047; letter-spacing: 0.45px; text-transform: uppercase; }
   .cb-reward {
-    font-size: 9.5px; font-weight: 900; color: #0F172A;
+    font-size: 10px; font-weight: 900; color: #0F172A;
     background: linear-gradient(180deg, #FEF08A, #F59E0B);
-    padding: 1px 6.5px; border-radius: 99px; white-space: nowrap;
+    padding: 2px 8px; border-radius: 99px; white-space: nowrap;
+    box-shadow: 0 0 10px rgba(250,204,21,0.45);
   }
-  .cb-line { font-size: 14.8px; font-weight: 900; color: #FFFFFF; line-height: 1.2; letter-spacing: -0.3px; }
-  .cb-prog-row { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
-  .cb-prog-bg { flex: 1; height: 7px; border-radius: 99px; background: rgba(6,10,20,0.85); border: 1px solid rgba(250,204,21,0.38); overflow: hidden; }
-  .cb-prog-fg { height: 100%; width: 67%; border-radius: 99px; background: linear-gradient(90deg, #4ADE80, #FACC15); box-shadow: 0 0 8px rgba(74,222,128,0.65); }
-  .cb-sub { font-size: 10px; font-weight: 900; color: #86EFAC; white-space: nowrap; }
+  .cb-line { font-size: 15.8px; font-weight: 900; color: #FFFFFF; line-height: 1.24; letter-spacing: -0.3px; }
+  .cb-prog-row { display: flex; align-items: center; gap: 8px; }
+  .cb-prog-bg { flex: 1; height: 8.5px; border-radius: 99px; background: rgba(6,10,20,0.88); border: 1px solid rgba(250,204,21,0.42); overflow: hidden; }
+  .cb-prog-fg { height: 100%; width: 67%; border-radius: 99px; background: linear-gradient(90deg, #4ADE80, #FACC15); box-shadow: 0 0 10px rgba(74,222,128,0.65); }
+  .cb-sub { font-size: 10.8px; font-weight: 900; color: #86EFAC; white-space: nowrap; }
   .goal-box {
-    background: linear-gradient(180deg, rgba(22,33,56,0.92), rgba(11,17,31,0.96));
-    border: 1.4px solid rgba(148,163,184,0.34); border-radius: 15px; padding: 7px 9px;
-    display: flex; flex-direction: column; gap: 5px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 12px rgba(0,0,0,0.4);
+    background: linear-gradient(180deg, rgba(22,34,58,0.94), rgba(11,17,31,0.97));
+    border: 1.5px solid rgba(148,163,184,0.36); border-radius: 17px; padding: 10px 11px;
+    display: flex; flex-direction: column; gap: 7px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 4px 12px rgba(0,0,0,0.42);
   }
-  .goal-hdr { display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 900; color: #93C5FD; letter-spacing: 0.2px; }
-  .goal-chips-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .goal-hdr { display: flex; align-items: center; justify-content: space-between; font-size: 10.4px; font-weight: 900; color: #93C5FD; letter-spacing: 0.25px; }
+  .goal-chips-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .goal-chip {
-    padding: 5px 4px; border-radius: 10px; font-size: 10.6px; font-weight: 900; cursor: pointer;
+    padding: 7px 4px; border-radius: 11px; font-size: 11.2px; font-weight: 900; cursor: pointer;
     background: linear-gradient(180deg, #273754, #172338); border: 1.4px solid rgba(148,163,184,0.42);
     color: #E2E8F0; font-family: inherit; text-align: center; white-space: nowrap;
-    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.2), 0 2.5px 0 #0B1220;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.22), 0 3px 0 #0B1220;
     transition: transform 0.12s, box-shadow 0.12s;
   }
   .goal-chip:active { transform: translateY(2px); box-shadow: 0 0.5px 0 #0B1220; }
   .goal-chip.active {
     background: linear-gradient(180deg, #FDE047 0%, #F59E0B 100%);
     border-color: #FEF9C3; color: #0F172A;
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.55), 0 2.5px 0 #78350F, 0 0 12px rgba(250,204,21,0.42);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.58), 0 3px 0 #78350F, 0 0 14px rgba(250,204,21,0.45);
   }
-  .home-fun-strip {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 6px 10px; border-radius: 12px;
-    background: linear-gradient(90deg, rgba(16,185,129,0.2), rgba(14,165,233,0.16));
-    border: 1.3px solid rgba(52,211,153,0.45);
-    font-size: 10.8px; font-weight: 900; color: #D1FAE5;
-  }
-  .h-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; flex: 1; pointer-events: auto; }
+  .h-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; pointer-events: auto; }
   .h-card {
     position: relative; overflow: hidden;
-    border-radius: 18px; padding: 10px 12px;
+    border-radius: 18px; padding: 10px 11px;
     background: linear-gradient(165deg, #1E2F4E 0%, #0E172B 100%);
     border: 1.8px solid rgba(148,163,184,0.34); color: #FFF; text-align: left; cursor: pointer;
-    display: flex; flex-direction: row; align-items: center; gap: 12px; font-family: inherit;
+    display: flex; flex-direction: row; align-items: center; gap: 10px; font-family: inherit;
     box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), 0 5px 0 #070C17, 0 8px 18px rgba(0,0,0,0.48);
     transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease;
   }
@@ -351,24 +346,24 @@
   }
   .h-card:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1.5px 0 #070C17; }
   .h-ico-orb {
-    width: 64px; height: 64px; border-radius: 16px; flex-shrink: 0;
+    width: 60px; height: 60px; border-radius: 15px; flex-shrink: 0;
     display: inline-flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 32% 28%, var(--card-orb, rgba(56,189,248,0.32)), rgba(10,16,30,0.92) 78%);
+    background: radial-gradient(circle at 32% 28%, var(--card-orb, rgba(56,189,248,0.34)), rgba(10,16,30,0.94) 78%);
     border: 2px solid var(--card-col, #38BDF8);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 12px var(--card-glow, rgba(56,189,248,0.35));
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.32), 0 4px 12px var(--card-glow, rgba(56,189,248,0.38));
   }
-  .h-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 9px; height: 100%; padding: 2px 0; }
+  .h-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; height: 100%; }
   .h-top-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-  .h-title-txt { font-size: 16px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.35px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-title-txt { font-size: 15.2px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.35px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .h-bot-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .h-meta-pill {
-    font-size: 11.4px; font-weight: 900; color: #E2E8F0;
+    font-size: 11.2px; font-weight: 900; color: #E2E8F0;
     background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);
     padding: 2.5px 8px; border-radius: 99px; white-space: nowrap;
   }
   .h-play-tag { font-size: 12px; font-weight: 900; color: var(--card-col, #38BDF8); white-space: nowrap; }
   .h-xp {
-    display: inline-block; font-size: 10px; font-weight: 900; padding: 2px 6.5px; border-radius: 99px;
+    display: inline-block; font-size: 9.8px; font-weight: 900; padding: 2px 6px; border-radius: 99px;
     background: rgba(250,204,21,0.20); border: 1px solid rgba(250,204,21,0.62); color: #FEF08A;
     white-space: nowrap; flex-shrink: 0;
   }
@@ -672,11 +667,6 @@
           </div>
           <div class="goal-chips-row" id="goal-chips"></div>
         </div>
-        <div class="home-fun-strip" id="home-fun-strip">
-          <span>⚡ 3 MIN</span>
-          <span>🔊 VOICE COUNT</span>
-          <span>🔥 +XP</span>
-        </div>
       </div>
     </div>
     <div class="h-grid" id="home-grid"></div>
@@ -820,8 +810,8 @@ const CATEGORIES = [
     ],
     tutTip: "어깨는 아래로 지그시 내리고 코치가 세어 주는 박자에 맞춰 천천히 늘립니다",
     workTip: "숫자 호명(‘하나! 둘!’)에 맞춰 내쉬면서 붉게 표시된 부위 긴장을 풀어 주세요",
-    inhaleCall: "🌬️ 들이쉬세요 — 허리와 목을 곧게 펴기",
-    exhaleCall: "🔥 내쉬며 늘리기! — 승모근 힘 빼고 이완",
+    inhaleCall: "들이쉬세요 — 허리와 목을 곧게 펴기",
+    exhaleCall: "내쉬며 늘리기! — 승모근 힘 빼고 이완",
     inhaleSub: "코로 숨을 채우며 바른 자세를 잡습니다",
     exhaleSub: "코치의 숫자 카운트에 맞춰 길게 후— 내쉽니다",
     camAz: 0.28, camPol: 1.38, camDist: 2.82, targetY: 0.88, musicAuto: false
@@ -860,8 +850,8 @@ const CATEGORIES = [
     ],
     tutTip: "고개를 꺾지 않고 시선을 자연스럽게 둔 채 갈비뼈와 코어를 단단히 세웁니다",
     workTip: "코치가 숫자를 호명할 때마다 배꼽을 등 쪽으로 당겨 코어에 힘을 채우세요",
-    inhaleCall: "🌬️ 들이쉬세요 — 갈비뼈와 척추 길게 늘리기",
-    exhaleCall: "🔥 내쉬며 코어 고정! — 복부에 단단히 힘!",
+    inhaleCall: "들이쉬세요 — 갈비뼈와 척추 길게 늘리기",
+    exhaleCall: "내쉬며 코어 고정! — 복부에 단단히 힘!",
     inhaleSub: "코로 깊게 마시며 몸통 정렬을 유지합니다",
     exhaleSub: "숫자 카운트에 맞춰 흔들림 없이 코어로 버팁니다",
     camAz: 0.54, camPol: 1.35, camDist: 2.75, targetY: 0.82, musicAuto: false
@@ -887,8 +877,8 @@ const CATEGORIES = [
     ],
     tutTip: "편안한 음악을 들으며 들숨에 배가 부풀고 날숨에 어깨가 내려가는 걸 느껴 보세요",
     workTip: "직접 숫자를 세지 말고 코치가 차분히 세어 주는 10회 호흡에만 몸을 맡기세요",
-    inhaleCall: "🌬️ 천천히 들이쉬세요 — 맑은 공기를 채웁니다",
-    exhaleCall: "😮‍💨 편안히 내쉬세요 — 머리와 어깨 긴장 비우기",
+    inhaleCall: "천천히 들이쉬세요 — 맑은 공기를 채웁니다",
+    exhaleCall: "편안히 내쉬세요 — 머리와 어깨 긴장 비우기",
     inhaleSub: "음악 선율에 맞춰 복부 깊숙이 숨을 채웁니다",
     exhaleSub: "코치의 호흡 카운트를 들으며 길고 고요하게 내쉽니다",
     camAz: 0.36, camPol: 1.32, camDist: 2.38, targetY: 0.62, musicAuto: true
@@ -926,8 +916,8 @@ const CATEGORIES = [
     ],
     tutTip: "내려갈 때 코로 숨을 들이쉬고, 붉게 빛나는 근육에 힘을 주며 올라올 때 내쉽니다",
     workTip: "‘하나! 후! · 둘! 후!’ 구령에 맞춰 타겟 근육을 쥐어짜듯 10회 × 3세트를 채우세요",
-    inhaleCall: "🌬️ 들이쉬며 준비 — 근육을 천천히 늘리기",
-    exhaleCall: "🔥 힘 주며 내쉬세요! — 타겟 근육 최대 수축!",
+    inhaleCall: "들이쉬며 준비 — 근육을 천천히 늘리기",
+    exhaleCall: "힘 주며 내쉬세요! — 타겟 근육 최대 수축!",
     inhaleSub: "내려가는 이완 구간에서 코로 숨을 채웁니다",
     exhaleSub: "구령(‘하나! 둘!’)과 함께 입으로 강하게 후— 내쉽니다!",
     camAz: 0.64, camPol: 1.38, camDist: 2.86, targetY: 0.86, musicAuto: false
@@ -1824,10 +1814,12 @@ function renderWeeklyLevels() {
     const bRem = Number((bKcal % 500).toFixed(1));
     const bPct = Math.min(100, Math.round((bRem / 500) * 100));
     bodyEl.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-        <span class="rf-pill-hdr">${en ? "TODAY'S WORKOUT RESULT" : "오늘의 운동 결과"}</span>
-        <span style="font-size:11.6px;font-weight:900;color:#FDE047;">
-          🏅 ${en ? `${localProf.titleEn} · Load ${localProf.loadLv}` : `칭호: ${localProf.titleKo} · 부하 ${localProf.loadLv}`}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px;">
+        <span style="font-size:11.8px;font-weight:900;color:#FDE047;letter-spacing:-0.1px;">
+          ★ ${en ? `${localProf.titleEn} · Load ${localProf.loadLv}` : `${localProf.titleKo} · 부하 ${localProf.loadLv}`}
+        </span>
+        <span style="font-size:10.6px;font-weight:900;color:#86EFAC;background:rgba(34,197,94,0.16);border:1px solid rgba(74,222,128,0.45);padding:1.5px 8px;border-radius:99px;">
+          ${en ? `${localProf.streak}-Day Streak` : `${localProf.streak}일 연속 달성`}
         </span>
       </div>
 
@@ -3104,68 +3096,50 @@ function drawMuscleAndCounterHUD(ch, mSpec, phase01, isExhale, forcePct, pulseWa
     hudCtx.restore();
   }
 
-  // 2) Top-Right Persistent Giant Live Rep Counter + Circular Tempo Ring (Eyes-Free Clarity!)
+  // 2) Top-Right Compact Circular Tempo Ring (Clean, Zero Duplication with Side Counter Card!)
   if (flowState === "tutorial" || flowState === "workout") {
     const isTut = flowState === "tutorial";
     const repVal = isTut ? tutRep : currentRep;
-    const word = KO_NUMS[((repVal - 1) % 10) + 1];
-    const bx = W - 178, by = 14, bw = 164, bh = 114;
+    const cx = W - 54, cy = 54, rad = 34;
 
     hudCtx.save();
-    roundRectPath(hudCtx, bx, by, bw, bh, 22);
-    hudCtx.fillStyle = "rgba(10, 16, 30, 0.88)";
+    hudCtx.beginPath();
+    hudCtx.arc(cx, cy, rad + 8, 0, Math.PI * 2);
+    hudCtx.fillStyle = "rgba(10, 16, 30, 0.84)";
     hudCtx.fill();
-    hudCtx.lineWidth = 2.6;
-    hudCtx.strokeStyle = isExhale ? "#FDE047" : "rgba(96, 165, 250, 0.75)";
+    hudCtx.lineWidth = 2.2;
+    hudCtx.strokeStyle = isExhale ? "rgba(253,224,71,0.85)" : "rgba(96,165,250,0.68)";
     hudCtx.stroke();
 
-    // Circular progress ring on left of counter box
-    const cx = bx + 48, cy = by + 62, rad = 33;
     hudCtx.beginPath();
     hudCtx.arc(cx, cy, rad, 0, Math.PI * 2);
-    hudCtx.strokeStyle = "rgba(255,255,255,0.15)";
-    hudCtx.lineWidth = 7;
+    hudCtx.strokeStyle = "rgba(255,255,255,0.14)";
+    hudCtx.lineWidth = 6.5;
     hudCtx.stroke();
 
     hudCtx.beginPath();
     hudCtx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * phase01);
     hudCtx.strokeStyle = isExhale ? "#FF3B5C" : "#38BDF8";
-    hudCtx.lineWidth = 7;
+    hudCtx.lineWidth = 6.5;
     hudCtx.lineCap = "round";
     hudCtx.stroke();
 
-    // Giant number inside ring!
     hudCtx.fillStyle = "#FDE047";
     hudCtx.font = "900 34px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
     hudCtx.textAlign = "center";
     hudCtx.textBaseline = "middle";
     hudCtx.fillText(String(repVal), cx, cy + 2);
-
-    // Top-right set label & Korean voice count word ("셋!")
-    hudCtx.textAlign = "left";
-    hudCtx.fillStyle = "#93C5FD";
-    hudCtx.font = "800 17px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-    hudCtx.fillText(demoLang === "en" ? (isTut ? "Practice" : `Set ${currentSet}`) : (isTut ? "연습 중" : `${currentSet}세트`), bx + 90, by + 33);
-
-    hudCtx.fillStyle = "#FFFFFF";
-    hudCtx.font = "900 24px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-    hudCtx.fillText(`${word}!`, bx + 90, by + 63);
-
-    hudCtx.fillStyle = "#CBD5E1";
-    hudCtx.font = "800 16px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-    const tRepsHud = targetReps();
-    hudCtx.fillText(demoLang === "en" ? (isTut ? "0.55x Slow" : `/ ${tRepsHud} reps`) : (isTut ? "따라 하기" : `/ ${tRepsHud}회`), bx + 90, by + 91);
     hudCtx.restore();
   }
 
   // 3) Pop-Scale Count Callout Banner at Top-Center when coach calls out the number!
   if (popTimer > 0 && (flowState === "tutorial" || flowState === "workout")) {
     const u = Math.min(1, popTimer / 1.25);
-    const scale = 1.0 + 0.22 * Math.pow(u, 2);
+    const scale = 1.0 + 0.18 * Math.pow(u, 2);
     const alpha = Math.min(1, popTimer * 2.4);
     hudCtx.save();
     hudCtx.globalAlpha = alpha;
-    hudCtx.translate(W * 0.36, 98);
+    hudCtx.translate(W * 0.44, 96);
     hudCtx.scale(scale, scale);
 
     const txt = demoLang === "en" ? `Rep ${popLabelBig} · ${popLabelSub}` : `${popLabelBig}회 · ${popLabelSub}`;
@@ -3324,9 +3298,9 @@ window.stepDemo = function(dtSec) {
   const [tAz, tPol] = getCamAngles(cat);
   const homeSway = (flowState === "home") ? Math.sin((window._breathClock || 0) * 0.75) * 0.16 : 0;
   curAz = tAz + userYawOffset + homeSway;
-  curPol = flowState === "home" ? 1.42 : tPol;
-  const d = flowState === "home" ? Math.max(2.55, cat.camDist - 0.18) : cat.camDist;
-  const ty = flowState === "home" ? 0.90 : cat.targetY;
+  curPol = flowState === "home" ? 1.44 : tPol;
+  const d = flowState === "home" ? Math.max(2.74, cat.camDist + 0.04) : cat.camDist;
+  const ty = flowState === "home" ? 0.85 : cat.targetY;
   camera.position.set(
     d * Math.sin(curPol) * Math.sin(curAz),
     ty + d * Math.cos(curPol),
@@ -3370,7 +3344,7 @@ const KO_CAT_TEXT = CATEGORIES.map(c => ({
   m0: [c.motions[0].label, c.motions[0].redLabel, c.motions[0].shortMuscle],
   m1: c.motions[1] ? [c.motions[1].label, c.motions[1].redLabel, c.motions[1].shortMuscle] : null,
   tutTip: c.tutTip, workTip: c.workTip,
-  inCall: c.inhaleCall.replace(/^[🌬️😮‍💨🔥]\s*/, ""), exCall: c.exhaleCall.replace(/^[🌬️😮‍💨🔥]\s*/, ""),
+  inCall: c.inhaleCall, exCall: c.exhaleCall,
   inSub: c.inhaleSub, exSub: c.exhaleSub
 }));
 
