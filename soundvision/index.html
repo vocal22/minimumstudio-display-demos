@@ -23,45 +23,63 @@
   #display-viewport.asleep-mode {
     background: linear-gradient(160deg, #070D11 0%, #05090C 100%);
   }
-  @media (max-width: 640px) {
-    body { padding: 0; background: #081016; }
+  @media (max-width: 760px) {
+    body { padding: 0; gap: 0; background: #000000; display: block; }
     #sim-panel { display: none !important; }
-    #display-viewport { border: none; border-radius: 0; box-shadow: none; }
+    #display-viewport { width: 100vmin; height: 100vmin; border: none; border-radius: 0; box-shadow: none; background: #000000; }
   }
+  html.mdcs-active body, html.mdcs-active #display-viewport { background: #000000 !important; }
+  html.mdcs-active body { padding: 0 !important; gap: 0 !important; display: block !important; min-height: 600px !important; }
+  html.mdcs-active #sim-panel { display: none !important; }
+  html.mdcs-active #display-viewport { width: 600px !important; height: 600px !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; }
   .hdr { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); }
   .htitle { display: flex; align-items: center; gap: 10px; font-size: 20.5px; font-weight: 800; }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: #5EEBD4; box-shadow: 0 0 8px #5EEBD4; }
   .pill { font-size: 14px; font-weight: 800; padding: 4px 11px; border-radius: 12px; background: rgba(94,235,212,0.14); color: #5EEBD4; border: 1px solid rgba(94,235,212,0.40); }
   .body-area { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; margin: 8px 0; }
   .f-card {
-    border-radius: 18px; padding: 12px 15px; background: rgba(255,255,255,0.04);
-    border: 1.8px solid rgba(255,255,255,0.14); text-align: left; color: #FFF;
-    font-family: inherit; width: 100%; cursor: pointer; outline: none; transition: all 0.10s ease;
+    border-radius: 18px; padding: 12px 15px;
+    background: linear-gradient(168deg, #162B35 0%, #0C1820 100%);
+    border: 1.8px solid rgba(148, 210, 215, 0.28); text-align: left; color: #FFF;
+    font-family: inherit; width: 100%; cursor: pointer; outline: none;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.20), 0 5px 0 #050C11, 0 8px 18px rgba(0,0,0,0.45);
+    transition: transform 0.10s ease, box-shadow 0.10s ease, border-color 0.10s ease;
   }
-  .f-card.selected-preset { background: rgba(14, 46, 43, 0.42); border-color: rgba(94, 235, 212, 0.36); }
-  .f-card.red { background: rgba(54, 16, 19, 0.76); border: 1.8px solid rgba(247, 84, 84, 0.55); }
-  .f-card.amber { background: rgba(43, 27, 12, 0.78); border: 1.8px solid rgba(250, 145, 61, 0.55); }
-  .f-card.mint { background: rgba(13, 49, 47, 0.76); border: 1.8px solid rgba(94, 235, 212, 0.55); }
+  .f-card:active { transform: translateY(3px); box-shadow: 0 2px 0 #050C11; }
+  .f-card.selected-preset { background: linear-gradient(168deg, #134242 0%, #0A2528 100%); border-color: rgba(94, 235, 212, 0.52); }
+  .f-card.red { background: linear-gradient(168deg, #621720 0%, #310B10 100%); border: 2px solid #F75454; box-shadow: inset 0 2px 0 rgba(255,180,180,0.28), 0 5px 0 #1E0508; }
+  .f-card.amber { background: linear-gradient(168deg, #563210 0%, #2C1907 100%); border: 2px solid #FA913D; box-shadow: inset 0 2px 0 rgba(255,220,170,0.28), 0 5px 0 #1B0E03; }
+  .f-card.mint { background: linear-gradient(168deg, #124846 0%, #092526 100%); border: 2px solid #5EEBD4; box-shadow: inset 0 2px 0 rgba(190,255,245,0.28), 0 5px 0 #051617; }
   .f-card.focused {
     border: 2.6px solid #5EEBD4 !important;
-    box-shadow: 0 0 0 3px rgba(94,235,212,0.22) !important;
-    background: rgba(18, 66, 60, 0.65);
+    transform: translateY(-2px);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.34), 0 7px 0 #050C11, 0 0 0 4px rgba(94,235,212,0.26), 0 0 18px rgba(94,235,212,0.40) !important;
+    background: linear-gradient(168deg, #1B5550 0%, #0E2F31 100%);
   }
-  .f-card.red.focused { border-color: #FF7B7B !important; box-shadow: 0 0 0 3px rgba(247,84,84,0.26) !important; background: rgba(74, 18, 22, 0.88); }
-  .f-card.amber.focused { border-color: #FFB870 !important; box-shadow: 0 0 0 3px rgba(250,145,61,0.26) !important; background: rgba(68, 39, 14, 0.88); }
+  .f-card.red.focused { border-color: #FF8585 !important; box-shadow: inset 0 2px 0 rgba(255,200,200,0.36), 0 7px 0 #1E0508, 0 0 0 4px rgba(247,84,84,0.30) !important; background: linear-gradient(168deg, #7A1B26 0%, #3D0D13 100%); }
+  .f-card.amber.focused { border-color: #FFC07A !important; box-shadow: inset 0 2px 0 rgba(255,230,190,0.36), 0 7px 0 #1B0E03, 0 0 0 4px rgba(250,145,61,0.30) !important; background: linear-gradient(168deg, #6E4014 0%, #3A2109 100%); }
   .l1 { font-size: 18px; font-weight: 800; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .l2 { font-size: 15px; font-weight: 700; color: #82F2DE; margin-bottom: 2px; }
   .l3 { font-size: 14.5px; font-weight: 500; color: #B8CACD; }
   .sel-tag { font-size: 14px; font-weight: 800; color: #5EEBD4; background: rgba(94,235,212,0.16); border: 1px solid rgba(94,235,212,0.45); padding: 2px 8px; border-radius: 99px; flex-shrink: 0; }
-  .btn-row { display: flex; gap: 12px; }
+  .btn-row { display: flex; gap: 12px; padding-bottom: 4px; }
   .v-btn {
-    flex: 1; height: 48px; border-radius: 24px; background: rgba(255,255,255,0.06);
-    border: 1.8px solid rgba(255,255,255,0.22); color: #DCE8E8;
-    font-size: 16.5px; font-weight: 800; font-family: inherit; cursor: pointer; outline: none; transition: all 0.10s ease;
+    flex: 1; height: 46px; border-radius: 16px;
+    background: linear-gradient(180deg, #213744 0%, #12212B 100%);
+    border: 1.8px solid rgba(148, 200, 210, 0.38); color: #EFF7F8;
+    font-size: 15.5px; font-weight: 900; font-family: inherit; cursor: pointer; outline: none;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.26), 0 5px 0 #071016, 0 8px 16px rgba(0,0,0,0.45);
+    transition: transform 0.10s ease, box-shadow 0.10s ease;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 12px;
   }
-  .v-btn.focused { background: rgba(94,235,212,0.25); border: 2.6px solid #5EEBD4; color: #FFF; box-shadow: 0 0 0 3px rgba(94,235,212,0.20); }
-  .v-btn.red.focused { background: rgba(247,84,84,0.28); border-color: #F75454; box-shadow: 0 0 0 3px rgba(247,84,84,0.24); }
-  .v-btn.amber.focused { background: rgba(250,145,61,0.28); border-color: #FA913D; box-shadow: 0 0 0 3px rgba(250,145,61,0.24); }
+  .v-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #071016; }
+  .v-btn.focused {
+    background: linear-gradient(180deg, #5EEBD4 0%, #14B8A6 100%);
+    border: 2px solid #CCFBF1; color: #042422; transform: translateY(-1px);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.52), 0 6px 0 #0F5E59, 0 0 18px rgba(94,235,212,0.45);
+  }
+  .v-btn.red.focused { background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%); border-color: #FECDD3; color: #FFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.42), 0 6px 0 #881337, 0 0 18px rgba(247,84,84,0.45); }
+  .v-btn.amber.focused { background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%); border-color: #FEF08A; color: #1A0F02; box-shadow: inset 0 2px 0 rgba(255,255,255,0.48), 0 6px 0 #78350F, 0 0 18px rgba(250,145,61,0.45); }
   .viz-box { border-radius: 18px; padding: 10px 12px; background: rgba(255,255,255,0.035); border: 1.4px solid rgba(255,255,255,0.14); text-align: center; }
   .sys-box {
     border-radius: 16px; padding: 12px 15px; background: rgba(250,145,61,0.12);
@@ -475,8 +493,8 @@ function render() {
       hd.style.background = "#F75454";
       ht.textContent = en ? "SoundVision · Safety Alert" : "사운드비전 · 위험 소리 알림";
       hp.textContent = en ? "PATH A · 30Hz" : "경로 A · 30Hz";
-      const amps = [14, 96, 104, 16, 98, 106, 16, 100, 104, 14, 14, 96, 102, 16, 98, 104];
-      const bars = amps.map((h, i) => `<rect x="${44 + i * 21}" y="${64 - h / 2}" width="12" height="${h}" rx="4" fill="#F75454" opacity="${h > 40 ? 0.95 : 0.35}"/>`).join("");
+      const amps = [12, 74, 80, 14, 76, 82, 14, 78, 80, 12, 12, 74, 78, 14, 76, 80];
+      const bars = amps.map((h, i) => `<rect x="${44 + i * 21}" y="${54 - h / 2}" width="12" height="${h}" rx="4" fill="#F75454" opacity="${h > 30 ? 0.95 : 0.35}"/>`).join("");
       st.innerHTML = `
         <div class="viz-box">
           <div style="font-size:14px;font-weight:800;color:#FF9A9A;margin-bottom:4px;">${en ? "PATH A: KITCHEN /LISTEN PAGE · ROOM LABEL, NO BEARING" : "경로 A: 주방 소리 감지(/listen) · 방 이름 표시 (방향 없음)"}</div>
@@ -494,18 +512,18 @@ function render() {
       hd.style.background = "#FA913D";
       ht.textContent = en ? "SoundVision · New Sound?" : "사운드비전 · 새 알림음 등록";
       hp.textContent = en ? "NEW SOUND" : "새 알림음";
-      const bars = [14, 88, 102, 18, 14, 90, 106, 18, 14, 92, 108, 16].map((h, i) => `<rect x="${152 + i * 20}" y="${62 - h / 2}" width="12" height="${h}" rx="4" fill="#FA913D" opacity="${h > 40 ? 0.96 : 0.32}"/>`).join("");
+      const bars = [12, 66, 76, 14, 12, 68, 80, 14, 12, 70, 82, 14].map((h, i) => `<rect x="${156 + i * 20}" y="${52 - h / 2}" width="12" height="${h}" rx="4" fill="#FA913D" opacity="${h > 30 ? 0.96 : 0.32}"/>`).join("");
       st.innerHTML = `
         <div class="viz-box">
           <svg viewBox="0 0 420 136" width="100%" height="132">
-            <rect x="14" y="10" width="122" height="114" rx="14" fill="rgba(250,145,61,0.12)" stroke="rgba(250,145,61,0.5)" stroke-width="1.4"/>
+            <rect x="12" y="10" width="126" height="114" rx="14" fill="rgba(250,145,61,0.12)" stroke="rgba(250,145,61,0.5)" stroke-width="1.4"/>
             <rect x="63" y="20" width="24" height="40" rx="5" fill="none" stroke="#FFB870" stroke-width="2.4"/>
             <circle cx="75" cy="54" r="2" fill="#FFB870"/>
-            <text x="75" y="80" fill="#FFB870" font-size="14" font-weight="800" text-anchor="middle">${en ? "/LISTEN PAGE" : "소리 감지(/listen)"}</text>
-            <text x="75" y="97" fill="#FFFFFF" font-size="14" font-weight="800" text-anchor="middle">${en ? "LAUNDRY ROOM" : "세탁실"}</text>
-            <text x="75" y="113" fill="#C9B8A6" font-size="13.5" font-weight="600" text-anchor="middle">${en ? "room label · no bearing" : "방 이름 · 방향 없음"}</text>
+            <text x="75" y="80" fill="#FFB870" font-size="13.5" font-weight="800" text-anchor="middle">${en ? "/LISTEN PAGE" : "소리 감지(/listen)"}</text>
+            <text x="75" y="97" fill="#FFFFFF" font-size="13.5" font-weight="800" text-anchor="middle">${en ? "LAUNDRY ROOM" : "세탁실"}</text>
+            <text x="75" y="113" fill="#C9B8A6" font-size="12.5" font-weight="600" text-anchor="middle">${en ? "room label only" : "방 이름 표시"}</text>
             ${bars}
-            <text x="272" y="125" fill="#FFB870" font-size="14" font-weight="800" text-anchor="middle">${en ? "30Hz · 2.4 kHz · 3x Repeating Beep" : "30Hz · 2.4kHz · 3회 연속 알림음"}</text>
+            <text x="278" y="123" fill="#FFB870" font-size="13.5" font-weight="800" text-anchor="middle">${en ? "2.4 kHz · 3x Repeating Beep" : "2.4kHz · 3회 연속 알림음"}</text>
           </svg>
         </div>
         <button class="f-card amber" data-focusable="1" data-row="0" data-col="0" data-action="wake_card_info" onclick="clickFocusAndPinch(0)">

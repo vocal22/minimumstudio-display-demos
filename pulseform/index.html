@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=600, initial-scale=1"/>
-<title>FormCoach (폼코치) · 3D 자세 교정 & 음성 숫자 카운트 데모 가이드 (튜토리얼 → 10회×3세트 · 3분 타이머)</title>
+<title>FormCoach — Meta Ray-Ban Display In-Lens Trainer</title>
 <script type="importmap">
 {
   "imports": {
@@ -22,16 +22,49 @@
   }
   #display-viewport {
     width: 600px; height: 600px;
-    background: radial-gradient(circle at 48% 36%, #1B263E 0%, #0E1525 62%, #080C15 100%);
-    border-radius: 40px; border: 2.6px solid var(--theme-main, #C084FC);
+    background: radial-gradient(circle at 48% 36%, #131E34 0%, #0A1120 62%, #05080F 100%);
+    border-radius: 36px; border: 2.2px solid var(--theme-main, #38BDF8);
     box-shadow: 0 24px 64px rgba(0,0,0,0.92);
-    padding: 17px 21px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between;
     position: relative; overflow: hidden; flex-shrink: 0;
   }
-  @media (max-width: 640px) {
-    body { padding: 0; background: #080C15; }
+  /* Native Meta Ray-Ban Display Simulator (html.mdcs-active) & 600x600 compact viewport mode */
+  html.mdcs-active body, html.mdcs-active #display-viewport {
+    background: #000000 !important;
+  }
+  html.mdcs-active body {
+    padding: 0 !important; gap: 0 !important; display: block !important; min-height: 600px !important;
+  }
+  html.mdcs-active #sim-panel { display: none !important; }
+  html.mdcs-active #display-viewport {
+    width: 600px !important; height: 600px !important;
+    border: none !important; border-radius: 0 !important; box-shadow: none !important;
+  }
+  html.mdcs-active #home-overlay,
+  html.mdcs-active #levels-overlay,
+  html.mdcs-active #batting-overlay,
+  html.mdcs-active #modal-overlay {
+    background: rgba(0, 0, 0, 0.92) !important;
+  }
+  html.mdcs-active .coach-stage,
+  html.mdcs-active .gl-wrap,
+  html.mdcs-active .rf-metrics-box,
+  html.mdcs-active .rf-pane,
+  html.mdcs-active .rf-date-row {
+    background: rgba(0, 0, 0, 0.78) !important;
+  }
+  @media (max-width: 760px) {
+    body { padding: 0; gap: 0; background: #000000; display: block; }
     #sim-panel { display: none !important; }
-    #display-viewport { width: 100vmin; height: 100vmin; border: none; border-radius: 0; box-shadow: none; }
+    #display-viewport { width: 100vmin; height: 100vmin; border: none; border-radius: 0; box-shadow: none; background: #000000; }
+  }
+  /* High-contrast D-pad / Temple Touchpad Focus Halo */
+  .dpad-focus,
+  #display-viewport button:focus-visible,
+  #display-viewport [tabindex="0"]:focus-visible {
+    outline: 3px solid #38BDF8 !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.28), 0 0 18px rgba(56, 189, 248, 0.55) !important;
   }
 
   .hdr { display: flex; align-items: center; justify-content: space-between; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,0.14); z-index: 5; gap: 8px; }
@@ -75,43 +108,51 @@
 
   .side-cues { width: 176px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; height: 278px; }
   .set-card {
-    background: linear-gradient(155deg, rgba(30,41,59,0.96), rgba(15,23,42,0.96));
-    border: 1.8px solid var(--theme-main, #C084FC); border-radius: 15px; padding: 8px 10px;
+    background: linear-gradient(165deg, #1E3254 0%, #0F1A2E 100%);
+    border: 2px solid var(--theme-main, #38BDF8); border-radius: 16px; padding: 8px 10px;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.24), 0 4px 0 rgba(8, 14, 28, 0.92), 0 8px 18px rgba(0,0,0,0.45);
   }
   .count-hero { display: flex; align-items: baseline; justify-content: space-between; margin-top: 1px; }
-  .count-num { font-size: 24px; font-weight: 900; color: #FDE047; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
-  .count-word { font-size: 13.5px; font-weight: 900; color: #86EFAC; background: rgba(34,197,94,0.18); border: 1px solid rgba(74,222,128,0.5); padding: 1px 7px; border-radius: 99px; }
+  .count-num { font-size: 24px; font-weight: 900; color: #FDE047; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; text-shadow: 0 2px 8px rgba(250,204,21,0.45); }
+  .count-word { font-size: 13px; font-weight: 900; color: #86EFAC; background: linear-gradient(180deg, rgba(34,197,94,0.34), rgba(21,128,61,0.42)); border: 1.5px solid #4ADE80; padding: 1.5px 8px; border-radius: 99px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); }
   .seg-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2.5px; margin-top: 6px; }
-  .seg { height: 7px; border-radius: 2.5px; background: rgba(255,255,255,0.14); transition: background 0.15s; }
-  .seg.done { background: #34D399; }
-  .seg.curr { background: #FDE047; box-shadow: 0 0 6px #FACC15; }
+  .seg { height: 7.5px; border-radius: 3px; background: rgba(255,255,255,0.14); transition: background 0.15s; box-shadow: inset 0 1px 2px rgba(0,0,0,0.6); }
+  .seg.done { background: linear-gradient(180deg, #6EE7B7, #10B981); box-shadow: 0 0 6px rgba(52,211,153,0.55); }
+  .seg.curr { background: linear-gradient(180deg, #FEF08A, #EAB308); box-shadow: 0 0 8px #FACC15; }
 
   .cue-red {
-    background: linear-gradient(155deg, #521024, #2B0813); border: 1.9px solid #FF3B5C;
-    border-radius: 14px; padding: 8px 10px; box-shadow: 0 0 14px rgba(255,46,85,0.22);
+    background: linear-gradient(165deg, #6A142D 0%, #340917 100%); border: 2px solid #FF4D6D;
+    border-radius: 15px; padding: 8px 10px;
+    box-shadow: inset 0 1.5px 0 rgba(255,190,200,0.28), 0 4px 0 #26050F, 0 0 16px rgba(255,46,85,0.28);
   }
-  .force-bar-bg { width: 100%; height: 7px; border-radius: 4px; background: rgba(0,0,0,0.45); margin-top: 5px; overflow: hidden; border: 1px solid rgba(255,255,255,0.18); }
-  .force-bar-fg { height: 100%; width: 70%; background: linear-gradient(90deg, #FACC15, #FF5500, #FF1744); border-radius: 4px; }
+  .force-bar-bg { width: 100%; height: 8px; border-radius: 4px; background: rgba(0,0,0,0.55); margin-top: 5px; overflow: hidden; border: 1px solid rgba(255,255,255,0.22); }
+  .force-bar-fg { height: 100%; width: 70%; background: linear-gradient(90deg, #FACC15, #FF5500, #FF1744); border-radius: 4px; box-shadow: inset 0 2px 0 rgba(255,255,255,0.35); }
 
-  .cue-tip { background: linear-gradient(155deg, #132C4A, #0D1D33); border: 1.6px solid #38BDF8; border-radius: 14px; padding: 7px 10px; }
+  .cue-tip {
+    background: linear-gradient(165deg, #17385E 0%, #0D203A 100%); border: 1.8px solid #38BDF8;
+    border-radius: 15px; padding: 7px 10px;
+    box-shadow: inset 0 1.5px 0 rgba(186,230,253,0.22), 0 4px 0 #071324;
+  }
 
-  /* HIGH-VISIBILITY BREATHING & COUNT COACH BAR */
+  /* HIGH-VISIBILITY 3D GAME BREATHING & COUNT GAUGE BAR */
   .breath-box {
     border-radius: 20px; padding: 9px 15px;
-    background: linear-gradient(135deg, rgba(14, 58, 76, 0.94), rgba(15, 28, 48, 0.96));
-    border: 2.4px solid #38BDF8; transition: background 0.22s ease, border-color 0.22s ease;
+    background: linear-gradient(165deg, #10455D 0%, #0B233B 100%);
+    border: 2.2px solid #38BDF8; transition: background 0.22s ease, border-color 0.22s ease;
+    box-shadow: inset 0 2px 0 rgba(186,230,253,0.26), 0 4px 0 #061826, 0 8px 20px rgba(0,0,0,0.45);
   }
   .breath-box.exhale {
-    background: linear-gradient(135deg, rgba(88, 18, 36, 0.95), rgba(42, 14, 26, 0.96));
-    border-color: #FF3B5C;
+    background: linear-gradient(165deg, #6A142D 0%, #340C1B 100%);
+    border-color: #FF4D6D;
+    box-shadow: inset 0 2px 0 rgba(255,190,200,0.28), 0 4px 0 #260611, 0 8px 20px rgba(255,46,85,0.28);
   }
   .b-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 6px; }
-  .b-call { font-size: 19.5px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .b-call { font-size: 18.5px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 4px rgba(0,0,0,0.45); }
   .b-sec { font-size: 15.5px; font-weight: 900; color: #FDE047; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .b-track { width: 100%; height: 14px; border-radius: 7px; background: #080E1A; overflow: hidden; border: 1px solid rgba(255,255,255,0.25); margin-bottom: 5px; }
-  .b-fill { height: 100%; width: 45%; background: linear-gradient(90deg, #38BDF8, #34D399); border-radius: 7px; }
-  .breath-box.exhale .b-fill { background: linear-gradient(90deg, #FACC15, #FF5500, #FF1744); }
-  .b-sub { font-size: 13px; font-weight: 700; color: #E2E8F0; display: flex; justify-content: space-between; gap: 6px; }
+  .b-track { width: 100%; height: 15px; border-radius: 8px; background: #060B14; overflow: hidden; border: 1.5px solid rgba(255,255,255,0.26); margin-bottom: 5px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.8); }
+  .b-fill { height: 100%; width: 45%; background: linear-gradient(90deg, #38BDF8, #34D399); border-radius: 7px; box-shadow: inset 0 3px 0 rgba(255,255,255,0.35); }
+  .breath-box.exhale .b-fill { background: linear-gradient(90deg, #FACC15, #FF5500, #FF1744); box-shadow: inset 0 3px 0 rgba(255,255,255,0.35); }
+  .b-sub { font-size: 12.6px; font-weight: 700; color: #E2E8F0; display: flex; justify-content: space-between; gap: 6px; }
 
   /* Full-View Overlays inside 600x600 */
   #home-overlay, #modal-overlay, #levels-overlay, #batting-overlay {
@@ -125,17 +166,34 @@
     border-radius: 14px; padding: 6px 10px;
   }
   .goal-chip {
-    padding: 4px 9px; border-radius: 99px; font-size: 11.8px; font-weight: 900; cursor: pointer;
-    background: rgba(255,255,255,0.07); border: 1.3px solid rgba(255,255,255,0.2); color: #CBD5E1; font-family: inherit;
+    padding: 5px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 900; cursor: pointer;
+    background: linear-gradient(180deg, #273754, #172338); border: 1.5px solid rgba(148,163,184,0.45);
+    color: #E2E8F0; font-family: inherit;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.22), 0 3px 0 #0B1220;
+    transition: transform 0.12s, box-shadow 0.12s;
   }
-  .goal-chip.active { background: rgba(250, 204, 21, 0.24); border-color: #FACC15; color: #FEF08A; }
-  .h-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+  .goal-chip:active { transform: translateY(2px); box-shadow: 0 1px 0 #0B1220; }
+  .goal-chip.active {
+    background: linear-gradient(180deg, #FACC15 0%, #D97706 100%);
+    border-color: #FEF08A; color: #0F172A;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 3px 0 #78350F, 0 0 14px rgba(250,204,21,0.4);
+  }
+  .h-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; padding-bottom: 4px; }
   .h-card {
-    border-radius: 16px; padding: 11px 13px; background: rgba(255,255,255,0.06);
-    border: 2px solid rgba(255,255,255,0.16); color: #FFF; text-align: left; cursor: pointer;
+    border-radius: 18px; padding: 12px 14px;
+    background: linear-gradient(168deg, #1C2B46 0%, #0E172A 100%);
+    border: 2px solid rgba(148,163,184,0.34); color: #FFF; text-align: left; cursor: pointer;
     display: flex; flex-direction: column; justify-content: space-between; font-family: inherit;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), 0 6px 0 #070C17, 0 10px 20px rgba(0,0,0,0.45);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease;
   }
-  .h-card:hover { background: rgba(36, 54, 88, 0.82); border-color: #38BDF8; transform: translateY(-1px); }
+  .h-card:hover { background: linear-gradient(168deg, #253A5E 0%, #13213B 100%); border-color: #38BDF8; transform: translateY(-2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.32), 0 8px 0 #070C17, 0 12px 24px rgba(56,189,248,0.26); }
+  .h-card:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 0 #070C17; }
+  .h-xp {
+    display: inline-block; font-size: 10.5px; font-weight: 900; padding: 2px 7px; border-radius: 99px;
+    background: rgba(250,204,21,0.18); border: 1px solid rgba(250,204,21,0.55); color: #FEF08A;
+    white-space: nowrap; flex-shrink: 0;
+  }
 
   /* Pure-Black Waveguide Workout Record, Exercise Log & Body-Part Levels Overlay */
   #levels-overlay {
@@ -145,13 +203,17 @@
   }
   .rec-tabs { display: flex; gap: 6px; }
   .rec-tab {
-    flex: 1; padding: 5px 8px; border-radius: 99px; font-size: 12px; font-weight: 900;
-    background: rgba(255,255,255,0.08); border: 1.4px solid rgba(255,255,255,0.18);
+    flex: 1; padding: 6px 8px; border-radius: 14px; font-size: 12px; font-weight: 900;
+    background: linear-gradient(180deg, #24324D, #141E32); border: 1.5px solid rgba(148,163,184,0.34);
     color: #CBD5E1; cursor: pointer; font-family: inherit; text-align: center; white-space: nowrap;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.18), 0 3px 0 #090E1A;
+    transition: transform 0.12s;
   }
+  .rec-tab:active { transform: translateY(2px); }
   .rec-tab.active {
-    background: linear-gradient(90deg, #FF7A1A, #E8550C);
-    border-color: #FFB26B; color: #FFFFFF; box-shadow: 0 0 12px rgba(255, 122, 26, 0.38);
+    background: linear-gradient(180deg, #FF9233 0%, #EA580C 100%);
+    border-color: #FDBA74; color: #FFFFFF;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.42), 0 3px 0 #7C2D12, 0 0 14px rgba(255, 122, 26, 0.42);
   }
   .rec-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; overflow: hidden; }
   .rf-pill-hdr {
@@ -180,6 +242,23 @@
     background: rgba(234, 88, 12, 0.15); border: 1px solid rgba(251, 146, 60, 0.42);
     border-radius: 10px; padding: 4px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .burger-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: radial-gradient(circle at 28% 50%, rgba(251,146,60,0.18), rgba(15,23,42,0.92) 72%);
+    border: 1.8px solid #FF7A1A; border-radius: 15px; padding: 6px 10px;
+    box-shadow: inset 0 1.5px 0 rgba(255,220,170,0.22), 0 4px 14px rgba(255,90,20,0.20);
+  }
+  #burger-canvas { width: 256px; height: 96px; border-radius: 10px; flex-shrink: 0; display: block; background: rgba(6,10,18,0.65); }
+  .burger-meta { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; }
+  .blast-btn {
+    width: 100%; height: 30px; border-radius: 11px;
+    background: linear-gradient(180deg, #FB923C 0%, #DC2626 100%);
+    border: 1.8px solid #FDE047; color: #FFFFFF; font-size: 11.8px; font-weight: 900;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.42), 0 3px 0 #7F1D1D, 0 0 12px rgba(249,115,22,0.45);
+    transition: transform 0.08s ease;
+  }
+  .blast-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #7F1D1D; }
   .rf-split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 8px; flex: 1; min-height: 0; }
   .rf-pane {
     background: #090E1A; border: 1.4px solid rgba(255,255,255,0.13);
@@ -203,8 +282,8 @@
     padding: 6px 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
   .rf-date-row.sel { border-color: #FF7A1A; background: rgba(255, 107, 26, 0.14); }
-  .lv-bar-bg { width: 100%; height: 6.5px; border-radius: 4px; background: rgba(255,255,255,0.12); margin-top: 3px; overflow: hidden; }
-  .lv-bar-fg { height: 100%; border-radius: 4px; }
+  .lv-bar-bg { width: 100%; height: 7.5px; border-radius: 4px; background: rgba(255,255,255,0.12); margin-top: 3px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.7); }
+  .lv-bar-fg { height: 100%; border-radius: 4px; box-shadow: inset 0 2px 0 rgba(255,255,255,0.38); }
 
   /* Baseball Batting Machine Trajectory & Swing Timing Overlay */
   #batting-overlay {
@@ -223,13 +302,25 @@
   .m-desc { font-size: 16.5px; font-weight: 700; color: #F1F5F9; line-height: 1.48; word-break: keep-all; max-width: 470px; }
   .m-badge { font-size: 14.5px; font-weight: 800; color: #FDE047; background: rgba(250,204,21,0.16); border: 1.4px solid rgba(250,204,21,0.5); padding: 7px 16px; border-radius: 99px; }
 
-  .btn-row { display: flex; gap: 11px; z-index: 15; }
+  .btn-row { display: flex; gap: 11px; z-index: 15; padding-bottom: 3px; }
   .v-btn {
-    flex: 1; height: 46px; border-radius: 23px; background: rgba(255,255,255,0.08);
-    border: 1.8px solid rgba(255,255,255,0.25); color: #E2E8F0;
-    font-size: 15.5px; font-weight: 800; font-family: inherit; cursor: pointer; outline: none;
+    flex: 1; height: 44px; border-radius: 16px;
+    background: linear-gradient(180deg, #2A3B5B 0%, #162238 100%);
+    border: 1.8px solid rgba(148,163,184,0.45); color: #F8FAFC; padding: 0 14px;
+    font-size: 14.5px; font-weight: 900; font-family: inherit; cursor: pointer; outline: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 5px 0 #0B1220, 0 8px 16px rgba(0,0,0,0.45);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
   }
-  .v-btn.primary { background: rgba(52, 211, 153, 0.28); border: 2.5px solid #34D399; color: #FFFFFF; }
+  .v-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .v-btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1px 0 #0B1220; }
+  .v-btn.primary {
+    background: linear-gradient(180deg, #34D399 0%, #059669 100%);
+    border: 2px solid #A7F3D0; color: #042016;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 5px 0 #065F46, 0 8px 18px rgba(16,185,129,0.4);
+  }
+  .v-btn.primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #065F46; }
 
   /* Right Demo Control Panel */
   #sim-panel {
@@ -260,66 +351,66 @@
 </head>
 <body>
 
-<div id="display-viewport" role="application" aria-label="FormCoach 600x600 Guided Workout Demo">
+<div id="display-viewport" role="application" aria-label="FormCoach Meta Ray-Ban Display Prototype">
   <div class="hdr">
-    <div class="htitle"><span class="dot"></span><span id="htext">🟣 직장인 스트레칭</span></div>
-    <span class="timer-pill" id="hpill">예상 소요 03:00</span>
+    <div class="htitle"><span class="dot"></span><span id="htext">FormCoach · In-Lens Trainer</span></div>
+    <span class="timer-pill" id="hpill">Est. 03:00</span>
   </div>
 
   <!-- Persistent 3D Stage + Muscle Target Reticles + Giant Visual Counter + Breath Coach -->
   <div id="workout-view">
     <div class="coach-stage">
       <div class="gl-wrap" id="gl-wrap">
-        <div id="mode-tag">STEP 1 · 0.55x 튜토리얼</div>
-        <div id="music-tag">🎵 명상 힐링 음악 재생 중</div>
-        <div id="loading-badge">믹사모 3D 모션 로딩 중...</div>
+        <div id="mode-tag">STEP 1 · 0.55x Slow Demo</div>
+        <div id="music-tag">Calm Sound ON</div>
+        <div id="loading-badge">Loading 3D Trainer...</div>
         <canvas id="webgl-canvas" width="712" height="556"></canvas>
         <canvas id="hud-overlay" width="712" height="556"></canvas>
       </div>
       <div class="side-cues">
         <div class="set-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:12px;font-weight:900;color:#CBD5E1;" id="prog-kicker">1 / 3 세트</span>
-            <span style="font-size:11px;font-weight:800;color:#93C5FD;" id="prog-sub">음성 카운트 중</span>
+            <span style="font-size:12px;font-weight:900;color:#CBD5E1;" id="prog-kicker">Set 1 / 3</span>
+            <span style="font-size:11px;font-weight:800;color:#93C5FD;" id="prog-sub">Voice Count</span>
           </div>
           <div class="count-hero">
-            <span class="count-num" id="prog-main">1 / 10회</span>
-            <span class="count-word" id="prog-word">하나!</span>
+            <span class="count-num" id="prog-main">1 / 10</span>
+            <span class="count-word" id="prog-word">One!</span>
           </div>
           <div class="seg-row" id="seg-row"></div>
         </div>
         <div class="cue-red">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:11.8px;font-weight:900;color:#FF8FA3;">🔥 힘 집중 · 자극 부위</span>
-            <span style="font-size:11.5px;font-weight:900;color:#FDE047;font-variant-numeric:tabular-nums;" id="force-pct">88%</span>
+            <span style="font-size:11.5px;font-weight:900;color:#FF8FA3;" id="cue-red-lbl">ACTIVE MUSCLE</span>
+            <span style="font-size:11px;font-weight:900;color:#FDE047;" id="force-pct">PEAK</span>
           </div>
-          <div style="font-size:14px;font-weight:900;color:#FFF;margin-top:2px;line-height:1.2;" id="red-name">목 옆선 · 상부 승모근</div>
+          <div style="font-size:13.8px;font-weight:900;color:#FFF;margin-top:3px;line-height:1.22;" id="red-name">Side Neck · Upper Traps</div>
           <div class="force-bar-bg"><div class="force-bar-fg" id="force-bar"></div></div>
         </div>
         <div class="cue-tip">
-          <div style="font-size:11.5px;font-weight:900;color:#38BDF8;">● 따라 하기 포인트</div>
-          <div style="font-size:12.6px;font-weight:700;color:#F1F5F9;margin-top:2px;line-height:1.25;word-break:keep-all;" id="tip-name">어깨는 아래로 내리고 호흡과 함께 천천히 늘립니다</div>
+          <div style="font-size:11.2px;font-weight:900;color:#38BDF8;" id="cue-tip-lbl">FORM CUE</div>
+          <div style="font-size:12.2px;font-weight:700;color:#F1F5F9;margin-top:3px;line-height:1.28;word-break:keep-all;" id="tip-name">Drop shoulders low and stretch smoothly with the voice count</div>
         </div>
       </div>
     </div>
 
     <div class="breath-box" id="breath-box">
       <div class="b-top">
-        <span class="b-call" id="b-phase">🌬️ 들이쉬세요 — 허리와 목을 곧게 펴기</span>
-        <span class="b-sec" id="b-timer">2.5초</span>
+        <span class="b-call" id="b-phase">Inhale — Sit Tall &amp; Align</span>
+        <span class="b-sec" id="b-timer">2.5s</span>
       </div>
       <div class="b-track"><div class="b-fill" id="b-fill"></div></div>
       <div class="b-sub">
-        <span id="b-guide">코로 숨을 채우며 준비합니다</span>
-        <span id="b-meta">🔊 숫자·호흡 음성 코칭</span>
+        <span id="b-guide">Breathe in steadily through your nose</span>
+        <span id="b-meta">Voice Rep &amp; Breath Guide</span>
       </div>
     </div>
   </div>
 
-  <!-- 4-Category Home Picker + Personal Physique Goal Selector (Local-Only Storage) -->
+  <!-- 4-Category Home Picker + Personal Fitness Goal Selector (Local-Only Storage) -->
   <div id="home-overlay">
     <div class="goal-strip">
-      <span style="font-size:12.2px;font-weight:900;color:#93C5FD;white-space:nowrap;" id="goal-lbl">🎯 내 목표(로컬 저장):</span>
+      <span style="font-size:11.8px;font-weight:900;color:#93C5FD;white-space:nowrap;" id="goal-lbl">Goal (On-Device):</span>
       <div style="display:flex;gap:5px;" id="goal-chips"></div>
     </div>
     <div class="h-grid" id="home-grid"></div>
@@ -329,7 +420,7 @@
   <div id="levels-overlay">
     <div class="rec-tabs" id="rec-tabs"></div>
     <div class="rec-body" id="rec-body"></div>
-    <div style="font-size:11.2px;font-weight:800;color:#94A3B8;text-align:center;" id="lv-foot">※ 소비 칼로리는 활동 시간·부하 기반 추정치이며, 모든 운동 로그는 기기 로컬에만 저장됩니다</div>
+    <div style="font-size:11px;font-weight:800;color:#94A3B8;text-align:center;" id="lv-foot">* Calories are movement-based estimates. All logs stay 100% local on device.</div>
   </div>
 
   <!-- Baseball Batting Machine Trajectory, Speed (km/h) & Swing Timing Overlay -->
@@ -339,79 +430,82 @@
 
   <!-- Celebratory Tutorial Success! / Set Rest / Course Clear Modal -->
   <div id="modal-overlay">
-    <div class="m-icon" id="m-icon">🎉</div>
-    <div class="m-title" id="m-title">튜토리얼 성공!</div>
-    <div class="m-desc" id="m-desc">자세와 호흡 박자가 준비되었습니다.<br/>이제 코치가 숫자를 세어 주는 <b>10회 × 3세트</b> 본 운동을 시작합니다!</div>
-    <div class="m-badge" id="m-badge">⏱️ 예상 소요 시간 3분 (03:00 타이머 + 음성 카운트 작동)</div>
+    <div class="m-icon" id="m-icon">✓</div>
+    <div class="m-title" id="m-title">Tutorial Complete!</div>
+    <div class="m-desc" id="m-desc">Posture and breathing rhythm ready.<br/>Starting recommended <b>10 reps × 3 sets</b> with live voice counting!</div>
+    <div class="m-badge" id="m-badge">Est. 3 Min · Voice Counter Active</div>
   </div>
 
   <div class="btn-row" id="btns"></div>
 </div>
 
-<!-- Right Demo Guide & Reviewer Panel -->
+<!-- Right Demo Guide & Reviewer Panel (Auto-hides inside Meta Ray-Ban Display Simulator!) -->
 <aside id="sim-panel">
   <div class="sp-top">
-    <span class="sp-title">FormCoach · 데모 시연 컨트롤러</span>
+    <span class="sp-title">FormCoach · Reviewer Controls</span>
     <div style="display:flex;gap:5px;">
-      <button class="lang-btn on" id="voice-btn">🔊 숫자·호흡 사운드 ON</button>
-      <button class="lang-btn" id="music-btn">🎵 명상 음악 OFF</button>
-      <button class="lang-btn" id="skin-btn">👤 캐릭터 전환</button>
+      <button class="lang-btn on" id="voice-btn">Voice ON</button>
+      <button class="lang-btn" id="music-btn">Calm Sound</button>
+      <button class="lang-btn" id="lang-toggle-btn">EN / KO</button>
     </div>
   </div>
   <div class="sp-desc">
-    <b>로컬 전용 맞춤 운동 가이드 &amp; 운동 로그:</b> 내 목표(<b>탄탄한 몸 · 근육맨 · 바른 체형</b>)와 <b>순수 활동 시간 · 소비 칼로리(kcal) · 동작별 수행 횟수 · 날짜별 운동 로그 · 부위별 레벨</b>을 외부 서버 없이 내 기기 로컬에만 기록합니다.
+    <b>Meta Ray-Ban Display Ready:</b> Supports full <b>D-Pad / Temple Touchpad</b> navigation (<code>Arrow</code> keys + <code>Enter</code> + <code>Esc</code>) and auto-fits inside the official <b>Meta Ray-Ban Display Simulator</b> Chrome extension (pure black additive background).
   </div>
 
   <div class="sound-bar">
-    <div style="font-size:11.6px;color:#FEF08A;line-height:1.35;word-break:keep-all;" id="audio-status">
-      <b>🔢 음성 카운터 대기:</b> 버튼 클릭 시 브라우저 사운드가 즉시 활성화됩니다
+    <div style="font-size:11.6px;color:#FEF08A;line-height:1.35;" id="audio-status">
+      <b>Voice Counter Ready:</b> Click any button or press Enter to enable browser audio.
     </div>
     <button class="lang-btn on" id="test-count-btn" style="white-space:nowrap;border-color:#FACC15;background:rgba(250,204,21,0.24);color:#FEF9C3;">
-      🔊 카운트 사운드 테스트
+      Test Voice Count
     </button>
   </div>
 
   <div>
-    <div class="sec-lbl"><span>운동 카테고리 &amp; 운동 기록 데이터 확인:</span></div>
+    <div class="sec-lbl"><span>Workouts &amp; Gamified Progress (v1 + v2 Preview):</span></div>
     <div class="q-grid">
-      <button class="qbtn" style="border-color:#C084FC" data-cat="0">🟣 1. 직장인 스트레칭 (목·어깨)</button>
-      <button class="qbtn" style="border-color:#34D399" data-cat="1">🟢 2. 요가 (상체 확장 · 플랭크)</button>
-      <button class="qbtn" style="border-color:#38BDF8" data-cat="2">🔵 3. 명상 (복식호흡 + 힐링 음악)</button>
-      <button class="qbtn" style="border-color:#FBBF24" data-cat="3">🟠 4. 헬스 (풀 스쿼트 · 어깨 레이즈)</button>
-      <button class="qbtn" style="border-color:#FF7A1A" id="btn-levels">📊 5. 오늘의 결과 · 운동 로그 · 레벨</button>
-      <button class="qbtn" style="border-color:#22D3EE" id="btn-batting">⚾ 6. 야구 배팅 머신 (궤적·구속)</button>
+      <button class="qbtn" style="border-color:#C084FC" data-cat="0">1. Office Neck &amp; Trap (8×3)</button>
+      <button class="qbtn" style="border-color:#34D399" data-cat="1">2. Yoga Flow &amp; Core (8×3)</button>
+      <button class="qbtn" style="border-color:#38BDF8" data-cat="2">3. Breath Meditation (6×3)</button>
+      <button class="qbtn" style="border-color:#FBBF24" data-cat="3">4. Gym Strength (10×3)</button>
+      <button class="qbtn" style="border-color:#FF7A1A" id="btn-levels">5. Body Levels &amp; Daily Log</button>
+      <button class="qbtn" style="border-color:#22D3EE" id="btn-batting">6. v2 Preview: Batting Timing</button>
     </div>
   </div>
 
   <div>
-    <div class="sec-lbl"><span>시연용 단계 바로가기 (미팅 데모 시 빠른 확인):</span></div>
+    <div class="sec-lbl"><span>Quick Jump Flow (Or use Arrow Keys + Enter + Esc):</span></div>
     <div class="cam-row">
-      <button class="cbtn" id="jmp-home">목표·홈</button>
-      <button class="cbtn active" id="jmp-tut">① 튜토리얼</button>
-      <button class="cbtn" id="jmp-succ">② 성공!</button>
-      <button class="cbtn" id="jmp-work">③ 본 운동</button>
-      <button class="cbtn" id="jmp-rep">+1회 카운트</button>
-      <button class="cbtn" id="jmp-lv">📊 결과·로그</button>
+      <button class="cbtn active" id="jmp-home">Home</button>
+      <button class="cbtn" id="jmp-tut">1. Demo</button>
+      <button class="cbtn" id="jmp-succ">2. Clear</button>
+      <button class="cbtn" id="jmp-work">3. Workout</button>
+      <button class="cbtn" id="jmp-rep">+1 Rep</button>
+      <button class="cbtn" id="jmp-lv">Levels/Log</button>
     </div>
   </div>
 
   <div>
-    <div class="sec-lbl"><span>3D 카메라 시점 (3D 화면 마우스 드래그 회전 가능):</span></div>
+    <div class="sec-lbl"><span>3D Camera Angle (Drag 3D view to rotate):</span></div>
     <div class="cam-row">
-      <button class="cbtn active" data-cam="auto">추천 입체뷰</button>
-      <button class="cbtn" data-cam="front">정면</button>
-      <button class="cbtn" data-cam="side">옆모습</button>
-      <button class="cbtn" data-cam="back">뒷모습</button>
+      <button class="cbtn active" data-cam="auto">3/4 View</button>
+      <button class="cbtn" data-cam="front">Front</button>
+      <button class="cbtn" data-cam="side">Side</button>
+      <button class="cbtn" data-cam="back">Back</button>
     </div>
   </div>
 
   <div class="upload-bar">
     <div style="font-size:11.3px;color:#E9D5FF;line-height:1.3;">
-      <b>Tripo 3D 캐릭터 교체:</b> 추가 <code>.glb</code>/<code>.fbx</code> 파일 즉시 호환
+      <b>3D Character:</b> Switch built-in rigs or load local <code>.glb/.fbx</code>
     </div>
-    <label class="lang-btn" style="border-color:#C084FC;background:rgba(192,132,252,0.22);white-space:nowrap;cursor:pointer;">
-      📁 파일 선택<input type="file" id="tripo-file" accept=".glb,.gltf,.fbx" style="display:none;"/>
-    </label>
+    <div style="display:flex;gap:5px;">
+      <button class="lang-btn" id="skin-btn">Switch Rig</button>
+      <label class="lang-btn" style="border-color:#C084FC;background:rgba(192,132,252,0.22);white-space:nowrap;cursor:pointer;">
+        Load File<input type="file" id="tripo-file" accept=".glb,.gltf,.fbx" style="display:none;"/>
+      </label>
+    </div>
   </div>
 </aside>
 
@@ -420,7 +514,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
 
-const KO_NUMS = ["", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+const KO_NUMS_ORIG = ["", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+const KO_NUMS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
 // ==================== 4 WORKOUT CATEGORIES WITH PER-MOTION MUSCLE HOTSPOTS ====================
 // Each hotspot entry: [boneA, boneB, lerpFactor, isPrimaryCallout]
@@ -576,10 +671,12 @@ const CATEGORIES = [
 // ==================== STATE MACHINE ====================
 let catIdx = 0;
 let subMotionIdx = 0;
-let flowState = "tutorial"; // "home" | "tutorial" | "tut_success" | "workout" | "set_rest" | "complete"
+let flowState = "home"; // "home" | "tutorial" | "tut_success" | "workout" | "set_rest" | "complete" | "levels" | "batting"
 let currentSet = 1;         // 1..3
-let currentRep = 1;         // 1..10
-let tutRep = 1;             // Tutorial practice rep counter (연습 1회, 2회...)
+let currentRep = 1;         // 1..TARGET_REPS
+let tutRep = 1;
+const REC_REPS = [8, 8, 6, 10]; // Recommended reps per exercise category (Office 8x3, Yoga 8x3, Breath 6x3, Gym 10x3)
+function targetReps() { return REC_REPS[catIdx] || 10; }
 const TARGET_REPS = 10;
 const TARGET_SETS = 3;
 let remainSec = 180.0;
@@ -613,7 +710,9 @@ function ensureAudio() {
   if (audioCtx && audioCtx.state === "running" && !audioUnlocked) {
     audioUnlocked = true;
     const st = document.getElementById("audio-status");
-    if (st) st.innerHTML = "<b>🔊 음성·리듬 카운터 활성:</b> 코치가 호흡과 숫자(하나~열)를 실시간 호명합니다";
+    if (st) st.innerHTML = demoLang === "en"
+      ? "<b>Voice Counter Active:</b> Live spoken rep counts &amp; breathing tempo cues enabled."
+      : "<b>음성·리듬 카운터 활성:</b> 코치가 호흡과 숫자를 실시간 안내합니다.";
   }
   return audioCtx;
 }
@@ -687,7 +786,9 @@ function setMeditationMusic(enable) {
   musicOn = enable;
   const mBtn = document.getElementById("music-btn");
   const mTag = document.getElementById("music-tag");
-  mBtn.textContent = musicOn ? "🎵 명상 음악 ON" : "🎵 명상 음악 OFF";
+  mBtn.textContent = demoLang === "en"
+    ? (musicOn ? "Calm Sound ON" : "Calm Sound")
+    : (musicOn ? "명상 음악 ON" : "명상 음악 OFF");
   mBtn.classList.toggle("on", musicOn);
   mTag.style.display = musicOn ? "block" : "none";
 
@@ -734,31 +835,38 @@ function setMeditationMusic(enable) {
   bowlInterval = setInterval(playSingingBowl, 6500);
 }
 
-function speakKo(text, rate = 1.08, interrupt = true) {
+function speakKo(text, rate = 1.04, interrupt = true) {
   if (!voiceOn || window.manualTimeMs !== null || !("speechSynthesis" in window)) return;
   try {
     if (interrupt) window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "ko-KR";
+    u.lang = demoLang === "en" ? "en-US" : "ko-KR";
     u.rate = rate;
-    u.pitch = 1.04;
+    u.pitch = 1.02;
     u.volume = 0.96;
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
 
-// 1-Click Demo Sound Preview ("하나! 후! · 둘! 후! · 셋! 내쉬세요!")
+function speakVoice(enText, koText, rate = 1.04, interrupt = true) {
+  speakKo(demoLang === "en" ? enText : koText, rate, interrupt);
+}
+
 document.getElementById("test-count-btn").addEventListener("click", () => {
   voiceOn = true;
   const vb = document.getElementById("voice-btn");
-  vb.textContent = "🔊 숫자·호흡 사운드 ON";
+  vb.textContent = demoLang === "en" ? "Voice ON" : "음성 ON";
   vb.classList.add("on");
   ensureAudio();
   const repN = flowState === "workout" ? currentRep : 1;
-  const word = KO_NUMS[repN] || "하나";
-  triggerVisualPop(`${repN}`, `${word}! 힘 집중!`);
+  const word = KO_NUMS[repN] || "One";
+  triggerVisualPop(`${repN}`, demoLang === "en" ? `${word}! Exhale!` : `${word}! 힘 집중!`);
   playCountAccent(repN);
-  speakKo(`${word}! 내쉬세요! 다음, ${KO_NUMS[Math.min(10, repN + 1)]}!`, 1.06, true);
+  speakVoice(
+    `${word}! Exhale! Next, ${KO_NUMS[Math.min(10, repN + 1)]}!`,
+    `${word}! 내쉬세요! 다음, ${KO_NUMS[Math.min(10, repN + 1)]}!`,
+    1.04, true
+  );
 });
 
 function triggerVisualPop(bigTxt, subTxt) {
@@ -1187,7 +1295,7 @@ function renderSegBar(repNow, isTutorial) {
 }
 
 // ==================== PERSONAL GOALS, WORKOUT RECORDS / LOGS (LOCAL-ONLY) & BATTING VISION ====================
-let demoLang = "ko"; // "ko" | "en"
+let demoLang = "en"; // "en" default for Meta reviewers | "ko" optional toggle
 let recordTab = "summary"; // "summary" | "log" | "levels"
 let selectedDateIdx = 0;
 let sessionActiveSec = 0;
@@ -1391,42 +1499,59 @@ function renderWeeklyLevels() {
 
   if (recordTab === "summary") {
     const sortedMoves = [...today.moves].sort((a, b) => b.reps - a.reps);
+    const bKcal = Number(today.kcal.toFixed(1));
+    const bCleared = Math.floor(bKcal / 500);
+    const bRem = Number((bKcal % 500).toFixed(1));
+    const bPct = Math.min(100, Math.round((bRem / 500) * 100));
     bodyEl.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
         <span class="rf-pill-hdr">${en ? "TODAY'S WORKOUT RESULT" : "오늘의 운동 결과"}</span>
-        <span style="font-size:11.8px;font-weight:900;color:#FDE047;">
-          🏅 ${en ? `${localProf.titleEn} · Load ${localProf.loadLv}` : `칭호: ${localProf.titleKo} · 운동 부하 ${localProf.loadLv}`}
+        <span style="font-size:11.6px;font-weight:900;color:#FDE047;">
+          🏅 ${en ? `${localProf.titleEn} · Load ${localProf.loadLv}` : `칭호: ${localProf.titleKo} · 부하 ${localProf.loadLv}`}
         </span>
       </div>
 
-      <div class="rf-metrics-box">
+      <div class="rf-metrics-box" style="padding:6px 9px;gap:5px;">
         <div class="rf-3col">
           <div class="rf-stat">
             <span class="rf-stat-lbl">⏱ ${en ? "Active Time" : "총 활동 시간"}</span>
-            <div class="rf-stat-val">${fmtActiveWords(today.sec, en)}</div>
+            <div class="rf-stat-val" style="font-size:17.5px;">${fmtActiveWords(today.sec, en)}</div>
+          </div>
+          <div class="rf-stat" style="border-color:rgba(251,146,60,0.45);background:rgba(251,146,60,0.09);">
+            <span class="rf-stat-lbl" style="background:rgba(249,115,22,0.35);color:#FED7AA;">🔥 ${en ? "Est. Burned" : "추정 소비 칼로리"}</span>
+            <div class="rf-stat-val" id="burger-kcal-num" style="font-size:18.5px;color:#FDE047;">${fmtKcalRich(bKcal)}</div>
           </div>
           <div class="rf-stat">
-            <span class="rf-stat-lbl">🔥 ${en ? "Est. Burned" : "총 소비 칼로리"}</span>
-            <div class="rf-stat-val">${fmtKcalRich(today.kcal)}</div>
-          </div>
-          <div class="rf-stat">
-            <span class="rf-stat-lbl">💪 ${en ? "Reps · Intensity" : "총 수행 · 강도"}</span>
-            <div class="rf-stat-val" style="font-size:18px;white-space:nowrap;">${today.totalReps}<small style="color:#FFF;">${en ? " reps" : "회"}</small><small style="color:#FDBA74;"> · ${en ? `${localProf.intensityPct}%` : `강한 ${localProf.intensityPct}%`}</small></div>
+            <span class="rf-stat-lbl">💪 ${en ? "Reps · Load" : "총 수행 · 강도"}</span>
+            <div class="rf-stat-val" style="font-size:17px;white-space:nowrap;">${today.totalReps}<small style="color:#FFF;">${en ? " reps" : "회"}</small><small style="color:#FDBA74;"> · ${en ? `${localProf.intensityPct}%` : `강함 ${localProf.intensityPct}%`}</small></div>
           </div>
         </div>
-        <div class="rf-goal-fit">${en ? g.fitMsgEn : g.fitMsgKo}</div>
+        <div class="burger-box">
+          <canvas id="burger-canvas" width="512" height="192"></canvas>
+          <div class="burger-meta">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+              <span style="font-size:11.5px;font-weight:900;color:#FDE047;">🍔 ${en ? "500 kcal BURGER" : "500 kcal 햄버거"}</span>
+              <span style="font-size:10.5px;font-weight:900;color:#FF8FA3;background:rgba(244,63,94,0.22);padding:1px 6px;border-radius:99px;" id="burger-pct-tag">${bPct}% ${en ? "BLASTED" : "폭파"}</span>
+            </div>
+            <div style="font-size:12.5px;font-weight:900;color:#FFF;font-variant-numeric:tabular-nums;" id="burger-sub-txt">
+              ${bRem.toFixed(1)} / 500 kcal ${bCleared > 0 ? `<small style="color:#4ADE80;">(🍔×${bCleared} 💥)</small>` : ""}
+            </div>
+            <div class="lv-bar-bg" style="height:7px;margin-top:0;"><div class="lv-bar-fg" id="burger-bar-fg" style="width:${bPct}%;background:linear-gradient(90deg,#FACC15,#F97316,#EF4444);"></div></div>
+            <button class="blast-btn" tabindex="0" onclick="window.triggerBurgerBlast(45)">💥 ${en ? "BLAST +45 kcal!" : "칼로리 폭파 +45 kcal!"}</button>
+          </div>
+        </div>
       </div>
 
       <div class="rf-split">
         <div class="rf-pane">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-            <span style="font-size:11.8px;font-weight:900;color:#FDBA74;">${en ? "📋 Today's Move Log" : "📋 오늘 수행 동작 로그"}</span>
-            <span style="font-size:11px;font-weight:800;color:#94A3B8;">${en ? `${today.totalReps} reps` : `총 ${today.totalReps}회`}</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+            <span style="font-size:11.4px;font-weight:900;color:#FDBA74;">${en ? "📋 Today's Move Log" : "📋 오늘 수행 동작 로그"}</span>
+            <span style="font-size:10.6px;font-weight:800;color:#94A3B8;">${en ? `${today.totalReps} reps` : `총 ${today.totalReps}회`}</span>
           </div>
-          ${sortedMoves.slice(0, 4).map((m, idx) => `
-            <div class="rf-move-row ${idx === 0 ? 'top' : ''}">
-              <span style="display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">
-                <span class="rf-pose-dot">${m.icon}</span>
+          ${sortedMoves.slice(0, 3).map((m, idx) => `
+            <div class="rf-move-row ${idx === 0 ? 'top' : ''}" style="padding:3.5px 7px;font-size:11.6px;">
+              <span style="display:flex;align-items:center;gap:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">
+                <span class="rf-pose-dot" style="width:19px;height:19px;font-size:11px;">${m.icon}</span>
                 <span>${en ? m.en : m.ko}</span>
               </span>
               <span style="font-weight:900;white-space:nowrap;">${m.reps}${en ? " reps" : "회"}${idx === 0 ? " ‹" : ""}</span>
@@ -1436,21 +1561,22 @@ function renderWeeklyLevels() {
 
         <div class="rf-pane">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
-            <span style="font-size:11.8px;font-weight:900;color:#FDE047;">🏆 ${en ? `Weekly Lv.${localProf.totalLv}` : `이번 주 Lv.${localProf.totalLv}`}</span>
-            <span style="font-size:10.8px;font-weight:900;color:#86EFAC;">🔥 ${en ? `${localProf.streak}d Streak` : `${localProf.streak}일 연속`}</span>
+            <span style="font-size:11.4px;font-weight:900;color:#FDE047;">🏆 ${en ? `Weekly Lv.${localProf.totalLv}` : `이번 주 Lv.${localProf.totalLv}`}</span>
+            <span style="font-size:10.4px;font-weight:900;color:#86EFAC;">🔥 ${en ? `${localProf.streak}d Streak` : `${localProf.streak}일 연속`}</span>
           </div>
-          ${lvRows.map(r => `
-            <div style="padding:2px 0;">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.6px;font-weight:900;">
+          ${lvRows.slice(0, 3).map(r => `
+            <div style="padding:1.5px 0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.2px;font-weight:900;">
                 <span style="color:#F8FAFC;">${r.name}</span>
                 <span style="color:${r.col};">Lv.${r.lv} <small style="color:#FDE047;">${r.badge}</small></span>
               </div>
-              <div class="lv-bar-bg"><div class="lv-bar-fg" style="width:${r.pct}%;background:${r.col};"></div></div>
+              <div class="lv-bar-bg" style="height:6.5px;"><div class="lv-bar-fg" style="width:${r.pct}%;background:${r.col};"></div></div>
             </div>
           `).join("")}
         </div>
       </div>
     `;
+    requestAnimationFrame(() => drawBurgerBlastCanvas(0.016));
   } else if (recordTab === "log") {
     const selLog = logs[selectedDateIdx] || logs[0];
     bodyEl.innerHTML = `
@@ -1527,6 +1653,322 @@ function renderWeeklyLevels() {
   document.getElementById("lv-foot").textContent = en
     ? "* Calories are active-time & load estimates. All workout logs stay 100% local on your device."
     : "※ 소비 칼로리는 활동 시간·부하 기반 추정치이며, 모든 운동 로그는 기기 로컬에만 저장됩니다";
+}
+
+// ==================== CALORIE 500 kcal BURGER BLASTER (ARCADE IMPACT JUICE) ====================
+let burgerShake = 0;
+let burgerFlash = 0;
+let burgerShockwaves = [];
+let burgerParticles = [];
+let burgerPopups = [];
+
+function playBurgerBlastSFX(mega = false) {
+  if (!voiceOn) return;
+  try {
+    ensureAudio();
+    const t = audioCtx.currentTime;
+    // Snappy arcade sub-bass punch
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(mega ? 190 : 145, t);
+    osc.frequency.exponentialRampToValueAtTime(36, t + (mega ? 0.28 : 0.16));
+    g.gain.setValueAtTime(mega ? 0.32 : 0.24, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + (mega ? 0.30 : 0.18));
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + (mega ? 0.32 : 0.19));
+    // Crisp crunch noise burst
+    const bufLen = Math.floor(audioCtx.sampleRate * (mega ? 0.22 : 0.12));
+    const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.8);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const flt = audioCtx.createBiquadFilter();
+    flt.type = "bandpass"; flt.frequency.value = 1400; flt.Q.value = 1.2;
+    const ng = audioCtx.createGain();
+    ng.gain.setValueAtTime(0.22, t);
+    ng.gain.exponentialRampToValueAtTime(0.001, t + (mega ? 0.22 : 0.12));
+    src.connect(flt); flt.connect(ng); ng.connect(audioCtx.destination);
+    src.start(t);
+    if (mega) playChime([523.25, 659.25, 783.99, 1046.5], 0.9);
+  } catch (e) {}
+}
+
+window.triggerBurgerBlast = function(addKcal = 45) {
+  const prevCleared = Math.floor((localProf.todayKcal || 164.8) / 500);
+  localProf.todayKcal = Number(((localProf.todayKcal || 164.8) + addKcal).toFixed(1));
+  saveLocalProfile();
+  const curCleared = Math.floor(localProf.todayKcal / 500);
+  const mega = curCleared > prevCleared;
+  const rem = localProf.todayKcal % 500;
+  const pct = mega ? 1.0 : Math.min(0.98, rem / 500);
+  const bx = 350 - pct * 210; // exact jagged blast edge X on 512x192 canvas
+  const by = 96;
+
+  burgerShake = mega ? 16 : 11;
+  burgerFlash = mega ? 1.0 : 0.78;
+  burgerShockwaves.push({ x: bx, y: by, r: 12, maxR: mega ? 175 : 108, alpha: 1.0, col: mega ? "#FDE047" : "#FF6B1A" });
+  if (mega) burgerShockwaves.push({ x: 240, y: 96, r: 22, maxR: 210, alpha: 0.95, col: "#EF4444" });
+
+  const debrisCols = ["#F59E0B", "#FEF08A", "#22C55E", "#EF4444", "#7C2D12", "#FB923C", "#FFFFFF"];
+  const nParts = mega ? 54 : 34;
+  for (let i = 0; i < nParts; i++) {
+    const ang = (Math.random() - 0.5) * Math.PI * 1.5 - 0.2;
+    const spd = (mega ? 180 : 120) + Math.random() * 240;
+    burgerParticles.push({
+      x: bx + (Math.random() - 0.5) * 26,
+      y: by + (Math.random() - 0.5) * 68,
+      vx: Math.cos(ang) * spd + 55,
+      vy: Math.sin(ang) * spd - 60,
+      size: 4 + Math.random() * 8.5,
+      col: debrisCols[i % debrisCols.length],
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 14,
+      life: 0.55 + Math.random() * 0.45,
+      maxLife: 1.0,
+      spark: i % 3 === 0
+    });
+  }
+  const en = demoLang === "en";
+  burgerPopups.push({
+    x: Math.min(395, Math.max(120, bx + 26)),
+    y: 66,
+    txt: mega ? (en ? "💥 BURGER DESTROYED!" : "💥 햄버거 완전 폭파!") : `💥 -${addKcal} kcal!`,
+    sub: mega ? "500 kcal CLEAR!" : (en ? "CRUNCH!" : "타격 폭파!"),
+    col: mega ? "#4ADE80" : "#FDE047",
+    life: 1.15
+  });
+
+  playBurgerBlastSFX(mega);
+  // Update numeric displays in place so we don't wipe the active explosion canvas!
+  const kEl = document.getElementById("burger-kcal-num");
+  if (kEl) kEl.innerHTML = fmtKcalRich(localProf.todayKcal);
+  const pTag = document.getElementById("burger-pct-tag");
+  const showPct = Math.min(100, Math.round((rem / 500) * 100));
+  if (pTag) pTag.textContent = `${showPct}% ${en ? "BLASTED" : "폭파"}`;
+  const sTxt = document.getElementById("burger-sub-txt");
+  if (sTxt) sTxt.innerHTML = `${rem.toFixed(1)} / 500 kcal ${curCleared > 0 ? `<small style="color:#4ADE80;">(🍔×${curCleared} 💥)</small>` : ""}`;
+  const bFg = document.getElementById("burger-bar-fg");
+  if (bFg) bFg.style.width = `${showPct}%`;
+  drawBurgerBlastCanvas(0.035);
+};
+
+function drawBurgerVector(ctx, cx, cy) {
+  // Bottom bun
+  const bGrad = ctx.createLinearGradient(cx, cy + 32, cx, cy + 62);
+  bGrad.addColorStop(0, "#E08E36"); bGrad.addColorStop(1, "#A85D16");
+  ctx.fillStyle = bGrad;
+  roundRectPath(ctx, cx - 104, cy + 32, 208, 30, 14); ctx.fill();
+  ctx.strokeStyle = "#78350F"; ctx.lineWidth = 3; ctx.stroke();
+
+  // Flame-grilled beef patty
+  const pGrad = ctx.createLinearGradient(cx, cy + 8, cx, cy + 38);
+  pGrad.addColorStop(0, "#7C3016"); pGrad.addColorStop(1, "#451A03");
+  ctx.fillStyle = pGrad;
+  roundRectPath(ctx, cx - 110, cy + 8, 220, 30, 14); ctx.fill();
+  ctx.strokeStyle = "#2E1002"; ctx.lineWidth = 3; ctx.stroke();
+
+  // Melted cheddar cheese with juicy drips
+  ctx.fillStyle = "#FACC15";
+  ctx.beginPath();
+  ctx.moveTo(cx - 108, cy + 5);
+  ctx.lineTo(cx + 108, cy + 5);
+  ctx.lineTo(cx + 102, cy + 16);
+  ctx.lineTo(cx + 52, cy + 28);
+  ctx.lineTo(cx + 18, cy + 14);
+  ctx.lineTo(cx - 28, cy + 30);
+  ctx.lineTo(cx - 68, cy + 15);
+  ctx.lineTo(cx - 106, cy + 17);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#CA8A04"; ctx.lineWidth = 2.5; ctx.stroke();
+
+  // Tomato slices
+  ctx.fillStyle = "#EF4444";
+  roundRectPath(ctx, cx - 96, cy - 8, 92, 16, 7); ctx.fill();
+  roundRectPath(ctx, cx + 2, cy - 8, 94, 16, 7); ctx.fill();
+  ctx.fillStyle = "#FCA5A5";
+  ctx.fillRect(cx - 72, cy - 3, 24, 4); ctx.fillRect(cx + 28, cy - 3, 24, 4);
+
+  // Crisp green ruffled lettuce
+  ctx.fillStyle = "#22C55E";
+  ctx.beginPath();
+  for (let i = 0; i <= 10; i++) {
+    const lx = cx - 114 + i * 22.8;
+    const ly = cy - 12 + (i % 2 === 0 ? -7 : 5);
+    if (i === 0) ctx.moveTo(lx, ly);
+    else ctx.quadraticCurveTo(lx - 11, ly + (i % 2 === 0 ? 10 : -8), lx, ly);
+  }
+  ctx.lineTo(cx + 114, cy + 2);
+  ctx.lineTo(cx - 114, cy + 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#15803D"; ctx.lineWidth = 2.5; ctx.stroke();
+
+  // Golden toasted top bun dome
+  const tGrad = ctx.createRadialGradient(cx - 28, cy - 46, 12, cx, cy - 22, 120);
+  tGrad.addColorStop(0, "#FCD34D"); tGrad.addColorStop(0.55, "#EA8C2A"); tGrad.addColorStop(1, "#B45309");
+  ctx.fillStyle = tGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx - 106, cy - 12);
+  ctx.bezierCurveTo(cx - 106, cy - 76, cx + 106, cy - 76, cx + 106, cy - 12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#92400E"; ctx.lineWidth = 3; ctx.stroke();
+
+  // Sesame seeds
+  ctx.fillStyle = "#FEF9C3";
+  const seeds = [[-56,-36,-0.3],[-22,-48,0.1],[14,-49,-0.2],[52,-37,0.35],[-34,-26,0.2],[0,-31,-0.1],[34,-26,0.25]];
+  for (const [sx, sy, sr] of seeds) {
+    ctx.save(); ctx.translate(cx + sx, cy + sy); ctx.rotate(sr);
+    ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawBurgerBlastCanvas(dtSec = 0.033) {
+  const cvs = document.getElementById("burger-canvas");
+  if (!cvs) return;
+  const ctx = cvs.getContext("2d");
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Subtle dark radial arena backdrop
+  const bg = ctx.createRadialGradient(W * 0.44, H * 0.52, 16, W * 0.44, H * 0.52, W * 0.58);
+  bg.addColorStop(0, "#241712"); bg.addColorStop(1, "#080D18");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  const kcal = Number((localProf.todayKcal || 164.8).toFixed(1));
+  const rem = kcal % 500;
+  const burnRatio = Math.min(0.96, Math.max(0.06, rem / 500));
+  const cx = 236, cy = 104;
+  // Exact blast frontier moving right-to-left across the 220px wide burger
+  const blastX = (cx + 112) - burnRatio * 224;
+
+  // Screen shake decay
+  let sx = 0, sy = 0;
+  if (burgerShake > 0.2) {
+    sx = (Math.random() - 0.5) * burgerShake * 2;
+    sy = (Math.random() - 0.5) * burgerShake * 1.4;
+    burgerShake = Math.max(0, burgerShake - dtSec * 42);
+  }
+  ctx.save();
+  ctx.translate(sx, sy);
+
+  // Ghost silhouette of the already-blasted portion (shows how much you destroyed!)
+  ctx.save();
+  ctx.globalAlpha = 0.16;
+  drawBurgerVector(ctx, cx, cy);
+  ctx.restore();
+
+  // Clip remaining intact burger up to jagged blast edge
+  const zigPts = [
+    [blastX + 12, 12], [blastX - 10, 42], [blastX + 14, 72],
+    [blastX - 13, 102], [blastX + 11, 134], [blastX - 8, 168], [blastX + 10, 186]
+  ];
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(zigPts[0][0], 0);
+  for (const [zx, zy] of zigPts) ctx.lineTo(zx, zy);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.clip();
+  drawBurgerVector(ctx, cx, cy);
+  ctx.restore();
+
+  // Glowing seared blast-crater rim along jagged cut
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(zigPts[0][0], zigPts[0][1]);
+  for (let i = 1; i < zigPts.length; i++) ctx.lineTo(zigPts[i][0], zigPts[i][1]);
+  ctx.strokeStyle = "#FF4500"; ctx.lineWidth = 8; ctx.lineJoin = "round";
+  ctx.shadowColor = "#FF6B1A"; ctx.shadowBlur = 18; ctx.stroke();
+  ctx.strokeStyle = "#FEF08A"; ctx.lineWidth = 3; ctx.stroke();
+  ctx.restore();
+
+  // Shockwaves
+  for (let i = burgerShockwaves.length - 1; i >= 0; i--) {
+    const sw = burgerShockwaves[i];
+    sw.r += dtSec * 360;
+    sw.alpha = Math.max(0, 1 - sw.r / sw.maxR);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+    ctx.strokeStyle = sw.col; ctx.globalAlpha = sw.alpha;
+    ctx.lineWidth = 7 * sw.alpha + 1; ctx.stroke();
+    ctx.restore();
+    if (sw.alpha <= 0.02) burgerShockwaves.splice(i, 1);
+  }
+
+  // Flying debris & spark particles
+  for (let i = burgerParticles.length - 1; i >= 0; i--) {
+    const p = burgerParticles[i];
+    p.x += p.vx * dtSec; p.y += p.vy * dtSec;
+    p.vy += 420 * dtSec; p.rot += p.vr * dtSec;
+    p.life -= dtSec;
+    if (p.life <= 0) { burgerParticles.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, p.life * 1.5);
+    ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.fillStyle = p.col;
+    if (p.spark) {
+      ctx.shadowColor = "#FACC15"; ctx.shadowBlur = 10;
+      ctx.fillRect(-p.size, -2.5, p.size * 2, 5);
+    } else {
+      ctx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size * 0.8);
+    }
+    ctx.restore();
+  }
+
+  // Persistent ambient embers near the blast edge so even still screenshots look electric!
+  const tNow = performance.now() * 0.004;
+  for (let e = 0; e < 7; e++) {
+    const ex = blastX + 10 + ((e * 17) % 34) + Math.sin(tNow + e) * 6;
+    const ey = 36 + e * 22 + Math.cos(tNow * 1.3 + e) * 5;
+    ctx.fillStyle = e % 2 === 0 ? "#FDE047" : "#FB923C";
+    ctx.beginPath(); ctx.arc(ex, ey, 3.2 - (e % 3) * 0.6, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Impact flash overlay
+  if (burgerFlash > 0.02) {
+    ctx.fillStyle = `rgba(255, 220, 130, ${burgerFlash * 0.32})`;
+    ctx.fillRect(0, 0, W, H);
+    burgerFlash = Math.max(0, burgerFlash - dtSec * 3.8);
+  }
+
+  // Comic impact callouts ("💥 -45 kcal! CRUNCH!")
+  for (let i = burgerPopups.length - 1; i >= 0; i--) {
+    const pop = burgerPopups[i];
+    pop.y -= dtSec * 22;
+    pop.life -= dtSec;
+    if (pop.life <= 0) { burgerPopups.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, pop.life * 2);
+    ctx.font = "900 28px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 6; ctx.strokeStyle = "#0F172A";
+    ctx.strokeText(pop.txt, pop.x, pop.y);
+    ctx.fillStyle = pop.col;
+    ctx.fillText(pop.txt, pop.x, pop.y);
+    ctx.font = "900 17px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+    ctx.strokeText(pop.sub, pop.x, pop.y + 22);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText(pop.sub, pop.x, pop.y + 22);
+    ctx.restore();
+  }
+
+  // Left corner badge showing burned % clearly
+  const pctNum = Math.min(100, Math.round((rem / 500) * 100));
+  roundRectPath(ctx, 10, 10, 118, 30, 10);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.88)"; ctx.fill();
+  ctx.strokeStyle = "#FF7A1A"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#FDE047";
+  ctx.font = "900 15.5px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(`💥 ${pctNum}% ${demoLang === "en" ? "GONE" : "폭파"}`, 19, 30);
+
+  ctx.restore();
 }
 
 let batPhaseMode = "auto"; // "auto" | "late" | "perfect"
@@ -1683,14 +2125,23 @@ function renderHomeCards() {
   renderGoalChips();
   const g = currentGoalObj();
   const en = demoLang === "en";
+  const xpArr = ["+30 XP", "+35 XP", "+25 XP", "+45 XP"];
+  const recEn = ["Recommended 8 reps × 3 sets", "Recommended 8 reps × 3 sets", "Recommended 6 breaths × 3", "Recommended 10 reps × 3 sets"];
+  const recKo = ["추천 8회 × 3세트", "추천 8회 × 3세트", "추천 호흡 6회 × 3라운드", "추천 10회 × 3세트"];
   const grid = document.getElementById("home-grid");
   grid.innerHTML = CATEGORIES.map((c, i) => `
-    <button class="h-card" style="border-top: 4px solid ${c.themeMain}" onclick="window.selectCategory(${i})">
+    <button class="h-card" tabindex="0" style="border-top: 4px solid ${c.themeMain}" onclick="window.selectCategory(${i})">
       <div>
-        <div style="font-size:16.5px;font-weight:900;margin-bottom:3px;">${c.title}</div>
-        <div style="font-size:12.6px;color:#CBD5E1;font-weight:700;line-height:1.32;word-break:keep-all;">${c.sub}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+          <span style="display:inline-flex;align-items:center;gap:6px;font-size:15.2px;font-weight:900;color:#FFF;">
+            <span style="width:9px;height:9px;border-radius:50%;background:${c.themeMain};box-shadow:0 0 8px ${c.themeMain};flex-shrink:0;"></span>
+            <span>${c.title}</span>
+          </span>
+          <span class="h-xp">${xpArr[i]}</span>
+        </div>
+        <div style="font-size:12px;color:#CBD5E1;font-weight:700;line-height:1.34;word-break:keep-all;">${c.sub}</div>
       </div>
-      <div style="font-size:12px;font-weight:900;color:${c.themeMain};margin-top:6px;">${en ? "Tutorial → Auto-Count 10×3 ›" : `${g.ko} 맞춤 10회×3세트 ›`}</div>
+      <div style="font-size:11.8px;font-weight:900;color:${c.themeMain};margin-top:6px;">${en ? `${recEn[i]} ›` : `${recKo[i]} ›`}</div>
     </button>
   `).join("");
 }
@@ -1726,86 +2177,94 @@ function updateFlowUI() {
 
   if (flowState === "home") {
     document.getElementById("jmp-home")?.classList.add("active");
-    document.getElementById("htext").textContent = en ? "FormCoach · Posture & Rep Coach" : `FormCoach · ${gObj.ko} 가이드`;
-    hpill.textContent = en ? `🔥 ${localProf.todayKcal.toFixed(1)}kcal · Local` : `🔥 오늘 ${localProf.todayKcal.toFixed(1)}kcal · 로컬`;
+    document.getElementById("htext").textContent = en ? "FormCoach · In-Lens Trainer" : `FormCoach · ${gObj.ko} 트레이너`;
+    hpill.textContent = en ? `Lv.${localProf.totalLv} · ${localProf.streak}d Streak` : `Lv.${localProf.totalLv} · ${localProf.streak}일 연속`;
     renderHomeCards();
     btns.innerHTML = `
-      <button class="v-btn primary" onclick="window.selectCategory(${catIdx})">${cat.title} ${en ? "Start ›" : "시작 ›"}</button>
-      <button class="v-btn" onclick="window.openWeeklyLevels('summary')">${en ? "📊 Workout Log" : "📊 운동 결과 · 로그"}</button>
+      <button class="v-btn primary" tabindex="0" onclick="window.selectCategory(${catIdx})">${en ? "Start Routine ›" : "추천 운동 시작 ›"}</button>
+      <button class="v-btn" tabindex="0" onclick="window.openWeeklyLevels('summary')">${en ? "Levels & Log" : "부위 레벨 · 로그"}</button>
     `;
   } else if (flowState === "levels") {
     document.getElementById("jmp-lv")?.classList.add("active");
     vp.style.setProperty("--theme-main", "#FF7A1A");
-    document.getElementById("htext").textContent = en ? "📊 Workout Result · Exercise Log" : "📊 오늘의 운동 결과 · 운동 로그";
-    hpill.textContent = en ? "🔒 Device-Local Log" : "🔒 기기 로컬 전용 기록";
+    document.getElementById("htext").textContent = en ? "Body Levels & Workout Log" : "부위별 레벨 · 운동 로그";
+    hpill.textContent = en ? "On-Device Log" : "기기 로컬 기록";
     renderWeeklyLevels();
     btns.innerHTML = `
-      <button class="v-btn primary" onclick="window.cycleRecordTab()">${en ? "🔄 Switch Tab (Result / Log / Lv)" : "🔄 기록 탭 전환 (결과·로그·레벨)"}</button>
-      <button class="v-btn" onclick="window.openHome()">${en ? "🎯 Goal & Courses" : "🎯 목표 · 코스 선택"}</button>
+      <button class="v-btn primary" tabindex="0" onclick="window.cycleRecordTab()">${en ? "Next Tab ›" : "기록 탭 전환 ›"}</button>
+      <button class="v-btn" tabindex="0" onclick="window.openHome()">${en ? "Back to Home" : "홈으로"}</button>
     `;
   } else if (flowState === "batting") {
     vp.style.setProperty("--theme-main", "#38BDF8");
-    document.getElementById("htext").textContent = en ? "⚾ Batting Trajectory & Speed Beta" : "⚾ 야구 배팅 머신 타이밍 Beta";
-    hpill.textContent = en ? "Pitch Trajectory · km/h" : "실시간 궤적 · 구속 km/h";
+    document.getElementById("htext").textContent = en ? "v2 Preview: Batting Timing" : "v2 확장: 배팅 타이밍";
+    hpill.textContent = en ? "Pitch Arc · km/h" : "궤적 · 구속 km/h";
     drawBattingCanvas(0.016);
     btns.innerHTML = `
-      <button class="v-btn primary" onclick="window.cycleBattingJudge()">${en ? "⚾ Next Pitch (Late ↔ Perfect)" : "⚾ 투구 피드백 전환 (늦음 ↔ 정타!)"}</button>
-      <button class="v-btn" onclick="window.openWeeklyLevels('summary')">${en ? "📊 Workout Log" : "📊 운동 결과 · 로그"}</button>
+      <button class="v-btn primary" tabindex="0" onclick="window.cycleBattingJudge()">${en ? "Next Pitch ›" : "다음 투구 ›"}</button>
+      <button class="v-btn" tabindex="0" onclick="window.openHome()">${en ? "Back to Home" : "홈으로"}</button>
     `;
   } else if (flowState === "tutorial") {
-    document.getElementById("jmp-tut").classList.add("active");
-    modeTag.textContent = en ? "STEP 1 · 0.55x Slow Tutorial" : "STEP 1 · 0.55x 튜토리얼";
-    hpill.textContent = en ? "Tutorial · Est. 3-Min Set" : "튜토리얼 · 본 운동 예상 3분";
-    document.getElementById("prog-kicker").textContent = en ? "Tutorial Practice" : "튜토리얼 연습";
-    document.getElementById("prog-sub").textContent = en ? "🔊 Voice Count" : "🔊 연습 카운트";
-    document.getElementById("prog-main").textContent = en ? `Prac ${tutRep}` : `연습 ${tutRep}회`;
+    document.getElementById("jmp-tut")?.classList.add("active");
+    const tReps = targetReps();
+    modeTag.textContent = en ? "STEP 1 · 0.55x Slow Demo" : "STEP 1 · 0.55x 시범";
+    hpill.textContent = en ? `Rec: ${tReps} × ${TARGET_SETS} Sets` : `추천 ${tReps}회 × ${TARGET_SETS}세트`;
+    document.getElementById("prog-kicker").textContent = en ? "Slow Practice" : "시범 연습";
+    document.getElementById("prog-sub").textContent = en ? "Voice Count" : "음성 카운트";
+    document.getElementById("prog-main").textContent = en ? `Rep ${tutRep}` : `연습 ${tutRep}회`;
     document.getElementById("prog-word").textContent = `${KO_NUMS[((tutRep - 1) % 10) + 1]}!`;
     renderSegBar(tutRep, true);
     document.getElementById("tip-name").textContent = cat.tutTip;
     btns.innerHTML = en
-      ? `<button class="v-btn primary" onclick="window.completeTutorial()">✓ Tutorial Done (Start 10×3)</button><button class="v-btn" onclick="window.openHome()">Courses</button>`
-      : `<button class="v-btn primary" onclick="window.completeTutorial()">✓ 따라 하기 완료 (본 운동 시작)</button><button class="v-btn" onclick="window.openHome()">코스 변경</button>`;
+      ? `<button class="v-btn primary" tabindex="0" onclick="window.completeTutorial()">Start ${tReps}×${TARGET_SETS} Set ›</button><button class="v-btn" tabindex="0" onclick="window.openHome()">Courses</button>`
+      : `<button class="v-btn primary" tabindex="0" onclick="window.completeTutorial()">본 운동 시작 (${tReps}×${TARGET_SETS}) ›</button><button class="v-btn" tabindex="0" onclick="window.openHome()">코스 선택</button>`;
   } else if (flowState === "tut_success") {
-    document.getElementById("jmp-succ").classList.add("active");
-    hpill.textContent = en ? "Tutorial Clear! · 03:00" : "튜토리얼 성공! · 03:00 준비";
-    document.getElementById("m-icon").textContent = "🎉";
-    document.getElementById("m-title").textContent = en ? "Tutorial Complete!" : "튜토리얼 성공!";
+    document.getElementById("jmp-succ")?.classList.add("active");
+    const tReps = targetReps();
+    hpill.textContent = en ? `Ready · ${tReps}×${TARGET_SETS}` : `준비 완료 · ${tReps}×${TARGET_SETS}`;
+    document.getElementById("m-icon").textContent = "★";
+    document.getElementById("m-title").textContent = en ? "Form Ready!" : "시범 연습 완료!";
     document.getElementById("m-desc").innerHTML = en
-      ? `<b>${cat.fullTitle}</b> posture & breath rhythm ready.<br/>Starting main workout: <b>10 Reps × 3 Sets</b> with auto voice count!`
-      : `<b>${cat.fullTitle}</b> 자세와 호흡이 준비되었습니다.<br/>이제 코치가 숫자를 대신 세어 주는 <b>10회 × 3세트</b> 본 운동을 시작합니다!`;
+      ? `<b>${cat.fullTitle}</b> posture &amp; breathing locked in.<br/>Starting recommended <b>${tReps} reps × ${TARGET_SETS} sets</b> with voice counting.`
+      : `<b>${cat.fullTitle}</b> 자세와 호흡이 준비되었습니다.<br/>추천 <b>${tReps}회 × ${TARGET_SETS}세트</b> 본 운동을 음성 카운트와 함께 시작합니다.`;
     document.getElementById("m-badge").textContent = en
-      ? "⏱️ Est. Time 3 Min (03:00 Timer + Voice Counter Active)"
-      : "⏱️ 예상 소요 시간 3분 (03:00 타이머 + 음성 숫자 카운트)";
-    btns.innerHTML = `<button class="v-btn primary" onclick="window.startMainWorkout()">${en ? "Start Set 1 Now ›" : "본 운동 1세트 바로 시작 ›"}</button>`;
+      ? `Est. 3 Min · Voice Counter Active`
+      : `예상 3분 · 음성 숫자 카운트 작동`;
+    btns.innerHTML = `<button class="v-btn primary" tabindex="0" onclick="window.startMainWorkout()">${en ? "Start Set 1 ›" : "1세트 시작 ›"}</button>`;
   } else if (flowState === "workout") {
-    document.getElementById("jmp-work").classList.add("active");
-    modeTag.textContent = en ? `Main · ${mSpec.label}` : `본 운동 · ${mSpec.label}`;
-    hpill.textContent = en ? `⏱️ Left ${formatMMSS(remainSec)} / 03:00` : `⏱️ 남은 시간 ${formatMMSS(remainSec)} / 예상 3분`;
+    document.getElementById("jmp-work")?.classList.add("active");
+    const tReps = targetReps();
+    modeTag.textContent = mSpec.label;
+    hpill.textContent = en ? `${formatMMSS(remainSec)} Left` : `남은 ${formatMMSS(remainSec)}`;
     document.getElementById("prog-kicker").textContent = en ? `Set ${currentSet} / ${TARGET_SETS}` : `${currentSet} / ${TARGET_SETS} 세트`;
-    document.getElementById("prog-sub").textContent = en ? `🔊 Auto Count` : `🔊 음성 카운트`;
-    document.getElementById("prog-main").textContent = en ? `${currentRep} / ${TARGET_REPS}` : `${currentRep} / ${TARGET_REPS}회`;
-    document.getElementById("prog-word").textContent = `${KO_NUMS[currentRep]}!`;
+    document.getElementById("prog-sub").textContent = en ? "Voice Count" : "음성 카운트";
+    document.getElementById("prog-main").textContent = en ? `${currentRep} / ${tReps}` : `${currentRep} / ${tReps}회`;
+    document.getElementById("prog-word").textContent = `${KO_NUMS[((currentRep - 1) % 10) + 1]}!`;
     renderSegBar(currentRep, false);
     document.getElementById("tip-name").textContent = cat.workTip;
     const altBtn = cat.motions.length > 1
-      ? `<button class="v-btn" onclick="window.switchSubMotion()">${en ? "Switch Pose" : `동작 전환 (${cat.motions[(subMotionIdx+1)%cat.motions.length].label})`}</button>`
-      : `<button class="v-btn" onclick="window.togglePause()">${timerPaused ? (en ? "▶ Resume" : "▶ 타이머 재개") : (en ? "⏸ Pause" : "⏸ 일시정지")}</button>`;
-    btns.innerHTML = `${altBtn}<button class="v-btn" onclick="window.openWeeklyLevels('summary')">${en ? "📊 Result & Log" : "📊 결과 · 로그"}</button>`;
+      ? `<button class="v-btn" tabindex="0" onclick="window.switchSubMotion()">${en ? "Switch Pose" : "동작 전환"}</button>`
+      : `<button class="v-btn" tabindex="0" onclick="window.togglePause()">${timerPaused ? (en ? "Resume" : "재개") : (en ? "Pause" : "일시정지")}</button>`;
+    btns.innerHTML = `${altBtn}<button class="v-btn primary" tabindex="0" onclick="window.openWeeklyLevels('summary')">${en ? "Levels & Log" : "레벨 · 로그"}</button>`;
   } else if (flowState === "set_rest") {
-    hpill.textContent = `⏱️ 남은 시간 ${formatMMSS(remainSec)}`;
-    document.getElementById("m-icon").textContent = "🔥";
-    document.getElementById("m-title").textContent = `${currentSet - 1}세트(10회) 누적 기록`;
-    document.getElementById("m-desc").innerHTML = `⏱ 활동 시간 <b>+${Math.floor(sessionActiveSec/60)}분 ${String(Math.round(sessionActiveSec%60)).padStart(2,"0")}초</b> · 🔥 소비 칼로리 <b>+${sessionKcal.toFixed(2)}kcal</b><br/>어깨 힘을 빼고 숨을 고른 뒤 <b>${currentSet} / 3세트</b>로 이어집니다.`;
-    document.getElementById("m-badge").textContent = `이번 세션 수행 +${sessionReps}회 · 소비 칼로리는 추정 수치입니다`;
-    btns.innerHTML = `<button class="v-btn primary" onclick="window.resumeNextSet()">${currentSet}세트 바로 시작 ›</button>`;
+    hpill.textContent = en ? `${formatMMSS(remainSec)} Left` : `남은 ${formatMMSS(remainSec)}`;
+    document.getElementById("m-icon").textContent = "★";
+    document.getElementById("m-title").textContent = en ? `Set ${currentSet - 1} Complete!` : `${currentSet - 1}세트 완료!`;
+    document.getElementById("m-desc").innerHTML = en
+      ? `Active <b>+${Math.floor(sessionActiveSec/60)}m ${String(Math.round(sessionActiveSec%60)).padStart(2,"0")}s</b> · Est. <b>+${sessionKcal.toFixed(1)} kcal</b><br/>Shake out your shoulders — <b>Set ${currentSet} / ${TARGET_SETS}</b> up next.`
+      : `활동 시간 <b>+${Math.floor(sessionActiveSec/60)}분 ${String(Math.round(sessionActiveSec%60)).padStart(2,"0")}초</b> · 추정 <b>+${sessionKcal.toFixed(1)} kcal</b><br/>숨을 고른 뒤 <b>${currentSet} / ${TARGET_SETS}세트</b>로 이어집니다.`;
+    document.getElementById("m-badge").textContent = en ? `+${sessionReps} reps logged on device` : `이번 세션 +${sessionReps}회 기록 완료`;
+    btns.innerHTML = `<button class="v-btn primary" tabindex="0" onclick="window.resumeNextSet()">${en ? `Start Set ${currentSet} ›` : `${currentSet}세트 시작 ›`}</button>`;
   } else if (flowState === "complete") {
-    hpill.textContent = "✓ 3분 코스 완주!";
+    hpill.textContent = en ? "Session Clear!" : "루틴 완료!";
     document.getElementById("m-icon").textContent = "🏆";
-    document.getElementById("m-title").textContent = "오늘의 루틴 누적 완료!";
-    document.getElementById("m-desc").innerHTML = `⏱ 활동 시간 <b>+${Math.max(2, Math.floor(sessionActiveSec/60))}분 ${String(Math.round((sessionActiveSec||174)%60)).padStart(2,"0")}초</b> · 🔥 소비 칼로리 <b>+${Math.max(25.50, sessionKcal).toFixed(2)}kcal</b> · 💪 <b>+30회</b><br/>모든 기록이 기기 로컬 운동 로그에 반영되었습니다.`;
-    document.getElementById("m-badge").textContent = `🔥 운동 강도: 강한 운동 (${localProf.intensityPct}%) · 스트릭 실드 충전`;
-    btns.innerHTML = `<button class="v-btn primary" onclick="window.openWeeklyLevels('summary')">📊 오늘의 운동 결과 · 로그 보기 ›</button><button class="v-btn" onclick="window.openHome()">코스 선택</button>`;
+    document.getElementById("m-title").textContent = en ? "Body Level XP Earned!" : "부위 레벨 경험치 획득!";
+    document.getElementById("m-desc").innerHTML = en
+      ? `Active <b>+${Math.max(2, Math.floor(sessionActiveSec/60))}m ${String(Math.round((sessionActiveSec||174)%60)).padStart(2,"0")}s</b> · Est. <b>+${Math.max(25.5, sessionKcal).toFixed(1)} kcal</b> · <b>+40 XP</b><br/>Body-part levels and daily rep log updated on device.`
+      : `활동 시간 <b>+${Math.max(2, Math.floor(sessionActiveSec/60))}분 ${String(Math.round((sessionActiveSec||174)%60)).padStart(2,"0")}초</b> · 추정 <b>+${Math.max(25.5, sessionKcal).toFixed(1)} kcal</b> · <b>+40 XP</b><br/>부위별 레벨과 날짜별 로그에 자동 반영되었습니다.`;
+    document.getElementById("m-badge").textContent = en ? `Streak Shield Ready · Body Lv.${localProf.totalLv}` : `스트릭 실드 충전 · 부위 Lv.${localProf.totalLv}`;
+    btns.innerHTML = `<button class="v-btn primary" tabindex="0" onclick="window.openWeeklyLevels('summary')">${en ? "View Body Levels ›" : "부위 레벨 보기 ›"}</button><button class="v-btn" tabindex="0" onclick="window.openHome()">${en ? "Home" : "홈"}</button>`;
   }
+  syncDpadFocus(true);
 }
 
 window.openHome = function() {
@@ -1825,8 +2284,12 @@ window.selectCategory = async function(idx) {
   if (CATEGORIES[idx].musicAuto) setMeditationMusic(true);
   updateFlowUI();
   await activateMotion();
-  triggerVisualPop("연습 1", `${CATEGORIES[idx].motions[0].shortMuscle}`);
-  speakKo(`${CATEGORIES[idx].fullTitle} 튜토리얼입니다. 붉게 빛나는 부위에 집중하며 천천히 따라 해 보세요.`, 1.06, true);
+  triggerVisualPop(demoLang === "en" ? "Demo 1" : "연습 1", `${CATEGORIES[idx].motions[0].shortMuscle}`);
+  speakVoice(
+    `${CATEGORIES[idx].fullTitle}. Follow the slow demo and feel the red muscles engage.`,
+    `${CATEGORIES[idx].fullTitle} 시범입니다. 빨갛게 표시된 부위에 집중하며 천천히 따라 해 보세요.`,
+    1.04, true
+  );
 };
 
 window.completeTutorial = function() {
@@ -1834,7 +2297,12 @@ window.completeTutorial = function() {
   flowState = "tut_success";
   playChime([523.25, 659.25, 783.99, 1046.5], 0.9);
   updateFlowUI();
-  speakKo("튜토리얼 성공! 이제 제가 숫자를 세어 드리는 십 회 삼 세트 본 운동을 시작합니다.", 1.08, true);
+  const tReps = targetReps();
+  speakVoice(
+    `Form ready! Starting recommended ${tReps} reps by ${TARGET_SETS} sets. I'll count with you.`,
+    `준비 완료! 추천 ${tReps}회 ${TARGET_SETS}세트를 음성 카운트와 함께 시작합니다.`,
+    1.04, true
+  );
   clearTimeout(window._succTimer);
   if (window.manualTimeMs === null) {
     window._succTimer = setTimeout(() => {
@@ -1885,14 +2353,15 @@ window.advanceOneRep = function(announceManual = false) {
     saveLocalProfile();
   }
   playTone(987.77, 1174.66, 0.14, 0.08, "sine", 0);
-  if (currentRep < TARGET_REPS) {
+  const tReps = targetReps();
+  if (currentRep < tReps) {
     currentRep += 1;
     beatStage = 0;
-    const w = KO_NUMS[currentRep];
-    triggerVisualPop(`${currentRep}`, `${w}! (${currentRep}/10회)`);
+    const w = KO_NUMS[((currentRep - 1) % 10) + 1];
+    triggerVisualPop(`${currentRep}`, demoLang === "en" ? `${w}! (${currentRep}/${tReps})` : `${w}! (${currentRep}/${tReps}회)`);
     if (announceManual) {
       playCountAccent(currentRep);
-      speakKo(`${w}!`, 1.12, true);
+      speakVoice(currentRep === tReps ? `Last one, ${w}!` : `${w}!`, currentRep === tReps ? `마지막 ${w}!` : `${w}!`, 1.08, true);
     }
     updateFlowUI();
   } else if (currentSet < TARGET_SETS) {
@@ -1901,7 +2370,11 @@ window.advanceOneRep = function(announceManual = false) {
     beatStage = 0;
     flowState = "set_rest";
     playChime([523.25, 659.25, 783.99, 1046.5], 0.75);
-    speakKo(`열! ${currentSet - 1}세트 완료! 숨을 고른 뒤 ${currentSet}세트로 넘어갑니다.`, 1.06, true);
+    speakVoice(
+      `Set ${currentSet - 1} complete! Catch your breath for set ${currentSet}.`,
+      `${currentSet - 1}세트 완료! 숨을 고른 뒤 ${currentSet}세트로 넘어갑니다.`,
+      1.04, true
+    );
     updateFlowUI();
     clearTimeout(window._restTimer);
     if (window.manualTimeMs === null) {
@@ -1912,7 +2385,11 @@ window.advanceOneRep = function(announceManual = false) {
   } else {
     flowState = "complete";
     playChime([523.25, 659.25, 783.99, 1046.5, 1318.5], 1.1);
-    speakKo("열! 축하합니다! 십 회 삼 세트, 서른 번을 모두 완주했습니다!", 1.06, true);
+    speakVoice(
+      `Awesome work! All ${TARGET_SETS} sets complete. Body level XP earned!`,
+      `수고하셨습니다! ${TARGET_SETS}세트 완주! 부위별 레벨 경험치를 획득했습니다!`,
+      1.04, true
+    );
     updateFlowUI();
   }
 };
@@ -1924,7 +2401,7 @@ window.switchSubMotion = async function() {
   await activateMotion();
   const ms = currentMotionSpec();
   triggerVisualPop(`${currentRep}`, ms.shortMuscle);
-  speakKo(`${ms.label}. ${ms.redLabel}에 집중하세요.`, 1.08, true);
+  speakVoice(`${ms.label}. Focus on ${ms.redLabel}.`, `${ms.label}. ${ms.redLabel}에 집중하세요.`, 1.05, true);
 };
 
 window.togglePause = function() {
@@ -2040,9 +2517,9 @@ function drawMuscleAndCounterHUD(ch, mSpec, phase01, isExhale, forcePct, pulseWa
   if (primaryScreen && (flowState === "tutorial" || flowState === "workout")) {
     const { sx, sy } = primaryScreen;
     const prefix = demoLang === "en"
-      ? (isExhale ? "🔥 Engage! " : "🎯 Target: ")
-      : (isExhale ? "🔥 힘 집중! " : "🎯 자극 부위: ");
-    const labelTxt = `${prefix}${mSpec.shortMuscle} ${forcePct}%`;
+      ? (isExhale ? "ENGAGE: " : "TARGET: ")
+      : (isExhale ? "힘 집중: " : "자극 부위: ");
+    const labelTxt = `${prefix}${mSpec.shortMuscle}`;
     hudCtx.save();
     hudCtx.font = "900 21px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
     const tw = hudCtx.measureText(labelTxt).width;
@@ -2125,7 +2602,8 @@ function drawMuscleAndCounterHUD(ch, mSpec, phase01, isExhale, forcePct, pulseWa
 
     hudCtx.fillStyle = "#CBD5E1";
     hudCtx.font = "800 16px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-    hudCtx.fillText(demoLang === "en" ? (isTut ? "0.55x Slow" : `/ ${TARGET_REPS} reps`) : (isTut ? "따라 하기" : `/ ${TARGET_REPS}회`), bx + 90, by + 91);
+    const tRepsHud = targetReps();
+    hudCtx.fillText(demoLang === "en" ? (isTut ? "0.55x Slow" : `/ ${tRepsHud} reps`) : (isTut ? "따라 하기" : `/ ${tRepsHud}회`), bx + 90, by + 91);
     hudCtx.restore();
   }
 
@@ -2139,7 +2617,7 @@ function drawMuscleAndCounterHUD(ch, mSpec, phase01, isExhale, forcePct, pulseWa
     hudCtx.translate(W * 0.36, 98);
     hudCtx.scale(scale, scale);
 
-    const txt = demoLang === "en" ? `🔊 Rep ${popLabelBig} · ${popLabelSub}` : `🔊 ${popLabelBig}회 · ${popLabelSub}`;
+    const txt = demoLang === "en" ? `Rep ${popLabelBig} · ${popLabelSub}` : `${popLabelBig}회 · ${popLabelSub}`;
     hudCtx.font = "900 24px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
     const tw = hudCtx.measureText(txt).width;
     const pw = tw + 34, ph = 46;
@@ -2221,29 +2699,34 @@ window.stepDemo = function(dtSec) {
 
     if (phase01 >= 0.03 && phase01 < 0.25 && beatStage < 1) {
       beatStage = 1;
-      playTone(349.23, 440.0, 0.16, 0.07, "sine", 0); // Warm rising inhale tone
+      playTone(349.23, 440.0, 0.16, 0.07, "sine", 0);
       if (breathCycleSec >= 3.2) {
-        speakKo(cat.id === "meditation" ? "천천히 들이쉬고" : "들이쉬고", 1.12, false);
+        speakVoice(
+          cat.id === "meditation" ? "Inhale slowly" : "Inhale",
+          cat.id === "meditation" ? "천천히 들이쉬고" : "들이쉬고",
+          1.06, false
+        );
       }
     } else if (phase01 >= 0.26 && phase01 < 0.46 && beatStage < 2) {
       beatStage = 2;
-      playTone(493.88, 493.88, 0.05, 0.04, "sine", 0); // Subtle mid-inhale tempo tick
+      playTone(493.88, 493.88, 0.05, 0.04, "sine", 0);
     } else if (phase01 >= 0.48 && beatStage < 3) {
       beatStage = 3;
-      // PEAK EFFORT & LOUD CLEAR NUMBER COUNT!
-      playCountAccent(flowState === "workout" ? currentRep : 1);
+      const tRepsNow = targetReps();
+      playCountAccent(flowState === "workout" ? (currentRep === tRepsNow ? 10 : currentRep) : 1);
       if (flowState === "tutorial") {
-        triggerVisualPop(`연습 ${tutRep}`, `${koWord}! 내쉬세요`);
-        speakKo(`연습 ${koWord}, 내쉬세요`, 1.08, true);
+        triggerVisualPop(`${tutRep}`, demoLang === "en" ? `${koWord}! Exhale` : `${koWord}! 내쉬세요`);
+        speakVoice(`Practice ${koWord}, exhale.`, `연습 ${koWord}, 내쉬세요`, 1.04, true);
       } else {
-        const subMsg = currentRep === 10 ? "열! 마지막!" : `${koWord}! 내쉬세요!`;
+        const isLast = currentRep === tRepsNow;
+        const subMsg = demoLang === "en"
+          ? (isLast ? `${koWord}! Last one!` : `${koWord}! Exhale!`)
+          : (isLast ? `${koWord}! 마지막!` : `${koWord}! 내쉬세요!`);
         triggerVisualPop(`${currentRep}`, subMsg);
         if (cat.id === "meditation") {
-          speakKo(`${koWord}, 편안히 내쉬세요`, 1.02, true);
-        } else if (breathCycleSec < 3.4) {
-          speakKo(currentRep === 10 ? "마지막 열! 후!" : `${koWord}! 후!`, 1.14, true);
+          speakVoice(`${koWord}, exhale calmly.`, `${koWord}, 편안히 내쉬세요`, 0.98, true);
         } else {
-          speakKo(currentRep === 10 ? "마지막 열! 길게 내쉬세요" : `${koWord}! 내쉬세요`, 1.10, true);
+          speakVoice(isLast ? `Last one, ${koWord}! Exhale!` : `${koWord}! Exhale!`, isLast ? `마지막 ${koWord}! 후!` : `${koWord}! 후!`, 1.08, true);
         }
       }
     }
@@ -2274,7 +2757,7 @@ window.stepDemo = function(dtSec) {
     const rem = Math.max(0.1, (1.0 - phase01) * breathCycleSec).toFixed(1);
     const repVal = flowState === "tutorial" ? tutRep : currentRep;
     const koWord = KO_NUMS[((repVal - 1) % 10) + 1];
-    document.getElementById("b-phase").textContent = `🔊 "${koWord}!" · ${cat.exhaleCall}`;
+    document.getElementById("b-phase").textContent = `"${koWord}!" · ${cat.exhaleCall}`;
     document.getElementById("b-timer").textContent = `${rem}${demoLang === "en" ? "s" : "초"}`;
     document.getElementById("b-fill").style.width = `${Math.round(100 - u * 86)}%`;
     document.getElementById("b-guide").textContent = cat.exhaleSub;
@@ -2284,7 +2767,7 @@ window.stepDemo = function(dtSec) {
   }
 
   const forcePct = Math.round(heatVal * 100);
-  document.getElementById("force-pct").textContent = `${forcePct}%`;
+  document.getElementById("force-pct").textContent = demoLang === "en" ? (isExhale ? "PEAK" : "PREP") : (isExhale ? "수축" : "준비");
   document.getElementById("force-bar").style.width = `${forcePct}%`;
   applyBoneHeat(currentChar, mSpec.heatBones, heatVal);
 
@@ -2302,6 +2785,7 @@ window.stepDemo = function(dtSec) {
   renderer.render(scene, camera);
   drawMuscleAndCounterHUD(currentChar, mSpec, phase01, isExhale, forcePct, pulseWave);
   if (flowState === "batting") drawBattingCanvas(dtSec);
+  if (flowState === "levels" && recordTab === "summary") drawBurgerBlastCanvas(dtSec);
 };
 
 window.openWeeklyLevels = function(tab = "summary") {
@@ -2310,7 +2794,11 @@ window.openWeeklyLevels = function(tab = "summary") {
   flowState = "levels";
   playChime([523.25, 659.25, 783.99, 1046.5], 0.85);
   updateFlowUI();
-  speakKo("오늘의 운동 결과입니다. 총 활동 시간 이십사 분 사십칠 초, 소비 칼로리 백육십사 점 구륙 칼로리, 강한 운동 팔십육 퍼센트 달성! 모든 운동 로그는 기기 로컬에만 안전하게 저장됩니다.", 1.06, true);
+  speakVoice(
+    "Today's workout result and body levels. Active time 24 minutes, strength level 16 up, and all logs saved on device.",
+    "오늘의 운동 결과와 부위별 레벨입니다. 모든 운동 로그는 기기 로컬에만 저장됩니다.",
+    1.04, true
+  );
 };
 
 window.openBattingMode = function(mode = "auto") {
@@ -2319,9 +2807,9 @@ window.openBattingMode = function(mode = "auto") {
   batClock = mode === "late" ? 3.1 : (mode === "perfect" ? 7.1 : 0.0);
   flowState = "batting";
   updateFlowUI();
-  if (mode === "late") speakKo("백십팔 킬로미터. 스윙이 조금 늦었습니다. 반 박자 빠르게 스윙해 보세요.", 1.06, true);
-  else if (mode === "perfect") speakKo("백이십일 킬로미터! 퍼펙트 타이밍 정타!", 1.08, true);
-  else speakKo("야구 배팅 타이밍 비전입니다. 날아오는 공 궤적을 보고 타격 원에서 스윙하세요.", 1.06, true);
+  if (mode === "late") speakVoice("118 kilometers per hour. Swing slightly earlier.", "백십팔 킬로미터. 조금 더 빠르게 스윙해 보세요.", 1.04, true);
+  else if (mode === "perfect") speakVoice("121 kilometers per hour! Perfect center timing!", "백이십일 킬로미터! 센터 정타!", 1.06, true);
+  else speakVoice("Batting timing preview. Track the pitch arc and swing at the target circle.", "야구 배팅 타이밍 미리보기입니다. 공 궤적을 보고 타격 원에서 스윙하세요.", 1.04, true);
 };
 
 window.cycleBattingJudge = function() {
@@ -2329,63 +2817,130 @@ window.cycleBattingJudge = function() {
   else window.openBattingMode("late");
 };
 
+const KO_CAT_TEXT = CATEGORIES.map(c => ({
+  title: c.title.replace(/^[🟣🟢🔵🟠]\s*/, ""),
+  fullTitle: c.fullTitle, sub: c.sub,
+  m0: [c.motions[0].label, c.motions[0].redLabel, c.motions[0].shortMuscle],
+  m1: c.motions[1] ? [c.motions[1].label, c.motions[1].redLabel, c.motions[1].shortMuscle] : null,
+  tutTip: c.tutTip, workTip: c.workTip,
+  inCall: c.inhaleCall.replace(/^[🌬️😮‍💨🔥]\s*/, ""), exCall: c.exhaleCall.replace(/^[🌬️😮‍💨🔥]\s*/, ""),
+  inSub: c.inhaleSub, exSub: c.exhaleSub
+}));
+
 const EN_CAT_TEXT = [
   {
-    title: "🟣 Office Neck & Trap Stretch", fullTitle: "Desk Neck & Trapezius Relief", sub: "Relieve stiff neck & upper traps (Mixamo Neck & Arm Stretch)",
+    title: "Office Neck & Trap", fullTitle: "Desk Neck & Trapezius Relief", sub: "Release stiff neck & upper traps right at your desk",
     m0: ["Neck & Trap Stretch", "Side Neck · Upper Traps", "Neck & Traps"],
-    m1: ["Shoulder & Scapula Stretch", "Rear Deltoid · Scapula", "Rear Shoulder"],
+    m1: ["Shoulder & Scapula", "Rear Deltoid · Scapula", "Rear Shoulder"],
     tutTip: "Drop both shoulders low and stretch smoothly on the coach's beat",
-    workTip: "Exhale on each counted rep ('One! Two!') to release red tension zones",
-    inCall: "🌬️ Inhale — Lengthen Spine & Neck", exCall: "🔥 Exhale & Stretch! — Release Trap Tension",
-    inSub: "Breathe in through your nose and sit tall", exSub: "Exhale slowly with the voice count"
+    workTip: "Exhale on each counted rep to release red tension zones",
+    inCall: "Inhale — Sit Tall & Align Neck", exCall: "Exhale & Stretch — Release Traps",
+    inSub: "Breathe in steadily through your nose", exSub: "Exhale slowly with the voice count"
   },
   {
-    title: "🟢 Yoga Flow & Core", fullTitle: "Yoga Chest Expansion & Core Plank", sub: "Spinal alignment & core bracing (Mixamo Stretch & Plank)",
-    m0: ["Yoga Chest Expansion", "Thoracic Chest · Shoulders", "Chest & Posture"],
-    m1: ["Yoga Core Plank Hold", "Deep Core (TVA) · Shoulders", "Deep Abs Core!"],
-    tutTip: "Keep gaze neutral — no neck twisting — and open your ribcage wide",
+    title: "Yoga Flow & Core", fullTitle: "Yoga Chest Expansion & Core Plank", sub: "Spinal alignment & core bracing on the mat",
+    m0: ["Chest Expansion", "Thoracic Chest · Shoulders", "Chest & Posture"],
+    m1: ["Core Plank Hold", "Deep Core · Shoulders", "Abs & Core"],
+    tutTip: "Keep gaze neutral without twisting your neck — open ribcage wide",
     workTip: "Draw navel toward spine on every counted exhale to lock core stability",
-    inCall: "🌬️ Inhale — Expand Ribcage & Spine", exCall: "🔥 Exhale & Brace Core! — Lock Abs Tight!",
-    inSub: "Inhale deeply while keeping cervical spine aligned", exSub: "Hold steady with the voice count"
+    inCall: "Inhale — Expand Ribcage & Spine", exCall: "Exhale & Brace — Lock Abs Core",
+    inSub: "Inhale deeply while keeping neck neutral", exSub: "Hold steady with the voice count"
   },
   {
-    title: "🔵 Breath Meditation & Sound", fullTitle: "Diaphragmatic Breath + Healing Sound", sub: "Singing-bowl ambient audio + counted calm breathing",
-    m0: ["Seated Breath Meditation", "Diaphragm Breath · Heart Calm", "Diaphragm Breath"],
-    tutTip: "Listen to the soothing bowls — belly expands on inhale, shoulders drop on exhale",
-    workTip: "No need to count in your head — just follow the calm 10-breath voice guide",
-    inCall: "🌬️ Inhale Slowly — Fill Belly with Air", exCall: "😮‍💨 Exhale Gently — Let Shoulder Tension Melt",
-    inSub: "Breathe in gently with the ambient chord", exSub: "Release the day's fatigue on a long exhale"
+    title: "Breath Meditation", fullTitle: "Diaphragmatic Breath + Calm Sound", sub: "Synthesized singing bowls with guided calm breathing",
+    m0: ["Seated Calm Breath", "Diaphragm · Heart Calm", "Diaphragm Breath"],
+    tutTip: "Follow the singing bowls — belly expands on inhale, shoulders drop on exhale",
+    workTip: "No mental counting needed — follow the calm guided breath rhythm",
+    inCall: "Inhale Slowly — Fill Belly", exCall: "Exhale Gently — Relax Shoulders",
+    inSub: "Breathe in gently with the ambient chord", exSub: "Release daily tension on a long exhale"
   },
   {
-    title: "🟠 Gym Strength Tempo", fullTitle: "Full Air Squat & Front Shoulder Raises", sub: "Solo posture & counted strength sets (Mixamo Squat & Raises)",
-    m0: ["Full Air Squat", "Quads · Glutes · Core", "Quads & Glutes!"],
-    m1: ["Front Shoulder Raises", "Anterior Deltoids · Upper Core", "Front Deltoids!"],
-    tutTip: "Inhale on the eccentric descent, drive through glowing red muscles on exhale",
-    workTip: "Drive crisp reps on 'One! Two! Three!' without looking down at a phone",
-    inCall: "🌬️ Inhale Down — Controlled Eccentric Load", exCall: "🔥 Drive & Exhale! — Peak Muscle Contraction!",
-    inSub: "Lower smoothly with knees tracking toes", exSub: "Exhale sharply with the trainer's rep callout!"
+    title: "Gym Strength Tempo", fullTitle: "Full Air Squat & Shoulder Raises", sub: "Hands-free posture & counted strength sets",
+    m0: ["Full Air Squat", "Quads · Glutes · Core", "Quads & Glutes"],
+    m1: ["Front Shoulder Raise", "Anterior Deltoids · Core", "Front Deltoids"],
+    tutTip: "Inhale on the controlled descent, drive up through red active muscles",
+    workTip: "Drive crisp reps on every spoken count without looking at a phone",
+    inCall: "Inhale Down — Controlled Lower", exCall: "Drive Up & Exhale — Peak Power",
+    inSub: "Lower smoothly with knees tracking toes", exSub: "Exhale sharply with the voice count"
   }
 ];
 const EN_NUMS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
 window.setDemoLang = function(lg) {
   demoLang = lg;
-  if (lg === "en") {
-    for (let i = 0; i < 4; i++) {
-      const e = EN_CAT_TEXT[i], c = CATEGORIES[i];
-      c.title = e.title; c.fullTitle = e.fullTitle; c.sub = e.sub;
-      c.motions[0].label = e.m0[0]; c.motions[0].redLabel = e.m0[1]; c.motions[0].shortMuscle = e.m0[2];
-      if (c.motions[1] && e.m1) { c.motions[1].label = e.m1[0]; c.motions[1].redLabel = e.m1[1]; c.motions[1].shortMuscle = e.m1[2]; }
-      c.tutTip = e.tutTip; c.workTip = e.workTip;
-      c.inhaleCall = e.inCall; c.exhaleCall = e.exCall; c.inhaleSub = e.inSub; c.exhaleSub = e.exSub;
-    }
-    for (let k = 1; k <= 10; k++) KO_NUMS[k] = EN_NUMS[k];
-    document.querySelector(".cue-red span").textContent = "🔥 Active Target Muscle";
-    document.querySelector(".cue-tip div").textContent = "● Form & Alignment Cue";
-    document.getElementById("b-meta").textContent = "🔊 Auto Voice Rep & Breath";
+  const src = lg === "en" ? EN_CAT_TEXT : KO_CAT_TEXT;
+  for (let i = 0; i < 4; i++) {
+    const e = src[i], c = CATEGORIES[i];
+    c.title = e.title; c.fullTitle = e.fullTitle; c.sub = e.sub;
+    c.motions[0].label = e.m0[0]; c.motions[0].redLabel = e.m0[1]; c.motions[0].shortMuscle = e.m0[2];
+    if (c.motions[1] && e.m1) { c.motions[1].label = e.m1[0]; c.motions[1].redLabel = e.m1[1]; c.motions[1].shortMuscle = e.m1[2]; }
+    c.tutTip = e.tutTip; c.workTip = e.workTip;
+    c.inhaleCall = e.inCall; c.exhaleCall = e.exCall; c.inhaleSub = e.inSub; c.exhaleSub = e.exSub;
   }
+  const nums = lg === "en" ? EN_NUMS : KO_NUMS_ORIG;
+  for (let k = 1; k <= 10; k++) KO_NUMS[k] = nums[k];
+  const rLbl = document.getElementById("cue-red-lbl");
+  const tLbl = document.getElementById("cue-tip-lbl");
+  if (rLbl) rLbl.textContent = lg === "en" ? "ACTIVE MUSCLE" : "힘이 들어가는 부위";
+  if (tLbl) tLbl.textContent = lg === "en" ? "FORM CUE" : "바른 자세 포인트";
+  document.getElementById("b-meta").textContent = lg === "en" ? "Voice Rep & Breath Guide" : "음성 숫자·호흡 카운트";
+  const vb = document.getElementById("voice-btn");
+  if (vb) vb.textContent = lg === "en" ? (voiceOn ? "Voice ON" : "Voice OFF") : (voiceOn ? "음성 ON" : "음성 OFF");
   updateFlowUI();
 };
+
+// ==================== META RAY-BAN DISPLAY D-PAD / TEMPLE TOUCHPAD NAVIGATION ====================
+let dpadIdx = 0;
+function getVisibleDpadTargets() {
+  const vp = document.getElementById("display-viewport");
+  if (!vp) return [];
+  let scope = [];
+  if (flowState === "home") {
+    scope = [...vp.querySelectorAll("#home-grid .h-card, #goal-chips .goal-chip, #btns .v-btn")];
+  } else if (flowState === "levels") {
+    scope = [...vp.querySelectorAll("#rec-tabs .rec-tab, #rec-body .blast-btn, #rec-body .rf-date-row, #btns .v-btn")];
+  } else {
+    scope = [...vp.querySelectorAll("#btns .v-btn")];
+  }
+  return scope.filter(el => el && el.offsetParent !== null);
+}
+
+function syncDpadFocus(reset = false) {
+  document.querySelectorAll(".dpad-focus").forEach(el => el.classList.remove("dpad-focus"));
+  const items = getVisibleDpadTargets();
+  if (!items.length) return;
+  if (reset) dpadIdx = 0;
+  dpadIdx = ((dpadIdx % items.length) + items.length) % items.length;
+  items[dpadIdx].classList.add("dpad-focus");
+  if (window.manualTimeMs === null) {
+    try { items[dpadIdx].focus({ preventScroll: true }); } catch (e) {}
+  }
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  const items = getVisibleDpadTargets();
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+    e.preventDefault();
+    if (!items.length) return;
+    dpadIdx = (dpadIdx + (e.key === "ArrowDown" && flowState === "home" && dpadIdx < 2 ? 2 : 1)) % items.length;
+    syncDpadFocus(false);
+    playTone(620, 680, 0.05, 0.04, "sine", 0);
+  } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if (!items.length) return;
+    const step = (e.key === "ArrowUp" && flowState === "home" && dpadIdx >= 2 && dpadIdx < 4) ? 2 : 1;
+    dpadIdx = (dpadIdx - step + items.length) % items.length;
+    syncDpadFocus(false);
+    playTone(540, 480, 0.05, 0.04, "sine", 0);
+  } else if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    if (items[dpadIdx]) items[dpadIdx].click();
+  } else if (e.key === "Escape" || e.key === "Backspace") {
+    e.preventDefault();
+    if (flowState !== "home") window.openHome();
+  }
+});
 
 // Panel Wire-ups
 document.querySelectorAll("[data-cat]").forEach(b => {
@@ -2409,9 +2964,12 @@ document.querySelectorAll("[data-cam]").forEach(b => {
 document.getElementById("voice-btn").addEventListener("click", (e) => {
   ensureAudio();
   voiceOn = !voiceOn;
-  e.target.textContent = voiceOn ? "🔊 숫자·호흡 사운드 ON" : "🔈 숫자·호흡 사운드 OFF";
+  e.target.textContent = demoLang === "en" ? (voiceOn ? "Voice ON" : "Voice OFF") : (voiceOn ? "음성 ON" : "음성 OFF");
   e.target.classList.toggle("on", voiceOn);
   if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+document.getElementById("lang-toggle-btn")?.addEventListener("click", () => {
+  window.setDemoLang(demoLang === "en" ? "ko" : "en");
 });
 document.getElementById("music-btn").addEventListener("click", () => setMeditationMusic(!musicOn));
 document.getElementById("skin-btn").addEventListener("click", async () => {
@@ -2430,9 +2988,10 @@ function loop(now) {
   if (dt < 0.030) return;
   prevNow = now;
   window.stepDemo(dt);
+  if (flowState === "levels" && recordTab === "summary") drawBurgerBlastCanvas(dt);
 }
 
-updateFlowUI();
+window.setDemoLang("en");
 activateMotion().then(() => {
   window.stepDemo(0.016);
   requestAnimationFrame(loop);
