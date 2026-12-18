@@ -283,20 +283,29 @@
     pointer-events: auto;
   }
   .coach-bubble {
-    position: relative; border-radius: 17px; padding: 10px 12px;
-    background: linear-gradient(155deg, #1E365C 0%, #101E38 100%);
-    border: 1.8px solid rgba(56,189,248,0.65);
-    box-shadow: inset 0 1.5px 0 rgba(186,230,253,0.28), 0 5px 0 #071020, 0 8px 18px rgba(0,0,0,0.45);
+    position: relative; border-radius: 17px; padding: 8px 11px;
+    background: linear-gradient(155deg, #24375C 0%, #101D36 100%);
+    border: 1.8px solid rgba(250,204,21,0.72);
+    box-shadow: inset 0 1.5px 0 rgba(254,240,138,0.34), 0 5px 0 #071020, 0 0 16px rgba(250,204,21,0.16);
   }
   .coach-bubble::before {
     content: ""; position: absolute; left: -8px; top: 24px;
-    width: 12px; height: 12px; background: #192E4F;
-    border-left: 1.8px solid rgba(56,189,248,0.65); border-bottom: 1.8px solid rgba(56,189,248,0.65);
+    width: 12px; height: 12px; background: #1D3052;
+    border-left: 1.8px solid rgba(250,204,21,0.72); border-bottom: 1.8px solid rgba(250,204,21,0.72);
     transform: rotate(45deg);
   }
-  .cb-kicker { font-size: 9.8px; font-weight: 900; color: #7DD3FC; letter-spacing: 0.45px; text-transform: uppercase; margin-bottom: 2px; }
-  .cb-line { font-size: 15.5px; font-weight: 900; color: #FFFFFF; line-height: 1.22; letter-spacing: -0.25px; }
-  .cb-sub { font-size: 10.8px; font-weight: 800; color: #FDE68A; margin-top: 4px; }
+  .cb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+  .cb-kicker { font-size: 9.8px; font-weight: 900; color: #FDE047; letter-spacing: 0.45px; text-transform: uppercase; }
+  .cb-reward {
+    font-size: 9.5px; font-weight: 900; color: #0F172A;
+    background: linear-gradient(180deg, #FEF08A, #F59E0B);
+    padding: 1px 6.5px; border-radius: 99px; white-space: nowrap;
+  }
+  .cb-line { font-size: 14.8px; font-weight: 900; color: #FFFFFF; line-height: 1.2; letter-spacing: -0.3px; }
+  .cb-prog-row { display: flex; align-items: center; gap: 7px; margin-top: 5px; }
+  .cb-prog-bg { flex: 1; height: 7px; border-radius: 99px; background: rgba(6,10,20,0.85); border: 1px solid rgba(250,204,21,0.38); overflow: hidden; }
+  .cb-prog-fg { height: 100%; width: 67%; border-radius: 99px; background: linear-gradient(90deg, #4ADE80, #FACC15); box-shadow: 0 0 8px rgba(74,222,128,0.65); }
+  .cb-sub { font-size: 10px; font-weight: 900; color: #86EFAC; white-space: nowrap; }
   .goal-box {
     background: linear-gradient(180deg, rgba(22,33,56,0.92), rgba(11,17,31,0.96));
     border: 1.4px solid rgba(148,163,184,0.34); border-radius: 15px; padding: 7px 9px;
@@ -331,7 +340,7 @@
     border-radius: 18px; padding: 10px 12px;
     background: linear-gradient(165deg, #1E2F4E 0%, #0E172B 100%);
     border: 1.8px solid rgba(148,163,184,0.34); color: #FFF; text-align: left; cursor: pointer;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-family: inherit;
+    display: flex; flex-direction: row; align-items: center; gap: 12px; font-family: inherit;
     box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), 0 5px 0 #070C17, 0 8px 18px rgba(0,0,0,0.48);
     transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease;
   }
@@ -341,25 +350,26 @@
     box-shadow: inset 0 2px 0 rgba(255,255,255,0.34), 0 7px 0 #070C17, 0 0 18px var(--card-glow, rgba(56,189,248,0.3));
   }
   .h-card:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1.5px 0 #070C17; }
-  .h-top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .h-ico-orb {
-    width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
+    width: 64px; height: 64px; border-radius: 16px; flex-shrink: 0;
     display: inline-flex; align-items: center; justify-content: center;
-    background: var(--card-orb, rgba(56,189,248,0.2));
-    border: 1.4px solid var(--card-col, #38BDF8);
-    box-shadow: 0 0 12px var(--card-glow, rgba(56,189,248,0.3));
+    background: radial-gradient(circle at 32% 28%, var(--card-orb, rgba(56,189,248,0.32)), rgba(10,16,30,0.92) 78%);
+    border: 2px solid var(--card-col, #38BDF8);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 12px var(--card-glow, rgba(56,189,248,0.35));
   }
-  .h-title-txt { font-size: 15.2px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.3px; line-height: 1.1; }
+  .h-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 9px; height: 100%; padding: 2px 0; }
+  .h-top-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+  .h-title-txt { font-size: 16px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.35px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .h-bot-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .h-meta-pill {
-    font-size: 11px; font-weight: 900; color: #E2E8F0;
-    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.14);
-    padding: 2px 8px; border-radius: 99px; white-space: nowrap;
+    font-size: 11.4px; font-weight: 900; color: #E2E8F0;
+    background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);
+    padding: 2.5px 8px; border-radius: 99px; white-space: nowrap;
   }
-  .h-play-tag { font-size: 11.4px; font-weight: 900; color: var(--card-col, #38BDF8); white-space: nowrap; }
+  .h-play-tag { font-size: 12px; font-weight: 900; color: var(--card-col, #38BDF8); white-space: nowrap; }
   .h-xp {
-    display: inline-block; font-size: 10.2px; font-weight: 900; padding: 2px 7px; border-radius: 99px;
-    background: rgba(250,204,21,0.18); border: 1px solid rgba(250,204,21,0.58); color: #FEF08A;
+    display: inline-block; font-size: 10px; font-weight: 900; padding: 2px 6.5px; border-radius: 99px;
+    background: rgba(250,204,21,0.20); border: 1px solid rgba(250,204,21,0.62); color: #FEF08A;
     white-space: nowrap; flex-shrink: 0;
   }
 
@@ -645,9 +655,15 @@
       </div>
       <div class="home-hero-side">
         <div class="coach-bubble">
-          <div class="cb-kicker" id="cb-kicker">READY TO MOVE</div>
-          <div class="cb-line" id="cb-line">Let's burn 3 min!</div>
-          <div class="cb-sub" id="cb-sub">Voice count · Hands-free</div>
+          <div class="cb-top">
+            <span class="cb-kicker" id="cb-kicker">★ TODAY'S QUEST</span>
+            <span class="cb-reward" id="cb-reward">+50 XP</span>
+          </div>
+          <div class="cb-line" id="cb-line">Clear 1 Routine · 30 Reps</div>
+          <div class="cb-prog-row">
+            <div class="cb-prog-bg"><div class="cb-prog-fg" id="cb-prog-fg"></div></div>
+            <span class="cb-sub" id="cb-sub">2 / 3 Done</span>
+          </div>
         </div>
         <div class="goal-box">
           <div class="goal-hdr">
@@ -2633,10 +2649,13 @@ window.previewHomeCourse = function(idx) {
   const c = CATEGORIES[idx] || CATEGORIES[0];
   matMat.emissive.setHex(c.themeHex);
   matEdges.material.color.setHex(c.themeHex);
-  const linesEn = ["Loosen neck & traps!", "Flow & lock your core!", "Breathe deep & unwind.", "Let's crush 10×3 reps!"];
-  const linesKo = ["목·어깨 3분 풀어봐요!", "코어에 힘 딱 잡아봐요!", "깊게 숨 쉬고 쉬어가요.", "10회×3세트 가볼까요!"];
+  const linesEn = ["Quest: Neck Relief 8×3", "Quest: Yoga Core 8×3", "Quest: Deep Breath 6×3", "Quest: Air Squat 10×3"];
+  const linesKo = ["도전: 목·어깨 이완 8회×3", "도전: 요가 코어 8회×3", "도전: 복식 호흡 6회×3", "도전: 스쿼트 근력 10회×3"];
+  const rewArr = ["+30 XP", "+35 XP", "+25 XP", "+45 XP"];
   const el = document.getElementById("cb-line");
   if (el) el.textContent = en ? linesEn[idx] : linesKo[idx];
+  const rw = document.getElementById("cb-reward");
+  if (rw) rw.textContent = rewArr[idx];
   document.querySelectorAll(".h-card").forEach((b, bi) => b.classList.toggle("sel", bi === idx));
 };
 
@@ -2648,22 +2667,24 @@ function renderHomeCards() {
   const xpArr = ["+30 XP", "+35 XP", "+25 XP", "+45 XP"];
   const recEn = ["8×3 · 3m", "8×3 · 3m", "6×3 · 3m", "10×3 · 3m"];
   const recKo = ["8회×3 · 3분", "8회×3 · 3분", "6회×3 · 3분", "10회×3 · 3분"];
-  const orbBg = ["rgba(192,132,252,0.22)", "rgba(52,211,153,0.22)", "rgba(56,189,248,0.22)", "rgba(250,204,21,0.22)"];
-  const glowRgba = ["rgba(192,132,252,0.34)", "rgba(52,211,153,0.34)", "rgba(56,189,248,0.34)", "rgba(250,204,21,0.34)"];
+  const orbBg = ["rgba(192,132,252,0.34)", "rgba(52,211,153,0.34)", "rgba(56,189,248,0.34)", "rgba(250,204,21,0.34)"];
+  const glowRgba = ["rgba(192,132,252,0.38)", "rgba(52,211,153,0.38)", "rgba(56,189,248,0.38)", "rgba(250,204,21,0.38)"];
   const svgs = [
-    `<svg width="17" height="17" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="5.5" r="3" fill="#E9D5FF"/><path d="M4.5 16.5C5.2 12.2 7.2 10.5 10 10.5C12.8 10.5 14.8 12.2 15.5 16.5" stroke="#C084FC" stroke-width="2.4" stroke-linecap="round"/><path d="M5 8.5L3 10.5M15 8.5L17 10.5" stroke="#F0ABFC" stroke-width="2" stroke-linecap="round"/></svg>`,
-    `<svg width="17" height="17" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="4.8" r="2.6" fill="#A7F3D0"/><path d="M4 11L10 9L16 11M10 9V14.5M7 17.5L10 14.5L13 17.5" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    `<svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M3 10.5C5.2 7.2 7.8 7.2 10 10.5C12.2 13.8 14.8 13.8 17 10.5" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/><path d="M5 14.5C7 12.5 13 12.5 15 14.5" stroke="#BAE6FD" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-    `<svg width="17" height="17" viewBox="0 0 20 20" fill="none"><path d="M4.5 10H15.5" stroke="#FDE047" stroke-width="2.6" stroke-linecap="round"/><rect x="2.5" y="6.5" width="3" height="7" rx="1.4" fill="#FACC15"/><rect x="14.5" y="6.5" width="3" height="7" rx="1.4" fill="#FACC15"/></svg>`
+    `<svg width="42" height="42" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="11.5" r="5.2" fill="#F3E8FF" stroke="#C084FC" stroke-width="1.8"/><path d="M9.5 31C11 23 14.8 19.5 20 19.5C25.2 19.5 29 23 30.5 31" stroke="#C084FC" stroke-width="3.6" stroke-linecap="round"/><path d="M9 14.5C6.5 16.5 5.8 19.2 6.8 21.8M31 14.5C33.5 16.5 34.2 19.2 33.2 21.8" stroke="#F0ABFC" stroke-width="2.6" stroke-linecap="round"/><path d="M16 19.5H24" stroke="#FB7185" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+    `<svg width="42" height="42" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="9.5" r="4.8" fill="#D1FAE5" stroke="#34D399" stroke-width="1.8"/><path d="M7.5 20L20 16.5L32.5 20" stroke="#34D399" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 16.5V27.5" stroke="#6EE7B7" stroke-width="3.8" stroke-linecap="round"/><path d="M12.5 33.5L20 27.5L27.5 33.5" stroke="#34D399" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    `<svg width="42" height="42" viewBox="0 0 40 40" fill="none"><path d="M6 17.5C10.5 11.5 15.5 11.5 20 17.5C24.5 23.5 29.5 23.5 34 17.5" stroke="#38BDF8" stroke-width="3.8" stroke-linecap="round"/><path d="M9 26.5C13 21.5 17 21.5 20 25.5C23 29.5 27 29.5 31 25.5" stroke="#BAE6FD" stroke-width="3.2" stroke-linecap="round"/><circle cx="20" cy="10" r="3" fill="#E0F2FE"/></svg>`,
+    `<svg width="42" height="42" viewBox="0 0 40 40" fill="none"><path d="M10 20H30" stroke="#FEF08A" stroke-width="4.4" stroke-linecap="round"/><rect x="4.5" y="12.5" width="5.5" height="15" rx="2.5" fill="#FACC15" stroke="#FEF9C3" stroke-width="1.3"/><rect x="10.8" y="15" width="3.8" height="10" rx="1.8" fill="#F59E0B"/><rect x="30" y="12.5" width="5.5" height="15" rx="2.5" fill="#FACC15" stroke="#FEF9C3" stroke-width="1.3"/><rect x="25.4" y="15" width="3.8" height="10" rx="1.8" fill="#F59E0B"/></svg>`
   ];
   const liveTxt = document.getElementById("home-live-txt");
   if (liveTxt) liveTxt.textContent = en ? "3D LIVE COACH" : "3D 라이브 코치";
   const kicker = document.getElementById("cb-kicker");
-  if (kicker) kicker.textContent = en ? "TODAY'S COACH" : "오늘의 3D 코치";
+  if (kicker) kicker.textContent = en ? "★ TODAY'S QUEST" : "★ 오늘의 도전 과제";
+  const reward = document.getElementById("cb-reward");
+  if (reward) reward.textContent = "+50 XP";
   const line = document.getElementById("cb-line");
-  if (line) line.textContent = en ? "Let's burn 3 min!" : "3분 같이 달려요!";
+  if (line) line.textContent = en ? "Clear 1 Course · Burn Burger" : "1코스 완주 · 햄버거 연소!";
   const sub = document.getElementById("cb-sub");
-  if (sub) sub.textContent = en ? "Pick a course to start" : "코스를 고르면 바로 시작";
+  if (sub) sub.textContent = en ? "2 / 3 Done" : "2 / 3 달성";
   const strip = document.getElementById("home-fun-strip");
   if (strip) strip.innerHTML = en
     ? `<span>⚡ 3 MIN</span><span>🔊 VOICE</span><span>🔥 +XP</span>`
@@ -2675,16 +2696,16 @@ function renderHomeCards() {
       style="--card-col:${c.themeMain};--card-orb:${orbBg[i]};--card-glow:${glowRgba[i]};border-top:3.5px solid ${c.themeMain};"
       onmouseenter="window.previewHomeCourse(${i})" onfocus="window.previewHomeCourse(${i})"
       onclick="window.selectCategory(${i})">
-      <div class="h-top-row">
-        <span style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
-          <span class="h-ico-orb">${svgs[i]}</span>
+      <span class="h-ico-orb">${svgs[i]}</span>
+      <div class="h-card-body">
+        <div class="h-top-row">
           <span class="h-title-txt">${en ? shortTitlesEn[i] : shortTitlesKo[i]}</span>
-        </span>
-        <span class="h-xp">${xpArr[i]}</span>
-      </div>
-      <div class="h-bot-row">
-        <span class="h-meta-pill">${en ? recEn[i] : recKo[i]}</span>
-        <span class="h-play-tag">${en ? "PLAY ›" : "시작 ›"}</span>
+          <span class="h-xp">${xpArr[i]}</span>
+        </div>
+        <div class="h-bot-row">
+          <span class="h-meta-pill">${en ? recEn[i] : recKo[i]}</span>
+          <span class="h-play-tag">${en ? "PLAY ›" : "시작 ›"}</span>
+        </div>
       </div>
     </button>
   `).join("");
