@@ -68,7 +68,31 @@
     box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.28), 0 0 18px rgba(56, 189, 248, 0.55) !important;
   }
 
-  .hdr { display: flex; align-items: center; justify-content: space-between; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,0.14); z-index: 5; gap: 8px; }
+  .hdr { display: flex; align-items: center; justify-content: space-between; padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.14); z-index: 15; gap: 8px; }
+  /* ALWAYS-ON DAILY BURGER-BURN GAUGE STRIP (Visible on every screen!) */
+  #always-burger-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 7px;
+    padding: 4px 10px; border-radius: 11px; z-index: 15; margin-top: 4px;
+    background: linear-gradient(90deg, rgba(249,115,22,0.24) 0%, rgba(15,23,42,0.92) 55%, rgba(234,88,12,0.20) 100%);
+    border: 1.4px solid rgba(251,146,60,0.62);
+    box-shadow: inset 0 1px 0 rgba(255,230,180,0.22), 0 2px 8px rgba(0,0,0,0.45);
+  }
+  .ab-left { display: flex; align-items: center; gap: 5px; font-size: 11.2px; font-weight: 900; color: #FEF08A; white-space: nowrap; }
+  .ab-track { flex: 1; height: 8.5px; border-radius: 99px; background: rgba(0,0,0,0.65); border: 1px solid rgba(251,146,60,0.48); overflow: hidden; min-width: 72px; }
+  .ab-fill { height: 100%; width: 33%; border-radius: 99px; background: linear-gradient(90deg, #FACC15, #F97316, #EF4444); box-shadow: 0 0 10px rgba(249,115,22,0.75); transition: width 0.25s ease; }
+  .ab-right { font-size: 10.8px; font-weight: 900; color: #FDBA74; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wk7-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    margin-top: 3px; padding: 3.5px 6px; border-radius: 10px;
+    background: rgba(15,23,42,0.82); border: 1px solid rgba(251,146,60,0.38);
+  }
+  .wk7-day {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px;
+    padding: 2px 1px; border-radius: 7px; font-size: 9px; font-weight: 900; color: #94A3B8; line-height: 1.1;
+  }
+  .wk7-day.done { background: rgba(249,115,22,0.24); border: 1px solid rgba(251,146,60,0.60); color: #FDE047; }
+  .wk7-day.today { background: rgba(250,204,21,0.22); border: 1.4px solid #FACC15; color: #FFFFFF; box-shadow: 0 0 8px rgba(250,204,21,0.35); }
+  .wk7-ico { font-size: 12px; line-height: 1.05; }
   .htitle { display: flex; align-items: center; gap: 8px; font-size: 18.5px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--theme-main, #C084FC); box-shadow: 0 0 10px var(--theme-main, #C084FC); flex-shrink: 0; }
   .timer-pill {
@@ -77,14 +101,14 @@
     white-space: nowrap; font-variant-numeric: tabular-nums;
   }
 
-  #workout-view { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; margin: 6px 0; }
+  #workout-view { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; margin: 4px 0; }
   .coach-stage {
-    border-radius: 22px; padding: 6px 9px 6px 6px; background: rgba(10,16,28,0.72);
+    border-radius: 22px; padding: 5px 9px 5px 6px; background: rgba(10,16,28,0.72);
     border: 1.5px solid rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    height: 292px; position: relative;
+    height: 266px; position: relative;
   }
   .gl-wrap {
-    width: 356px; height: 278px; position: relative; border-radius: 16px; overflow: hidden; flex-shrink: 0;
+    width: 356px; height: 254px; position: relative; border-radius: 16px; overflow: hidden; flex-shrink: 0;
     cursor: grab; background: radial-gradient(circle at 50% 45%, rgba(56,189,248,0.10), rgba(8,12,21,0.52));
   }
   .gl-wrap:active { cursor: grabbing; }
@@ -107,7 +131,7 @@
     padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; z-index: 6; white-space: nowrap;
   }
 
-  .side-cues { width: 176px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; height: 278px; }
+  .side-cues { width: 176px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; height: 254px; }
   .set-card {
     background: linear-gradient(165deg, #1E3254 0%, #0F1A2E 100%);
     border: 2px solid var(--theme-main, #38BDF8); border-radius: 16px; padding: 8px 10px;
@@ -157,7 +181,7 @@
 
   /* Full-View Overlays inside 600x600 */
   #home-overlay, #modal-overlay, #levels-overlay, #batting-overlay {
-    position: absolute; inset: 58px 20px 70px 20px; z-index: 12;
+    position: absolute; inset: 86px 20px 68px 20px; z-index: 12;
     display: none; flex-direction: column; justify-content: space-between;
   }
   #home-overlay { background: rgba(10, 15, 27, 0.97); border-radius: 22px; padding: 8px 4px; gap: 7px; }
@@ -249,7 +273,7 @@
     border: 1.8px solid #FF7A1A; border-radius: 15px; padding: 6px 10px;
     box-shadow: inset 0 1.5px 0 rgba(255,220,170,0.22), 0 4px 14px rgba(255,90,20,0.20);
   }
-  #burger-canvas { width: 256px; height: 96px; border-radius: 10px; flex-shrink: 0; display: block; background: rgba(6,10,18,0.65); }
+  #burger-canvas { width: 248px; height: 82px; border-radius: 10px; flex-shrink: 0; display: block; background: rgba(6,10,18,0.65); }
   .burger-meta { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; }
   .blast-btn {
     width: 100%; height: 30px; border-radius: 11px;
@@ -356,6 +380,12 @@
   <div class="hdr">
     <div class="htitle"><span class="dot"></span><span id="htext">FormCoach · In-Lens Trainer</span></div>
     <span class="timer-pill" id="hpill">Est. 03:00</span>
+  </div>
+  <!-- ALWAYS-ON DAILY BURGER-BURN WORKOUT GAUGE -->
+  <div id="always-burger-bar" onclick="window.openWeeklyLevels('summary')" style="cursor:pointer;">
+    <span class="ab-left" id="ab-lbl">🍔🔥 Today's Burn</span>
+    <div class="ab-track"><div class="ab-fill" id="ab-fill"></div></div>
+    <span class="ab-right" id="ab-val">165/500 kcal (33%) · Wk 4.3/7🍔</span>
   </div>
 
   <!-- Persistent 3D Stage + Muscle Target Reticles + Giant Visual Counter + Breath Coach -->
@@ -1590,6 +1620,23 @@ function renderWeeklyLevels() {
             <button class="blast-btn" tabindex="0" onclick="window.triggerBurgerBlast(45)">🔥💥 ${en ? "BURN +45 kcal!" : "45 kcal 불태우기!"}</button>
           </div>
         </div>
+        <div class="wk7-row" id="wk7-row">
+          ${[
+            { dEn: "Mon", dKo: "월", st: "done",  pct: "100%" },
+            { dEn: "Tue", dKo: "화", st: "done",  pct: "100%" },
+            { dEn: "Wed", dKo: "수", st: "done",  pct: "100%" },
+            { dEn: "Thu", dKo: "목", st: "done",  pct: "100%" },
+            { dEn: "Fri", dKo: "금", st: "today", pct: `${bPct}%` },
+            { dEn: "Sat", dKo: "토", st: "todo",  pct: "0%" },
+            { dEn: "Sun", dKo: "일", st: "todo",  pct: "0%" },
+          ].map(w => `
+            <div class="wk7-day ${w.st}">
+              <span>${en ? w.dEn : w.dKo}</span>
+              <span class="wk7-ico">${w.st === "done" ? "🔥" : (w.st === "today" ? "🍔" : "⚪")}</span>
+              <span>${w.pct}</span>
+            </div>
+          `).join("")}
+        </div>
       </div>
 
       <div class="rf-split">
@@ -1745,6 +1792,22 @@ function playBurgerBlastSFX(mega = false) {
   } catch (e) {}
 }
 
+function updateAlwaysBurgerBar() {
+  const en = demoLang === "en";
+  const k = Number((localProf.todayKcal || 164.8).toFixed(1));
+  const rem = k % 500;
+  const pct = Math.min(100, Math.round((rem / 500) * 100));
+  const wkTotal = (4.0 + Math.min(1.0, k / 500)).toFixed(1);
+  const lbl = document.getElementById("ab-lbl");
+  const fill = document.getElementById("ab-fill");
+  const val = document.getElementById("ab-val");
+  if (lbl) lbl.textContent = en ? "🍔🔥 Today's Burn" : "🍔🔥 오늘 햄버거 연소";
+  if (fill) fill.style.width = `${Math.max(4, pct)}%`;
+  if (val) val.textContent = en
+    ? `${rem.toFixed(0)}/500 kcal (${pct}%) · Wk ${wkTotal}/7🍔`
+    : `${rem.toFixed(0)}/500 kcal (${pct}%) · 주간 ${wkTotal}/7🍔`;
+}
+
 window.triggerBurgerBlast = function(addKcal = 45) {
   const prevCleared = Math.floor((localProf.todayKcal || 164.8) / 500);
   localProf.todayKcal = Number(((localProf.todayKcal || 164.8) + addKcal).toFixed(1));
@@ -1802,6 +1865,7 @@ window.triggerBurgerBlast = function(addKcal = 45) {
   if (sTxt) sTxt.innerHTML = `${rem.toFixed(1)} / 500 kcal ${curCleared > 0 ? `<small style="color:#4ADE80;">(🍔×${curCleared} 🔥)</small>` : ""}`;
   const bFg = document.getElementById("burger-bar-fg");
   if (bFg) bFg.style.width = `${showPct}%`;
+  updateAlwaysBurgerBar();
   drawBurgerBlastCanvas(0.035);
 };
 
@@ -2233,6 +2297,7 @@ function updateFlowUI() {
 
   document.getElementById("htext").textContent = cat.title;
   document.getElementById("red-name").textContent = mSpec.redLabel;
+  updateAlwaysBurgerBar();
 
   const homeOv = document.getElementById("home-overlay");
   const modOv = document.getElementById("modal-overlay");
@@ -2747,10 +2812,10 @@ window.stepDemo = function(dtSec) {
     sessionKcal += kcalDelta;
     localProf.todaySec += dtSec;
     localProf.todayKcal = Number((localProf.todayKcal + kcalDelta).toFixed(2));
-    const burgerPctLive = Math.min(100, Math.round(((localProf.todayKcal % 500) / 500) * 100));
     document.getElementById("hpill").textContent = demoLang === "en"
-      ? `⏱️ ${formatMMSS(remainSec)} · 🔥 ${localProf.todayKcal.toFixed(0)}kcal (🍔${burgerPctLive}%)`
-      : `⏱️ ${formatMMSS(remainSec)} · 🔥 ${localProf.todayKcal.toFixed(0)}kcal (🍔${burgerPctLive}%)`;
+      ? `⏱️ ${formatMMSS(remainSec)} · 🔥 ${localProf.todayKcal.toFixed(0)}kcal`
+      : `⏱️ ${formatMMSS(remainSec)} · 🔥 ${localProf.todayKcal.toFixed(0)}kcal`;
+    updateAlwaysBurgerBar();
   }
 
   // Synchronized Voice Number Counting + Rhythm Chimes across each Rep!
