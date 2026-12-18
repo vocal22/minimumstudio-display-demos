@@ -123,7 +123,7 @@
     flex-shrink: 0;
   }
   .pill {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     padding: 4px 10px;
     border-radius: 999px;
@@ -168,7 +168,7 @@
     min-width: 0;
   }
   .lv-badge {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     padding: 3px 9px;
     border-radius: 999px;
@@ -197,7 +197,7 @@
     transition: width 0.45s cubic-bezier(.22, 1, .36, 1);
   }
   .xp-meta {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--mint-dim);
     white-space: nowrap;
@@ -266,45 +266,45 @@
     padding: 0 4px;
   }
   .pot-date {
-    font-size: 12px;
+    font-size: 13.5px;
     font-weight: 700;
-    color: #9BBAB4;
+    color: #A7C8C2;
     letter-spacing: 0.2px;
   }
   .pot-tag-mini {
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 800;
-    padding: 1px 6px;
+    padding: 1.5px 7px;
     border-radius: 999px;
-    background: rgba(94, 235, 212, 0.14);
+    background: rgba(94, 235, 212, 0.16);
     color: var(--mint);
   }
   .pot-svg-box {
-    width: 84px;
-    height: 84px;
+    width: 80px;
+    height: 80px;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: -2px 0;
   }
   .pot-svg-box svg {
-    width: 82px;
-    height: 82px;
+    width: 78px;
+    height: 78px;
     overflow: visible;
   }
   .pot-name {
-    font-size: 15.5px;
+    font-size: 16.5px;
     font-weight: 800;
     color: #FFFFFF;
     line-height: 1.15;
   }
   .pot-status-pill {
-    margin-top: 3px;
-    font-size: 11.5px;
+    margin-top: 2px;
+    font-size: 13px;
     font-weight: 800;
     padding: 2.5px 9px;
     border-radius: 999px;
-    letter-spacing: -0.1px;
+    letter-spacing: -0.15px;
     white-space: nowrap;
   }
   .sp-done { background: rgba(52, 211, 153, 0.20); color: #6EE7B7; border: 1px solid rgba(52, 211, 153, 0.45); }
@@ -383,7 +383,7 @@
   .card.amber .c-line2 { color: #FCD34D; }
   .card.coral .c-line2 { color: #FCA5A5; }
   .c-line3 {
-    font-size: 12.8px;
+    font-size: 13.8px;
     color: var(--muted);
     margin-top: 3px;
     line-height: 1.35;
@@ -457,24 +457,24 @@
     transform: translateY(-1px);
   }
 
-  /* Toast Banner inside display */
+  /* Toast Banner positioned cleanly at top under header (never covers bottom pots!) */
   .toast {
     position: absolute;
     left: 20px;
     right: 20px;
-    bottom: 72px;
+    top: 62px;
     z-index: 20;
-    padding: 10px 14px;
-    border-radius: 14px;
-    background: rgba(8, 32, 28, 0.96);
+    padding: 9px 14px;
+    border-radius: 13px;
+    background: rgba(8, 32, 28, 0.97);
     border: 1.5px solid var(--mint-bright);
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 800;
     color: #FFFFFF;
     text-align: center;
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(-8px);
     pointer-events: none;
     transition: opacity 0.22s ease, transform 0.22s ease;
   }
@@ -743,7 +743,7 @@ const I18N = {
       ["recap", "5. 💐 Weekly Recap"],
       ["team", "6. 🙌 High-Five & Team"]
     ],
-    legend: "<b>Promise Garden Guide:</b> 🌸 Done · ⏰🌸 Late Clear · 🥀! Overdue · ⊗ Missed · 🌷 Undated · 🌱 In Progress.<br/><b>Try it:</b> Pinch <b>Emma</b> &amp; <b>Sora</b> to hit <b>75 pts (Day 3)</b> → <b>Lv.5 Gardener</b> + <b>💐 Weekly Bouquet</b>!",
+    legend: "<b>Promise Garden Guide:</b> 🌸 Done · ⏰🌸 Late Clear · 🥀! Overdue · ⊗ Missed · 🌷 Undated · 🌱 In Progress.<br/><b>Try it:</b> Pinch <b>Emma</b> &amp; <b>Sora</b> (today's 2 firm missions) → <b>65/65 pts (Day 3)</b> → <b>Lv.5 Gardener</b> + <b>💐 Weekly Bouquet</b>!",
     statusLabel: {
       done: "Done",
       late_done: "Late Clear",
@@ -757,7 +757,7 @@ const I18N = {
     cached: "Cached",
     offlineQueued: "Offline · Queued",
     gardenerTitle: "Gardener",
-    missionPts: (t, lv, xp) => `Today <b>${t}/75</b> · ${xp}/100`,
+    missionPts: (t, lv, xp) => `Today <b>${t}/65</b> · ${xp}/100`,
     screens: {
       garden: "Promise Garden",
       pot_detail: "Meeting Pot Detail",
@@ -790,7 +790,7 @@ const I18N = {
       ["recap", "5. 💐 주간 정원 결산"],
       ["team", "6. 🙌 하이파이브·팀 보드"]
     ],
-    legend: "<b>약속 정원 상태 한눈에:</b> 🌸 완료 · ⏰🌸 기한 후 완료 · 🥀! 기한 지남 · ⊗ 미팅 불발 · 🌷 날짜 미정 · 🌱 진행 중.<br/><b>체험 팁:</b> <b>에마</b>·<b>소라</b> 화분을 완료해 <b>75점(3일차)</b> → <b>Lv.5 정원사</b> + <b>💐 한 주의 꽃다발</b>을 열어 보세요!",
+    legend: "<b>약속 정원 상태 한눈에:</b> 🌸 완료 · ⏰🌸 기한 후 완료 · 🥀! 기한 지남 · ⊗ 미팅 불발 · 🌷 날짜 미정 · 🌱 진행 중.<br/><b>체험 팁:</b> 오늘 미션 <b>에마</b>·<b>소라</b> 화분을 완료해 <b>65/65점(3일차)</b> → <b>Lv.5 정원사</b> + <b>💐 한 주의 꽃다발</b>을 열어 보세요!",
     statusLabel: {
       done: "완료",
       late_done: "기한 후 완료",
@@ -804,7 +804,7 @@ const I18N = {
     cached: "캐시됨",
     offlineQueued: "오프라인 대기",
     gardenerTitle: "정원사",
-    missionPts: (t, lv, xp) => `오늘 <b>${t}/75점</b> · ${xp}/100`,
+    missionPts: (t, lv, xp) => `오늘 <b>${t}/65점</b> · ${xp}/100`,
     screens: {
       garden: "약속 정원",
       pot_detail: "미팅 화분 상세",
@@ -828,56 +828,58 @@ function initialState() {
     selectedPotId: "emma",
     offline: false,
     queuedCount: 0,
-    // Exact Day 3 XP state:
-    // Daily Open (+5) + Day 3 Streak (+10) + Jimin Kept (+10) = 25/75 pts today
-    // Total starts at Lv.4 (50/100) so keeping Emma (+10) + Sora (+10 + 30 full clear)
-    // hits EXACTLY 75/75 pts today AND levels up to Lv.5 Gardener (100 -> 0/100)!
+    // Exact Day 3 XP state (100% transparent math):
+    // Daily Open (+5) + Day 3 Streak (+10) = 15 pts already earned today.
+    // Today's 2 Firm Mission Promises (Emma +10, Sora +10) + 100% Daily Clear (+30) = +50 pts -> 65/65 pts today!
+    // Level starts at Lv.4 (50/100) so finishing Emma (+10 -> 60) + Sora (+10 + 30 -> 100) hits Lv.5 Gardener & 3 flowers (Weekly Bouquet)!
     level: 4,
     xp: 50,
-    todayPts: 25,
+    todayPts: 15,
     streakDays: 3,
     dailyClearAwarded: false,
     bouquetUnlocked: false,
     justBloomedId: null,
-    // Mutual confirmation & stickers
+    // Mutual confirmation & stickers (localized cleanly)
     mutualConfirmed: false,
-    stickers: ["🤝 Great Expo Chat"],
+    stickers: [{ en: "🤝 Great Expo Chat", kr: "🤝 즐거운 부스 미팅" }],
     // Memo & Split state
     memoMode: "clean", // 'clean' (Emma+Luca) or 'noisy' (Needs check demo)
     splitItems: [
       {
         id: "sp_emma",
+        potId: "emma",
         contact: "Emma Collins",
+        contactKr: "에마 콜린스",
         task: "Send PC demo build (Fri 17:00)",
         taskKr: "PC 데모 빌드 발송 (금 17:00)",
         bucket: "firm", // firm | undated | check
-        venue: "Expo Hall B",
         raw: "Send Emma the PC demo build by Friday 5 PM"
       },
       {
         id: "sp_luca",
+        potId: "luca",
         contact: "Luca Moretti",
+        contactKr: "루카 모레티",
         task: "Ping when console build is ready",
         taskKr: "콘솔 빌드 준비 시 연락",
         bucket: "undated",
-        venue: "Expo Hall B",
         raw: "message Luca when the console build is ready"
       }
     ],
-    // Noisy Hall 3-step quick input
+    // Noisy Hall 3-step quick input (indexes so EN/KR stay synced!)
     quickStep: 0,
-    quickContact: "Emma Collins",
-    quickTask: "Send PC demo build",
-    quickTime: "Fri 17:00 (Calendar)",
-    // Exact 6 Pots from Proposal Page 3
+    quickContactIdx: 0,
+    quickTaskIdx: 0,
+    quickTimeIdx: 0,
+    // Exact 6 Pots from Proposal Page 3 (dates strictly aligned with Briefing & Today's Promises!)
     pots: [
       {
         id: "jimin", date: "12.14", name: "Jimin", nameKr: "지민",
         role: "KR Indie Publisher", roleKr: "국내 퍼블리셔",
         topic: "Switch build localization check", topicKr: "스위치 빌드 현지화 점검",
         promise: "Send JP/KR string sheet", promiseKr: "한·일 텍스트 시트 전달",
-        deadline: "Mon 18:00 · Kept", deadlineKr: "월 18:00 · 완료",
-        status: "done", firmToday: true, keptToday: true
+        deadline: "12.14 Mon 18:00 · Kept", deadlineKr: "12.14 월 18:00 · 완료",
+        status: "done", firmToday: false, keptToday: false, needsCheck: false
       },
       {
         id: "noah", date: "12.14", name: "Noah", nameKr: "노아",
@@ -885,7 +887,7 @@ function initialState() {
         topic: "Storefront feature slot review", topicKr: "스토어 피처드 슬롯 협의",
         promise: "Share key art & trailer cut", promiseKr: "키아트 및 트레일러 컷 공유",
         deadline: "Tue 15:00 (Overdue)", deadlineKr: "화 15:00 (기한 지남)",
-        status: "overdue", firmToday: false, keptToday: false
+        status: "overdue", firmToday: false, keptToday: false, needsCheck: false
       },
       {
         id: "yuna", date: "12.15", name: "Yuna", nameKr: "유나",
@@ -893,7 +895,7 @@ function initialState() {
         topic: "Co-op netcode benchmark", topicKr: "멀티 넷코드 벤치마크",
         promise: "15:00 Booth sync (No-show)", promiseKr: "15:00 부스 미팅 (일정 불발)",
         deadline: "12.15 · Original date logged", deadlineKr: "12.15 · 원래 날짜 기록 보존",
-        status: "missed", firmToday: false, keptToday: false, rescheduled: false
+        status: "missed", firmToday: false, keptToday: false, rescheduled: false, needsCheck: false
       },
       {
         id: "luca", date: "12.16", name: "Luca", nameKr: "루카",
@@ -901,7 +903,7 @@ function initialState() {
         topic: "Console publishing roadmap", topicKr: "콘솔 퍼블리싱 로드맵",
         promise: "Ping when console build is ready", promiseKr: "콘솔 빌드 준비되면 연락",
         deadline: "Undated · Excluded from mission", deadlineKr: "날짜 미정 · 오늘 미션 제외",
-        status: "undated", firmToday: false, keptToday: false
+        status: "undated", firmToday: false, keptToday: false, needsCheck: false
       },
       {
         id: "emma", date: "12.17", name: "Emma", nameKr: "에마",
@@ -909,7 +911,7 @@ function initialState() {
         topic: "PC demo & console timeline", topicKr: "PC 데모 및 콘솔 일정",
         promise: "Send PC demo build", promiseKr: "PC 데모 빌드 발송",
         deadline: "Fri 17:00 · Google Calendar", deadlineKr: "금 17:00 · Google 캘린더",
-        status: "in_progress", firmToday: true, keptToday: false
+        status: "in_progress", firmToday: true, keptToday: false, needsCheck: false
       },
       {
         id: "sora", date: "12.18", name: "Sora", nameKr: "소라",
@@ -917,7 +919,7 @@ function initialState() {
         topic: "EN-subtitled trailer review", topicKr: "영문 자막 트레일러 검토",
         promise: "Send EN-subtitled trailer", promiseKr: "영문 자막 트레일러 발송",
         deadline: "Fri 19:00 · Google Calendar", deadlineKr: "금 19:00 · Google 캘린더",
-        status: "in_progress", firmToday: true, keptToday: false
+        status: "in_progress", firmToday: true, keptToday: false, needsCheck: false
       }
     ]
   };
@@ -1093,9 +1095,8 @@ function completePot(potId) {
   }
   p.status = wasOverdue ? "late_done" : "done";
   p.keptToday = true;
-  p.deadline = wasOverdue
-    ? (S.lang === "kr" ? "기한 후 완료 · 시계 표시" : "Late Clear · Clock badge")
-    : (S.lang === "kr" ? "약속 완료 ✓" : "Promise Kept ✓");
+  p.needsCheck = false;
+  p.deadline = wasOverdue ? "Late Clear · Clock badge" : "Promise Kept ✓";
   p.deadlineKr = wasOverdue ? "기한 후 완료 · 시계 표시" : "약속 완료 ✓";
   S.justBloomedId = p.id;
   playBloomFanfare();
@@ -1173,13 +1174,13 @@ function triggerStateLock() {
   }, 160);
 }
 
-function goScreen(scr, focusIdx = 0) {
+function goScreen(scr, focusIdx = 0, preserveBloom = false) {
   if (stateLocked) return;
   triggerStateLock();
   S.prevScreen = S.screen;
   S.screen = scr;
   S.focusIdx = focusIdx;
-  S.justBloomedId = null;
+  if (!preserveBloom) S.justBloomedId = null;
   playTone(620, 0.06, "sine", 0.06);
   render();
 }
@@ -1208,13 +1209,13 @@ function render() {
     return `<button class="jump-btn ${active ? "active" : ""}" onclick="goScreen('${id}', ${id === 'garden' ? 4 : 0})">${label}</button>`;
   }).join("");
 
-  // Top Bar inside 600x600 display
+  // Top Bar inside 600x600 display (100% localized)
   const rightPill = S.screen === "garden" || S.screen === "pot_detail" || S.screen === "recap"
     ? `<span class="pill private">🔒 ${t.privateBadge}</span>`
     : S.screen === "briefing"
-      ? `<span class="pill">Today 14:00</span>`
+      ? `<span class="pill">${S.lang === "kr" ? "오늘 14:00" : "Today 14:00"}</span>`
       : S.screen === "team"
-        ? `<span class="pill gold">Pass #4821</span>`
+        ? `<span class="pill gold">${S.lang === "kr" ? "패스 #4821" : "Pass #4821"}</span>`
         : `<span class="pill">${S.lang === "kr" ? "12/18 (금)" : "Fri 12/18"}</span>`;
 
   const cachePill = S.offline
@@ -1260,11 +1261,15 @@ function render() {
       const focused = (S.focusIdx === idx);
       const isAnim = (S.justBloomedId === p.id);
       const stTxt = t.statusLabel[p.status] || p.status;
-      const miniTag = p.firmToday && p.status === "in_progress"
-        ? `<span class="pot-tag-mini">${S.lang === "kr" ? "오늘 미션" : "Mission"}</span>`
-        : p.status === "late_done"
-          ? `<span class="pot-tag-mini" style="color:#FEF08A">⏰</span>`
-          : "";
+      const miniTag = p.needsCheck
+        ? `<span class="pot-tag-mini" style="color:#FCD34D;background:rgba(245,184,65,0.22)">${S.lang === "kr" ? "확인 필요" : "Check?"}</span>`
+        : p.rescheduled
+          ? `<span class="pot-tag-mini" style="color:#7CF5E2">${S.lang === "kr" ? "재예약됨" : "Resched."}</span>`
+          : p.firmToday && p.status === "in_progress"
+            ? `<span class="pot-tag-mini">${S.lang === "kr" ? "오늘 미션" : "Mission"}</span>`
+            : p.status === "late_done"
+              ? `<span class="pot-tag-mini" style="color:#FEF08A">⏰</span>`
+              : "";
       return `
         <div class="pot-card st-${p.status} ${focused ? "focused" : ""}" onclick="focusAndRun(${idx})">
           <div class="pot-top-row">
@@ -1304,10 +1309,10 @@ function render() {
     let primaryAction = null;
     if (p.status === "in_progress") {
       primaryLbl = S.lang === "kr" ? "🌸 약속 지킴 (+10점)" : "🌸 Promise Kept (+10)";
-      primaryAction = () => { completePot(p.id); goScreen("garden", S.pots.findIndex(x => x.id === p.id)); };
+      primaryAction = () => { completePot(p.id); goScreen("garden", S.pots.findIndex(x => x.id === p.id), true); };
     } else if (p.status === "overdue") {
       primaryLbl = S.lang === "kr" ? "⏰🌸 뒤늦게 완료 (+10점)" : "⏰🌸 Complete Late (+10)";
-      primaryAction = () => { completePot(p.id); goScreen("garden", S.pots.findIndex(x => x.id === p.id)); };
+      primaryAction = () => { completePot(p.id); goScreen("garden", S.pots.findIndex(x => x.id === p.id), true); };
     } else if (p.status === "undated") {
       primaryLbl = S.lang === "kr" ? "📅 날짜 지정 (월 14:00)" : "📅 Set Date (Mon 14:00)";
       primaryAction = () => {
@@ -1384,6 +1389,7 @@ function render() {
     const emma = S.pots.find(p => p.id === "emma");
     const sora = S.pots.find(p => p.id === "sora");
     const luca = S.pots.find(p => p.id === "luca");
+    const undatedCnt = S.pots.filter(p => p.status === "undated").length;
 
     const rows = [
       {
@@ -1391,7 +1397,7 @@ function render() {
         cls: emma.status === "done" ? "gold" : "",
         l1: `${potName(emma)} · ${potRole(emma)}`,
         l2: `${potPromise(emma)} · ${S.lang === "kr" ? "금 17:00" : "Fri 17:00"}`,
-        l3: S.lang === "kr" ? "지난 만남 12/15 부스 · 선택해 ‘약속 지킴 ✓’ 완료" : "Last met 12/15 Booth · Pinch to mark 'Promise Kept ✓'",
+        l3: S.lang === "kr" ? "12/17 부스 미팅 · 선택해 ‘약속 지킴 ✓’ 완료" : "Met 12/17 Booth · Pinch to mark 'Promise Kept ✓'",
         act: () => completePot("emma")
       },
       {
@@ -1399,15 +1405,15 @@ function render() {
         cls: sora.status === "done" ? "gold" : "",
         l1: `${potName(sora)} · ${potRole(sora)}`,
         l2: `${potPromise(sora)} · ${S.lang === "kr" ? "금 19:00" : "Fri 19:00"}`,
-        l3: S.lang === "kr" ? "지난 만남 12/15 부스 · 선택해 ‘약속 지킴 ✓’ 완료" : "Last met 12/15 Booth · Pinch to mark 'Promise Kept ✓'",
+        l3: S.lang === "kr" ? "12/18 부스 미팅 · 선택해 ‘약속 지킴 ✓’ 완료" : "Met 12/18 Booth · Pinch to mark 'Promise Kept ✓'",
         act: () => completePot("sora")
       },
       {
         pot: luca,
         cls: luca.status === "undated" ? "amber" : "",
-        l1: S.lang === "kr" ? `미정 약속 (${luca.status === "undated" ? 2 : 1}건)` : `Undated (${luca.status === "undated" ? 2 : 1})`,
+        l1: S.lang === "kr" ? `미정 약속 (${undatedCnt}건)` : `Undated (${undatedCnt})`,
         l2: `${potName(luca)} · ${potPromise(luca)}`,
-        l3: S.lang === "kr" ? "날짜가 정해질 때까지 캘린더와 분리 보관 · 선택해 화분 보기" : "Held cleanly out of Calendar until dated · Pinch to open pot",
+        l3: S.lang === "kr" ? "12/16 미팅 · 날짜 미정 대기 목록 · 선택해 화분 열기" : "Met 12/16 · Held out of Calendar until dated · Pinch for pot",
         act: () => { S.selectedPotId = "luca"; goScreen("pot_detail", 0); }
       }
     ];
@@ -1458,7 +1464,7 @@ function render() {
               <span>${S.lang === "kr" ? "에마 콜린스 · 영국 퍼블리셔" : "Emma Collins · UK Publisher"}</span>
               <span style="font-size:13px;color:var(--mint)" title="Optional audio readout">🔊</span>
             </div>
-            <div class="c-line2">${S.lang === "kr" ? "지난 만남 12/15 부스 · PC 빌드 약속" : "Last met 12/15 Expo Hall B · PC build promised"}</div>
+            <div class="c-line2">${S.lang === "kr" ? "지난 만남 12/17 부스 · PC 빌드 약속" : "Last met 12/17 Expo Hall B · PC build promised"}</div>
             <div class="c-line3" style="color:#E2FAF5;font-weight:700">${S.lang === "kr" ? "이번에 꺼낼 이야기: 콘솔 출시 일정 문의" : "Bring up next: Ask console timeline"}</div>
           </div>
         </div>
@@ -1478,7 +1484,7 @@ function render() {
     const b1 = currentFocusables.length;
     currentFocusables.push({ type: "btn", action: () => goScreen("memo", 0) });
     bottom.innerHTML = `
-      <button class="btn-glass ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">✓ ${S.lang === "kr" ? "약속 지킴" : "Promise Kept ✓"}</button>
+      <button class="btn-glass ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">✓ ${S.lang === "kr" ? "약속 지킴" : "Promise Kept"}</button>
       <button class="btn-glass primary ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">🎙 ${S.lang === "kr" ? "+ 3초 메모" : "+ 3s Memo"}</button>
     `;
   }
@@ -1498,12 +1504,12 @@ function render() {
         S.memoMode = (S.memoMode === "clean" ? "noisy" : "clean");
         if (S.memoMode === "clean") {
           S.splitItems = [
-            { id: "sp_emma", contact: "Emma Collins", task: "Send PC demo build (Fri 17:00)", taskKr: "PC 데모 빌드 발송 (금 17:00)", bucket: "firm", raw: "Send Emma the PC demo build by Friday 5 PM" },
-            { id: "sp_luca", contact: "Luca Moretti", task: "Ping when console build is ready", taskKr: "콘솔 빌드 준비 시 연락", bucket: "undated", raw: "message Luca when the console build is ready" }
+            { id: "sp_emma", potId: "emma", contact: "Emma Collins", contactKr: "에마 콜린스", task: "Send PC demo build (Fri 17:00)", taskKr: "PC 데모 빌드 발송 (금 17:00)", bucket: "firm", raw: "Send Emma the PC demo build by Friday 5 PM" },
+            { id: "sp_luca", potId: "luca", contact: "Luca Moretti", contactKr: "루카 모레티", task: "Ping when console build is ready", taskKr: "콘솔 빌드 준비 시 연락", bucket: "undated", raw: "message Luca when the console build is ready" }
           ];
         } else {
           S.splitItems = [
-            { id: "sp_sora_chk", contact: "Sora (Needs check)", task: "Send pitch deck — Unclear date held safely", taskKr: "피치덱 발송 — 모호한 날짜 보류(원문 보존)", bucket: "check", raw: "Send Sora the pitch deck sometime next... (hall noise)" }
+            { id: "sp_sora_chk", potId: "sora", contact: "Sora", contactKr: "소라", task: "Send pitch deck — Unclear date held safely", taskKr: "피치덱 발송 — 모호한 날짜 보류(원문 보존)", bucket: "check", raw: "Send Sora the pitch deck sometime next... (hall noise)" }
           ];
         }
         playTone(720, 0.06);
@@ -1539,28 +1545,43 @@ function render() {
 
   /* -------------------- 4B. SILENT 3-STEP QUICK INPUT (NOISY HALL) -------------------- */
   else if (S.screen === "quick") {
-    const contacts = ["Emma Collins", "Luca Moretti", "Sora", "Noah"];
-    const tasks = ["Send PC demo build", "Send pitch deck", "Follow up console"];
-    const times = ["Fri 17:00 (Calendar)", "Mon 10:00 (Calendar)", "Undated Queue"];
+    const contacts = [
+      { id: "emma", en: "Emma Collins", kr: "에마 콜린스" },
+      { id: "luca", en: "Luca Moretti", kr: "루카 모레티" },
+      { id: "sora", en: "Sora", kr: "소라" },
+      { id: "noah", en: "Noah", kr: "노아" }
+    ];
+    const tasks = [
+      { en: "Send PC demo build", kr: "PC 데모 빌드 발송" },
+      { en: "Send pitch deck", kr: "피치덱 자료 발송" },
+      { en: "Follow up console build", kr: "콘솔 빌드 일정 확인" }
+    ];
+    const times = [
+      { en: "Fri 17:00 (Calendar)", kr: "금 17:00 (캘린더 확정)", bucket: "firm" },
+      { en: "Mon 10:00 (Calendar)", kr: "월 10:00 (캘린더 확정)", bucket: "firm" },
+      { en: "Undated Queue", kr: "날짜 미정 대기 목록", bucket: "undated" }
+    ];
+    const lbl = o => S.lang === "kr" ? o.kr : o.en;
     const stepData = [
-      { title: S.lang === "kr" ? "1/3 단계 · 상대 선택" : "Step 1/3 · Select Contact", opts: contacts, cur: S.quickContact, set: v => { S.quickContact = v; S.quickStep = 1; } },
-      { title: S.lang === "kr" ? "2/3 단계 · 약속 내용" : "Step 2/3 · Select Deliverable", opts: tasks, cur: S.quickTask, set: v => { S.quickTask = v; S.quickStep = 2; } },
-      { title: S.lang === "kr" ? "3/3 단계 · 기한 선택" : "Step 3/3 · Firm Date vs. Undated", opts: times, cur: S.quickTime, set: v => { S.quickTime = v; } }
+      { title: S.lang === "kr" ? "1/3 단계 · 상대 선택" : "Step 1/3 · Select Contact", opts: contacts, curIdx: S.quickContactIdx, set: i => { S.quickContactIdx = i; S.quickStep = 1; } },
+      { title: S.lang === "kr" ? "2/3 단계 · 약속 내용" : "Step 2/3 · Select Deliverable", opts: tasks, curIdx: S.quickTaskIdx, set: i => { S.quickTaskIdx = i; S.quickStep = 2; } },
+      { title: S.lang === "kr" ? "3/3 단계 · 기한 선택" : "Step 3/3 · Firm Date vs. Undated", opts: times, curIdx: S.quickTimeIdx, set: i => { S.quickTimeIdx = i; } }
     ];
     const st = stepData[S.quickStep];
     const chipsHtml = st.opts.map((opt, idx) => {
-      currentFocusables.push({ type: "chip", action: () => { st.set(opt); playTone(700, 0.05); render(); } });
-      return `<button class="chip ${st.cur === opt ? "active" : ""} ${S.focusIdx === idx ? "focused" : ""}" onclick="focusAndRun(${idx})">${opt}</button>`;
+      currentFocusables.push({ type: "chip", action: () => { st.set(idx); playTone(700, 0.05); render(); } });
+      return `<button class="chip ${st.curIdx === idx ? "active" : ""} ${S.focusIdx === idx ? "focused" : ""}" onclick="focusAndRun(${idx})">${lbl(opt)}</button>`;
     }).join("");
 
+    const cSel = contacts[S.quickContactIdx], tSel = tasks[S.quickTaskIdx], tmSel = times[S.quickTimeIdx];
     body.innerHTML = `
       <div class="card">
-        <div class="c-line1"><span>${st.title}</span><span class="pill">Silent Mode</span></div>
+        <div class="c-line1"><span>${st.title}</span><span class="pill">${S.lang === "kr" ? "무음 모드" : "Silent Mode"}</span></div>
         <div class="step-chips">${chipsHtml}</div>
       </div>
       <div class="card" style="background:rgba(9,24,23,0.8)">
         <div class="c-line3">${S.lang === "kr" ? "선택 요약" : "Selected Preview"}</div>
-        <div class="c-line2">${S.quickContact} · ${S.quickTask} · ${S.quickTime}</div>
+        <div class="c-line2">${lbl(cSel)} · ${lbl(tSel)} · ${lbl(tmSel)}</div>
       </div>
     `;
 
@@ -1568,8 +1589,19 @@ function render() {
     currentFocusables.push({
       type: "btn",
       action: () => {
-        showToast(S.lang === "kr" ? "✓ 무음 입력 저장 완료 · 약속 정원에 반영됨" : "✓ Silent quick entry saved to Today & Promise Garden");
-        goScreen("garden", 4);
+        const targetPot = S.pots.find(p => p.id === cSel.id);
+        if (targetPot) {
+          targetPot.promise = tSel.en;
+          targetPot.promiseKr = tSel.kr;
+          targetPot.deadline = tmSel.en;
+          targetPot.deadlineKr = tmSel.kr;
+          targetPot.status = tmSel.bucket === "undated" ? "undated" : "in_progress";
+          targetPot.needsCheck = false;
+        }
+        if (S.offline) S.queuedCount += 1;
+        saveLocal();
+        showToast(S.lang === "kr" ? `✓ ${lbl(cSel)} 무음 입력이 약속 정원에 반영되었습니다` : `✓ Saved ${lbl(cSel)} entry directly to Promise Garden`);
+        goScreen("garden", S.pots.findIndex(p => p.id === cSel.id));
       }
     });
     const b1 = currentFocusables.length;
@@ -1580,15 +1612,24 @@ function render() {
     `;
   }
 
-  /* -------------------- 4C. AUTO-SPLIT REVIEW (1-PINCH FLIP) -------------------- */
+  /* -------------------- 4C. AUTO-SPLIT REVIEW (SAFE 'NEEDS CHECK' + 1-PINCH FLIP) -------------------- */
   else if (S.screen === "split") {
     body.innerHTML = S.splitItems.map((it, idx) => {
       currentFocusables.push({
         type: "card",
         action: () => {
-          it.bucket = (it.bucket === "firm" ? "undated" : "firm");
+          if (it.bucket === "check") {
+            // Proposal rule: never blindly push 'Needs check' to Calendar without explicit date confirmation!
+            it.bucket = "undated";
+            showToast(S.lang === "kr" ? "⏳ 확인 필요 → 날짜 미정 대기 목록으로 안전 보류" : "⏳ Needs check → Safely moved to Undated waitlist");
+          } else if (it.id === "sp_sora_chk" && it.bucket === "undated") {
+            it.bucket = "check";
+            showToast(S.lang === "kr" ? "🔍 ‘확인 필요’ 보류 상태로 유지 (원문 보존)" : "🔍 Held in 'Needs check' until date confirmed");
+          } else {
+            it.bucket = (it.bucket === "firm" ? "undated" : "firm");
+            showToast(S.lang === "kr" ? "⇄ 핀치 1회로 확정 ↔ 미정 분류를 전환했습니다" : "⇄ Flipped Calendar ↔ Undated in 1 pinch");
+          }
           playTone(760, 0.06);
-          showToast(S.lang === "kr" ? "⇄ 핀치 1회로 분류를 전환했습니다" : "⇄ Flipped Calendar ↔ Undated in 1 pinch");
           render();
         }
       });
@@ -1598,8 +1639,12 @@ function render() {
       const badge = isFirm
         ? (S.lang === "kr" ? "확정 → Google 캘린더" : "Firm → Google Calendar")
         : isCheck
-          ? (S.lang === "kr" ? "확인 필요 (원문 보존)" : "Needs check (Raw kept)")
+          ? (S.lang === "kr" ? "확인 필요 (날짜 미확정 보류)" : "Needs check (Held safely)")
           : (S.lang === "kr" ? "미정 → 별도 대기 목록" : "Undated → Waitlist");
+      const contactStr = S.lang === "kr" ? (it.contactKr || it.contact) : it.contact;
+      const hintStr = isCheck
+        ? (S.lang === "kr" ? "날짜 불분명 · 원문 보존 · 핀치 시 대기 목록으로 안전 이동" : "Unclear date · Raw kept · Pinch to hold in Undated waitlist")
+        : (S.lang === "kr" ? "원문 보존 · 카드 핀치로 확정 ↔ 미정 즉시 전환" : `Raw: “${it.raw}” · Pinch to flip`);
       return `
         <div class="card ${isFirm ? "" : "amber"} ${S.focusIdx === idx ? "focused" : ""}" onclick="focusAndRun(${idx})">
           <div class="card-row">
@@ -1607,10 +1652,10 @@ function render() {
             <div class="card-text">
               <div class="c-line1">
                 <span>${badge}</span>
-                <span style="font-size:12px;color:var(--mint)">⇄</span>
+                <span style="font-size:13px;color:var(--mint)">⇄</span>
               </div>
-              <div class="c-line2">${it.contact} · ${S.lang === "kr" ? it.taskKr : it.task}</div>
-              <div class="c-line3">${S.lang === "kr" ? "원문 보존 · 카드 핀치로 확정 ↔ 미정 즉시 전환" : `Raw: “${it.raw}” · Pinch to flip`}</div>
+              <div class="c-line2">${contactStr} · ${S.lang === "kr" ? it.taskKr : it.task}</div>
+              <div class="c-line3">${hintStr}</div>
             </div>
           </div>
         </div>
@@ -1621,7 +1666,25 @@ function render() {
     currentFocusables.push({
       type: "btn",
       action: () => {
+        // Actually mutate matching pots in Promise Garden!
+        S.splitItems.forEach(it => {
+          const p = S.pots.find(x => x.id === it.potId);
+          if (!p) return;
+          if (it.bucket === "check") {
+            p.status = "undated";
+            p.needsCheck = true;
+            p.promise = "Send pitch deck (Check date)";
+            p.promiseKr = "피치덱 발송 (날짜 확인 필요)";
+          } else if (it.bucket === "firm") {
+            if (p.status === "undated") p.status = "in_progress";
+            p.needsCheck = false;
+          } else {
+            if (p.status !== "done" && p.status !== "late_done") p.status = "undated";
+            p.needsCheck = false;
+          }
+        });
         if (S.offline) S.queuedCount += 1;
+        saveLocal();
         playBloomFanfare();
         showToast(
           S.offline
@@ -1649,6 +1712,7 @@ function render() {
     currentFocusables.push({ type: "card", action: () => goScreen("garden", 4) });
     currentFocusables.push({ type: "card", action: () => { S.selectedPotId = "noah"; goScreen("pot_detail", 0); } });
 
+    const stickerText = S.stickers.map(s => S.lang === "kr" ? s.kr : s.en).join(" · ");
     body.innerHTML = `
       <div class="card ${bouquet ? "gold" : ""} ${S.focusIdx === 0 ? "focused" : ""}" onclick="focusAndRun(0)">
         <div class="c-line1">
@@ -1660,7 +1724,7 @@ function render() {
             ? (S.lang === "kr" ? "이번 주 꽃 3송이 이상 개화! 멋진 약속 관리입니다." : "3+ flowers bloomed this week — Weekly Bouquet earned!")
             : (S.lang === "kr" ? `꽃 ${3 - bCount}송이만 더 피우면 ‘한 주의 꽃다발’이 열립니다` : `Bloom ${3 - bCount} more flower(s) in Promise Garden to unlock`)
         }</div>
-        <div class="c-line3">${S.lang === "kr" ? `모은 감사 스티커 (${S.stickers.length}): ${S.stickers.join(" · ")}` : `Collected Thank-You Stickers (${S.stickers.length}): ${S.stickers.join(" · ")}`}</div>
+        <div class="c-line3">${S.lang === "kr" ? `모은 감사 스티커 (${S.stickers.length}): ${stickerText}` : `Collected Thank-You Stickers (${S.stickers.length}): ${stickerText}`}</div>
       </div>
       <div class="card ${overdueCount > 0 ? "coral" : ""} ${S.focusIdx === 1 ? "focused" : ""}" onclick="focusAndRun(1)">
         <div class="c-line1">
@@ -1692,7 +1756,7 @@ function render() {
       type: "card",
       action: () => {
         S.mutualConfirmed = true;
-        if (!S.stickers.includes("💛 Thanks, Emma!")) S.stickers.push("💛 Thanks, Emma!");
+        if (!S.stickers.some(s => s.en === "💛 Thanks, Emma!")) S.stickers.push({ en: "💛 Thanks, Emma!", kr: "💛 고마워요, 에마!" });
         playBloomFanfare();
         showToast(S.lang === "kr" ? "🙌 하이파이브! 상대가 확인 완료 · 💛 감사 스티커 획득!" : "🙌 High-Five! Counterpart confirmed · 💛 Thank-You Sticker collected!", true);
         saveLocal();
@@ -1709,8 +1773,8 @@ function render() {
     body.innerHTML = `
       <div class="card ${S.mutualConfirmed ? "gold" : ""} ${S.focusIdx === 0 ? "focused" : ""}" onclick="focusAndRun(0)">
         <div class="c-line1">
-          <span>${S.mutualConfirmed ? "🙌 High-Five Confirmed!" : (S.lang === "kr" ? "상호 약속 카드 (3줄 웹 링크 · 무가입)" : "Mutual Promise Card (3-Line Link · No Signup)")}</span>
-          <span class="pill ${S.mutualConfirmed ? "gold" : ""}">${S.mutualConfirmed ? "💛 Sticker +1" : "Pass #4821"}</span>
+          <span>${S.mutualConfirmed ? (S.lang === "kr" ? "🙌 하이파이브 확인 완료!" : "🙌 High-Five Confirmed!") : (S.lang === "kr" ? "상호 약속 카드 (3줄 웹 링크 · 무가입)" : "Mutual Promise Card (3-Line Link · No Signup)")}</span>
+          <span class="pill ${S.mutualConfirmed ? "gold" : ""}">${S.mutualConfirmed ? (S.lang === "kr" ? "💛 스티커 +1" : "💛 Sticker +1") : (S.lang === "kr" ? "패스 #4821" : "Pass #4821")}</span>
         </div>
         <div class="c-line2">${S.lang === "kr" ? "에마: PC 데모 빌드 발송 (금 17:00) — 합의 업무만 표시" : "Emma: Send PC demo build (Fri 17:00) — Agreed tasks only"}</div>
         <div class="c-line3">${
@@ -1721,7 +1785,7 @@ function render() {
       </div>
       <div class="card ${S.focusIdx === 1 ? "focused" : ""}" onclick="focusAndRun(1)">
         <div class="c-line1">
-          <span>${S.lang === "kr" ? "부스 팀 보드 (방 코드 #4821 · 4명 접속)" : "Booth Team Board (Room #4821 · 4 Teammates)"}</span>
+          <span>${S.lang === "kr" ? "부스 팀 보드 (방 코드 #7304 · 4명 접속)" : "Booth Team Board (Room #7304 · 4 Teammates)"}</span>
           <span class="pill">${S.lang === "kr" ? "목표 18/20" : "Goal 18/20"}</span>
         </div>
         <div class="c-line2">${S.lang === "kr" ? "담당자: Alex(에마) · Mina(루카) · Jin(사토) · 남은 약속 3건" : "Owners: Alex (Emma) · Mina (Luca) · Jin (Sato) · 3 Open"}</div>
@@ -1815,10 +1879,20 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-// Support clean headless capture parameters: ?screen=garden&lang=en&capture=1&bloom=1&kept=1&confirm=1&saved=1
+// Support clean headless capture parameters + localStorage resume ("close mid-check & resume later")
 (function boot() {
   const q = new URLSearchParams(location.search);
-  if (q.get("capture") === "1") document.body.classList.add("capture-only");
+  const isCapture = (q.get("capture") === "1");
+  if (isCapture) {
+    document.body.classList.add("capture-only");
+  } else if (q.get("reset") !== "1") {
+    try {
+      const saved = JSON.parse(localStorage.getItem("seewith_pg_v3") || "null");
+      if (saved && Array.isArray(saved.pots) && saved.pots.length === 6 && typeof saved.quickContactIdx === "number") {
+        S = Object.assign(initialState(), saved);
+      }
+    } catch (e) {}
+  }
   if (q.get("lang") === "kr" || q.get("lang") === "en") S.lang = q.get("lang");
   const sc = q.get("screen");
   if (sc && I18N.en.screens[sc]) {
@@ -1834,7 +1908,7 @@ window.addEventListener("keydown", (e) => {
   }
   if (q.get("confirm") === "1") {
     S.mutualConfirmed = true;
-    if (!S.stickers.includes("💛 Thanks, Emma!")) S.stickers.push("💛 Thanks, Emma!");
+    if (!S.stickers.some(s => s.en === "💛 Thanks, Emma!")) S.stickers.push({ en: "💛 Thanks, Emma!", kr: "💛 고마워요, 에마!" });
   }
   if (q.get("saved") === "1") {
     render();
