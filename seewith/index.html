@@ -1,1073 +1,1836 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=600, initial-scale=1"/>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%235EEBD4'/></svg>"/>
-<title>SeeWith v3 · Meta Ray-Ban Display 600×600 Interactive Simulator Prototype</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SeeWith — Promise Garden · Meta Ray-Ban Display Web App</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-  body {
-    background: #090F0E;
-    color: #FFFFFF;
-    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif;
+  :root {
+    --bg-outer: #070D0E;
+    --bg-glass-top: #0C1819;
+    --bg-glass-bot: #132825;
+    --card-bg: rgba(18, 38, 35, 0.86);
+    --card-bg-2: rgba(14, 30, 28, 0.92);
+    --card-border: rgba(94, 235, 212, 0.22);
+    --mint: #5EEBD4;
+    --mint-bright: #7CF5E2;
+    --mint-dim: #9DC8C0;
+    --amber: #F5B841;
+    --amber-bg: rgba(120, 76, 16, 0.34);
+    --amber-border: rgba(245, 184, 65, 0.45);
+    --coral: #F87171;
+    --coral-bg: rgba(127, 29, 29, 0.34);
+    --coral-border: rgba(248, 113, 113, 0.50);
+    --slate: #94A3B8;
+    --slate-bg: rgba(51, 65, 85, 0.36);
+    --gold: #FDE047;
+    --text: #F2FAF8;
+    --muted: #98BDB6;
+    --bezel: #1A2423;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(circle at 28% 20%, #102422 0%, #060B0C 62%, #030607 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell {
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 32px;
+    gap: 28px;
     padding: 20px;
-    -webkit-font-smoothing: antialiased;
+    flex-wrap: wrap;
   }
-  /* Meta Ray-Ban Display Right-Eye 1:1 Viewport — Dark Gradient (Avoids Pure Black), Resolution-Independent */
-  #display-viewport {
-    width: min(600px, 96vmin);
-    aspect-ratio: 1 / 1;
-    background: radial-gradient(circle at 50% 42%, #132825 0%, #0C1819 58%, #081113 100%);
-    border-radius: 6.2%;
-    border: 2.5px solid rgba(94, 235, 212, 0.42);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88);
-    padding: 4.5% 5%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+
+  /* ===== Meta Ray-Ban Display 600x600 1:1 Monocular Frame ===== */
+  .bezel {
     position: relative;
-    overflow: hidden;
+    width: 624px;
+    height: 624px;
+    padding: 12px;
+    border-radius: 36px;
+    background: linear-gradient(155deg, #223532 0%, #0D1615 55%, #192927 100%);
+    box-shadow:
+      0 28px 70px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(94, 235, 212, 0.18),
+      inset 0 1px 1px rgba(255, 255, 255, 0.12);
     flex-shrink: 0;
   }
-  html.mdcs-active body, html.mdcs-active #display-viewport { background: #000000 !important; }
-  html.mdcs-active body { padding: 0 !important; gap: 0 !important; display: block !important; min-height: 600px !important; }
-  html.mdcs-active #sim-panel { display: none !important; }
-  html.mdcs-active #display-viewport { width: 600px !important; height: 600px !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; }
-  @media (max-width: 760px) {
-    body { padding: 0; gap: 0; background: #000000; display: block; }
-    #sim-panel { display: none !important; }
-    #display-viewport { width: 100vmin; height: 100vmin; border: none; border-radius: 0; box-shadow: none; background: #000000; }
+  .glass-screen {
+    position: relative;
+    width: 600px;
+    height: 600px;
+    border-radius: 26px;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--bg-glass-top) 0%, #0F201F 48%, var(--bg-glass-bot) 100%);
+    box-shadow: inset 0 0 0 1.5px rgba(94, 235, 212, 0.24), inset 0 24px 60px rgba(94, 235, 212, 0.05);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px 16px;
   }
-  .hud-hdr {
+  /* Subtle optical lens glow */
+  .glass-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 80% 8%, rgba(94, 235, 212, 0.09) 0%, transparent 46%),
+                radial-gradient(circle at 18% 92%, rgba(253, 224, 71, 0.05) 0%, transparent 45%);
+  }
+  .glass-screen > * { position: relative; z-index: 1; }
+
+  /* Header */
+  .top-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  }
-  .hdr-title {
-    display: flex;
-    align-items: center;
     gap: 10px;
-    font-size: 22px;
-    font-weight: 800;
-    color: #FFFFFF;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(94, 235, 212, 0.16);
+    margin-bottom: 10px;
   }
-  .dot {
-    width: 11px;
-    height: 11px;
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .live-dot {
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    background: #5EEBD4;
-    box-shadow: 0 0 8px #5EEBD4;
+    background: var(--mint);
+    box-shadow: 0 0 10px var(--mint);
+    flex-shrink: 0;
   }
-  .hdr-meta {
-    font-size: 16px;
-    font-weight: 700;
-    color: #93ADA8;
-  }
-  .offline-pill {
-    font-size: 14px;
+  .live-dot.offline { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  .scr-title {
+    font-size: 19px;
     font-weight: 800;
-    padding: 4px 10px;
-    border-radius: 12px;
-    background: rgba(94,235,212,0.14);
-    color: #5EEBD4;
-    border: 1px solid rgba(94,235,212,0.4);
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .stage-body {
+  .top-pills {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(94, 235, 212, 0.34);
+    background: rgba(14, 34, 32, 0.9);
+    color: var(--mint-bright);
+    white-space: nowrap;
+  }
+  .pill.gold {
+    border-color: rgba(253, 224, 71, 0.45);
+    background: rgba(113, 88, 12, 0.36);
+    color: #FEF08A;
+  }
+  .pill.amber {
+    border-color: var(--amber-border);
+    background: var(--amber-bg);
+    color: #FCD34D;
+  }
+  .pill.private {
+    border-color: rgba(148, 163, 184, 0.35);
+    background: rgba(30, 41, 59, 0.65);
+    color: #CBD5E1;
+  }
+
+  /* XP / Daily Mission Strip */
+  .xp-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(9, 24, 23, 0.78);
+    border: 1px solid rgba(94, 235, 212, 0.22);
+    border-radius: 13px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+  .xp-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+  .lv-badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #F59E0B, #FDE047);
+    color: #161812;
+    white-space: nowrap;
+    box-shadow: 0 2px 10px rgba(253, 224, 71, 0.28);
+  }
+  .lv-badge.gardener {
+    background: linear-gradient(135deg, #34D399, #FDE047);
+    color: #06211B;
+    box-shadow: 0 0 16px rgba(94, 235, 212, 0.55);
+  }
+  .xp-bar-wrap {
+    flex: 1;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .xp-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #34D399 0%, #5EEBD4 55%, #FDE047 100%);
+    transition: width 0.45s cubic-bezier(.22, 1, .36, 1);
+  }
+  .xp-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mint-dim);
+    white-space: nowrap;
+  }
+  .xp-meta b { color: var(--gold); }
+
+  /* Main Body */
+  .body-area {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 12px;
-    margin: 12px 0;
+    gap: 10px;
+    min-height: 0;
   }
 
-  /* Focusable Visible Cards & Buttons (6 Basic Inputs) */
-  .f-item {
-    border-radius: 18px;
-    padding: 13px 16px;
-    background: linear-gradient(168deg, #172E2B 0%, #0D1B1A 100%);
-    border: 1.8px solid rgba(148, 215, 205, 0.28);
-    cursor: pointer;
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), 0 5px 0 #060E0D, 0 8px 18px rgba(0,0,0,0.45);
-    transition: transform 0.10s ease, box-shadow 0.10s ease, border-color 0.10s ease;
-    text-align: left;
-    color: #FFFFFF;
-    font-family: inherit;
-    width: 100%;
-    outline: none;
-  }
-  .f-item:active { transform: translateY(3px); box-shadow: 0 2px 0 #060E0D; }
-  .f-item.focused, .f-item:focus {
-    background: linear-gradient(168deg, #1D574C 0%, #0F312C 100%);
-    border: 2.6px solid #5EEBD4;
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.34), 0 7px 0 #060E0D, 0 0 0 4px rgba(94, 235, 212, 0.25), 0 0 18px rgba(94,235,212,0.38);
-    transform: translateY(-2px);
-  }
-  .f-item.queue-card {
-    background: linear-gradient(168deg, #4F3611 0%, #2A1C08 100%);
-    border-color: rgba(248, 191, 76, 0.65);
-    box-shadow: inset 0 2px 0 rgba(255,230,170,0.28), 0 5px 0 #1A1003;
-  }
-  .f-item.queue-card.focused, .f-item.queue-card:focus {
-    background: linear-gradient(168deg, #684716 0%, #3A270B 100%);
-    border: 2.6px solid #FAD06C;
-    box-shadow: inset 0 2px 0 rgba(255,240,190,0.38), 0 7px 0 #1A1003, 0 0 0 4px rgba(250, 208, 108, 0.28);
-  }
-  .f-item.firm-card {
-    background: linear-gradient(168deg, #174B36 0%, #0D2B1F 100%);
-    border-color: rgba(74, 222, 128, 0.72);
-    box-shadow: inset 0 2px 0 rgba(190,255,215,0.28), 0 5px 0 #061810;
-  }
-  .f-item.firm-card.focused, .f-item.firm-card:focus {
-    background: linear-gradient(168deg, #1F6347 0%, #103A29 100%);
-    border: 2.6px solid #65F096;
-    box-shadow: inset 0 2px 0 rgba(210,255,225,0.38), 0 7px 0 #061810, 0 0 0 4px rgba(101, 240, 150, 0.28);
-  }
-  .c-l1 { font-size: 20px; font-weight: 800; color: #FFFFFF; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
-  .c-l2 { font-size: 17.5px; font-weight: 700; color: #7DF2DD; margin-bottom: 3px; }
-  .c-l3 { font-size: 15px; font-weight: 500; color: #BDCECB; }
-  .queue-card .c-l1 { color: #FCD271; }
-  .queue-card .c-l2 { color: #FFFFFF; }
-  .queue-card .c-l3 { color: #F3D488; }
-  .firm-card .c-l1  { color: #5CF092; }
-  .firm-card .c-l2  { color: #FFFFFF; }
-  .done-strike { text-decoration: line-through; opacity: 0.58; }
-
-  /* Visible Action Button Row */
-  .btn-row {
-    display: flex;
-    gap: 12px;
-    padding-bottom: 4px;
-  }
-  .v-btn {
+  /* ===== PROMISE GARDEN 3x2 BIG POT GRID ===== */
+  .garden-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 10px;
     flex: 1;
-    height: 48px;
-    border-radius: 16px;
-    background: linear-gradient(180deg, #213B38 0%, #122220 100%);
-    border: 1.8px solid rgba(148, 210, 200, 0.38);
-    color: #EFF8F6;
-    font-size: 16px;
-    font-weight: 900;
-    font-family: inherit;
+    min-height: 0;
+  }
+  .pot-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 8px 9px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(17, 39, 36, 0.90) 0%, rgba(11, 25, 24, 0.96) 100%);
+    border: 1.5px solid rgba(94, 235, 212, 0.18);
     cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.2s ease;
+    user-select: none;
+  }
+  .pot-card.st-done, .pot-card.st-late_done {
+    border-color: rgba(253, 224, 71, 0.32);
+    background: linear-gradient(180deg, rgba(35, 48, 28, 0.85) 0%, rgba(13, 28, 25, 0.95) 100%);
+  }
+  .pot-card.st-overdue {
+    border-color: rgba(248, 113, 113, 0.42);
+    background: linear-gradient(180deg, rgba(58, 22, 24, 0.72) 0%, rgba(18, 24, 24, 0.96) 100%);
+  }
+  .pot-card.st-missed {
+    border-color: rgba(148, 163, 184, 0.28);
+    background: linear-gradient(180deg, rgba(24, 33, 38, 0.84) 0%, rgba(12, 21, 23, 0.95) 100%);
+  }
+  .pot-card.st-undated {
+    border-color: rgba(245, 184, 65, 0.34);
+    background: linear-gradient(180deg, rgba(46, 38, 19, 0.72) 0%, rgba(14, 26, 24, 0.95) 100%);
+  }
+  .pot-card.focused {
+    border-color: var(--mint-bright) !important;
+    box-shadow: 0 0 0 2.5px rgba(94, 235, 212, 0.55), 0 8px 24px rgba(0, 0, 0, 0.45);
+    transform: translateY(-2px) scale(1.015);
+  }
+  .pot-top-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+  .pot-date {
+    font-size: 12px;
+    font-weight: 700;
+    color: #9BBAB4;
+    letter-spacing: 0.2px;
+  }
+  .pot-tag-mini {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(94, 235, 212, 0.14);
+    color: var(--mint);
+  }
+  .pot-svg-box {
+    width: 84px;
+    height: 84px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    outline: none;
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.26), 0 5px 0 #071211, 0 8px 16px rgba(0,0,0,0.45);
-    transition: transform 0.10s ease, box-shadow 0.10s ease;
-    white-space: nowrap;
-    padding: 0 12px;
+    margin: -2px 0;
   }
-  .v-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #071211; }
-  .v-btn.focused, .v-btn:focus {
-    background: linear-gradient(180deg, #5EEBD4 0%, #14B8A6 100%);
-    border: 2px solid #CCFBF1;
-    color: #042422;
-    transform: translateY(-1px);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.52), 0 6px 0 #0F5E59, 0 0 18px rgba(94, 235, 212, 0.45);
+  .pot-svg-box svg {
+    width: 82px;
+    height: 82px;
+    overflow: visible;
   }
-
-  /* System Dictation Text Input Modal */
-  .dict-input-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .sys-input {
-    width: 100%;
-    border-radius: 18px;
-    padding: 15px 18px;
-    background: rgba(94, 235, 212, 0.12);
-    border: 2.4px solid #5EEBD4;
-    color: #FFFFFF;
-    font-size: 17px;
-    font-weight: 700;
-    font-family: inherit;
-    outline: none;
-    user-select: text;
-  }
-  .sys-input.focused {
-    box-shadow: 0 0 0 3px rgba(94, 235, 212, 0.24);
-  }
-  .os-sheet {
-    border-radius: 18px;
-    padding: 15px 18px;
-    background: rgba(255, 255, 255, 0.055);
-    border: 1.6px dashed rgba(255, 255, 255, 0.30);
-  }
-  .os-badge { font-size: 14px; font-weight: 800; color: #5EEBD4; margin-bottom: 7px; }
-  .os-sample { font-size: 16px; font-weight: 700; color: #FFFFFF; line-height: 1.38; margin-bottom: 8px; }
-  .os-note { font-size: 14px; font-weight: 600; color: #9CB6B1; }
-
-  /* Visual Checkmark Toast (Primary Completion Feedback) */
-  #check-toast {
-    position: absolute;
-    top: 76px;
-    left: 50%;
-    transform: translateX(-50%) scale(0.9);
-    background: #134636;
-    border: 2px solid #4ADE80;
-    color: #FFFFFF;
-    padding: 10px 20px;
-    border-radius: 24px;
+  .pot-name {
     font-size: 15.5px;
     font-weight: 800;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.18s ease, transform 0.18s ease;
-    z-index: 20;
+    color: #FFFFFF;
+    line-height: 1.15;
+  }
+  .pot-status-pill {
+    margin-top: 3px;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2.5px 9px;
+    border-radius: 999px;
+    letter-spacing: -0.1px;
     white-space: nowrap;
   }
-  #check-toast.show {
-    opacity: 1;
-    transform: translateX(-50%) scale(1);
+  .sp-done { background: rgba(52, 211, 153, 0.20); color: #6EE7B7; border: 1px solid rgba(52, 211, 153, 0.45); }
+  .sp-late_done { background: rgba(253, 224, 71, 0.20); color: #FEF08A; border: 1px solid rgba(253, 224, 71, 0.48); }
+  .sp-overdue { background: rgba(248, 113, 113, 0.22); color: #FCA5A5; border: 1px solid rgba(248, 113, 113, 0.55); }
+  .sp-missed { background: rgba(148, 163, 184, 0.18); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.38); }
+  .sp-undated { background: rgba(245, 184, 65, 0.20); color: #FCD34D; border: 1px solid rgba(245, 184, 65, 0.48); }
+  .sp-in_progress { background: rgba(94, 235, 212, 0.16); color: #7CF5E2; border: 1px solid rgba(94, 235, 212, 0.42); }
+
+  @keyframes bloomPop {
+    0% { transform: scale(0.65); filter: drop-shadow(0 0 0px #FDE047); }
+    55% { transform: scale(1.18); filter: drop-shadow(0 0 18px #FDE047); }
+    100% { transform: scale(1.0); filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.45)); }
+  }
+  .bloom-anim svg { animation: bloomPop 0.65s cubic-bezier(.22, 1.25, .36, 1); }
+
+  /* ===== STANDARD 2-3 CARD SCREENS ===== */
+  .card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-border);
+    border-radius: 18px;
+    padding: 13px 16px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    cursor: pointer;
+  }
+  .card.amber {
+    background: linear-gradient(140deg, rgba(66, 46, 16, 0.72), rgba(20, 28, 24, 0.94));
+    border-color: var(--amber-border);
+  }
+  .card.coral {
+    background: linear-gradient(140deg, rgba(78, 22, 24, 0.66), rgba(18, 24, 24, 0.94));
+    border-color: var(--coral-border);
+  }
+  .card.gold {
+    background: linear-gradient(140deg, rgba(58, 52, 16, 0.76), rgba(15, 32, 28, 0.94));
+    border-color: rgba(253, 224, 71, 0.50);
+  }
+  .card.focused {
+    border-color: var(--mint-bright) !important;
+    box-shadow: 0 0 0 2.5px rgba(94, 235, 212, 0.50), 0 8px 22px rgba(0, 0, 0, 0.4);
+    transform: translateY(-1px);
+  }
+  .card-row {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  .mini-pot {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(8, 20, 19, 0.85);
+    border: 1px solid rgba(94, 235, 212, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .mini-pot svg { width: 44px; height: 44px; }
+  .card-text { flex: 1; min-width: 0; }
+  .c-line1 {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .c-line2 {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--mint);
+    margin-top: 3px;
+  }
+  .card.amber .c-line2 { color: #FCD34D; }
+  .card.coral .c-line2 { color: #FCA5A5; }
+  .c-line3 {
+    font-size: 12.8px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+  .c-done-strike { text-decoration: line-through; opacity: 0.72; }
+
+  /* Quick 3-step template pills */
+  .step-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .chip {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(94, 235, 212, 0.26);
+    background: rgba(12, 30, 28, 0.9);
+    color: #DDF7F2;
+    cursor: pointer;
+  }
+  .chip.active, .chip.focused {
+    border-color: var(--mint-bright);
+    background: rgba(94, 235, 212, 0.22);
+    color: #FFFFFF;
+    box-shadow: 0 0 0 2px rgba(94, 235, 212, 0.35);
   }
 
-  /* Reviewer Control Panel (auto-hidden inside <=640px Meta Ray-Ban Display Simulator) */
-  #sim-panel {
-    width: 410px;
-    background: #121B19;
-    border: 1px solid rgba(255,255,255,0.12);
+  /* Bottom 2 Tactile 3D-Beveled Buttons */
+  .bottom-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+    margin-top: 11px;
+  }
+  .btn-glass {
+    height: 46px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(94, 235, 212, 0.30);
+    background: linear-gradient(180deg, rgba(24, 52, 48, 0.95) 0%, rgba(12, 29, 27, 0.98) 100%);
+    color: #ECFDF9;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.36);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    white-space: nowrap;
+    padding: 0 10px;
+  }
+  .btn-glass.primary {
+    background: linear-gradient(180deg, #43D9C0 0%, #1F9D8B 100%);
+    border-color: #96FCEB;
+    color: #05221E;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(45, 212, 191, 0.32);
+  }
+  .btn-glass.gold {
+    background: linear-gradient(180deg, #FDE047 0%, #D99B16 100%);
+    border-color: #FEF9C3;
+    color: #1F1704;
+  }
+  .btn-glass.focused {
+    outline: none;
+    border-color: #FFFFFF !important;
+    box-shadow: 0 0 0 3px rgba(94, 235, 212, 0.65), 0 6px 18px rgba(0, 0, 0, 0.45);
+    transform: translateY(-1px);
+  }
+
+  /* Toast Banner inside display */
+  .toast {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 72px;
+    z-index: 20;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(8, 32, 28, 0.96);
+    border: 1.5px solid var(--mint-bright);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #FFFFFF;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.gold { border-color: var(--gold); color: #FEF08A; background: rgba(34, 30, 8, 0.97); }
+
+  /* ===== Reviewer Companion Console (Right Side) ===== */
+  .side-panel {
+    width: 356px;
+    background: rgba(12, 24, 24, 0.88);
+    border: 1px solid rgba(94, 235, 212, 0.20);
     border-radius: 24px;
-    padding: 20px 22px;
+    padding: 18px 18px 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     display: flex;
     flex-direction: column;
     gap: 13px;
   }
-  @media (max-width: 640px) {
-    body { padding: 0; background: #081113; }
-    #sim-panel { display: none; }
-    #display-viewport { border: none; border-radius: 0; box-shadow: none; }
+  .sp-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
-  .sp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .sp-title { font-size: 15.5px; font-weight: 800; color: #5EEBD4; }
+  .sp-title { font-size: 15px; font-weight: 900; color: #FFFFFF; }
+  .sp-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .lang-toggle {
+    display: flex;
+    background: rgba(6, 15, 15, 0.9);
+    border: 1px solid rgba(94, 235, 212, 0.28);
+    border-radius: 999px;
+    padding: 2px;
+  }
   .lang-btn {
-    background: rgba(94,235,212,0.16); border: 1px solid #5EEBD4; color: #FFF;
-    padding: 5px 11px; border-radius: 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
   }
-  .sp-desc { font-size: 12.5px; color: #B8CAC6; line-height: 1.46; }
-  .pad-lbl { font-size: 11.5px; font-weight: 800; color: #7FA39C; text-transform: uppercase; letter-spacing: 0.4px; }
-  .focus-pad {
+  .lang-btn.active { background: var(--mint); color: #05221E; }
+
+  .sec-lbl {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--mint);
+    margin-bottom: 6px;
+  }
+  .jump-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1fr 1fr;
     gap: 7px;
   }
-  .dp-btn {
-    height: 42px;
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.18);
-    background: rgba(255,255,255,0.06);
-    color: #FFF;
+  .jump-btn {
+    border: 1px solid rgba(94, 235, 212, 0.22);
+    background: rgba(16, 36, 34, 0.85);
+    color: #E2F8F4;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 9px;
+    border-radius: 11px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.14s ease;
+  }
+  .jump-btn:hover { border-color: var(--mint); background: rgba(24, 52, 48, 0.95); }
+  .jump-btn.active {
+    border-color: var(--mint-bright);
+    background: rgba(94, 235, 212, 0.20);
+    color: #FFFFFF;
+  }
+
+  /* 6-Input Meta Neural Band / Temple D-Pad */
+  .dpad-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(7, 17, 17, 0.85);
+    border: 1px solid rgba(94, 235, 212, 0.16);
+    border-radius: 16px;
+    padding: 11px 13px;
+  }
+  .dpad-cross {
+    display: grid;
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 34px);
+    gap: 4px;
+  }
+  .dkey {
+    border: 1px solid rgba(94, 235, 212, 0.26);
+    background: linear-gradient(180deg, #1B3734, #0F2220);
+    color: #ECFAF7;
+    border-radius: 9px;
     font-size: 13px;
     font-weight: 800;
     cursor: pointer;
   }
-  .dp-btn.pinch { background: rgba(94,235,212,0.22); border-color: #5EEBD4; color: #5EEBD4; }
-  .dp-btn:active { transform: scale(0.96); }
-  .test-wrap {
-    border-top: 1px dashed rgba(255,255,255,0.14);
-    padding-top: 10px;
+  .dkey:active { transform: scale(0.94); border-color: var(--mint-bright); }
+  .dkey.center { background: linear-gradient(180deg, #3BD4BC, #1B9382); color: #041F1B; border-color: #96FCEB; font-size: 11px; }
+  .dpad-actions {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 7px;
   }
-  .test-bar {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-  }
-  .ts-btn {
-    height: 34px;
+  .act-key {
+    border: 1px solid rgba(94, 235, 212, 0.28);
+    background: rgba(20, 44, 41, 0.9);
+    color: #ECFDF9;
     border-radius: 10px;
-    border: 1px solid rgba(94,235,212,0.32);
-    background: rgba(94,235,212,0.08);
-    color: #CBEBE4;
+    padding: 8px 10px;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
+    text-align: center;
   }
-  .ts-btn:hover { background: rgba(94,235,212,0.16); }
-  .spec-box {
-    background: rgba(0,0,0,0.4); border-radius: 14px; padding: 11px 13px;
-    font-size: 12px; color: #9CB4AF; line-height: 1.48;
-  }
-  .spec-box b { color: #E8F4F1; }
+  .act-key.pinch { background: linear-gradient(180deg, #43D9C0, #1E9C8A); color: #05221E; border-color: #96FCEB; }
+  .act-key.small { font-size: 11.5px; padding: 6px 8px; }
 
-  /* PROMISE GARDEN (6-Pot Weekly Garden inside 600x600 Dark Emerald Viewport) */
-  .garden-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 8px 13px; border-radius: 14px;
-    background: linear-gradient(168deg, rgba(24,56,48,0.92), rgba(10,24,22,0.95));
-    border: 1.5px solid rgba(94,235,212,0.42);
-    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.18);
+  .legend-box {
+    background: rgba(7, 17, 17, 0.78);
+    border: 1px solid rgba(94, 235, 212, 0.14);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--muted);
   }
-  .g-lv-pill {
-    font-size: 13px; font-weight: 900; color: #0B1917;
-    background: linear-gradient(180deg, #FEF08A, #F59E0B);
-    padding: 3px 10px; border-radius: 99px; white-space: nowrap;
+  .legend-box b { color: #ECFDF9; }
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
   }
-  .g-xp-track { flex: 1; height: 9px; border-radius: 99px; background: rgba(0,0,0,0.62); border: 1px solid rgba(94,235,212,0.35); overflow: hidden; }
-  .g-xp-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4ADE80, #5EEBD4, #FDE047); transition: width 0.35s ease; }
-  .garden-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: 1;
+  .lock-led {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(16, 38, 35, 0.9);
+    border: 1px solid rgba(94, 235, 212, 0.22);
+    font-weight: 700;
   }
-  .pot-card {
-    border-radius: 17px; padding: 8px 8px 9px;
-    background: linear-gradient(170deg, #162E2B 0%, #0B1817 100%);
-    border: 1.8px solid rgba(148,215,205,0.28);
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px;
-    cursor: pointer; color: #FFF; font-family: inherit; outline: none;
-    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.18), 0 4px 0 #050C0B;
-    transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  .lock-led.locked { border-color: var(--amber); color: var(--amber); }
+
+  /* Standalone capture mode (?capture=screen) hides side panel cleanly */
+  body.capture-only {
+    background: #0C1819;
+    overflow: hidden;
   }
-  .pot-card.focused, .pot-card:hover, .pot-card:focus {
-    background: linear-gradient(170deg, #1E4D44 0%, #0E2925 100%);
-    border: 2.4px solid #5EEBD4; transform: translateY(-2px);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.32), 0 6px 0 #050C0B, 0 0 16px rgba(94,235,212,0.36);
+  body.capture-only .shell { padding: 0; gap: 0; min-height: 600px; }
+  body.capture-only .bezel {
+    width: 600px; height: 600px; padding: 0; border-radius: 0; box-shadow: none; background: none;
   }
-  .pot-date { font-size: 11px; font-weight: 800; color: #8BA8A2; }
-  .pot-svg { width: 66px; height: 66px; display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.55)); }
-  .pot-name { font-size: 15px; font-weight: 900; color: #FFFFFF; line-height: 1.1; }
-  .pot-status { font-size: 11.5px; font-weight: 800; color: #9AD7CA; }
-  .pot-status.done { color: #FDE047; }
-  .pot-status.overdue { color: #FCA5A5; }
-  .pot-status.missed { color: #94A3B8; }
-  .pot-status.undated { color: #FCD34D; }
-  .pot-status.progress { color: #6EE7B7; }
+  body.capture-only .glass-screen { border-radius: 0; box-shadow: none; }
+  body.capture-only .side-panel { display: none; }
 </style>
 </head>
 <body>
-
-<!-- Meta Ray-Ban Display 600x600 Right-Eye Dark-Gradient Viewport -->
-<div id="display-viewport" role="application" aria-label="SeeWith 600x600 Meta Ray-Ban Display Web App">
-  <div id="check-toast">✓ Saved</div>
-  <div class="hud-hdr">
-    <div class="hdr-title"><span class="dot"></span><span id="hdr-text">Today's Promises</span></div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span class="offline-pill" id="cache-badge">Cached</span>
-      <span class="hdr-meta" id="hdr-sub">Fri 12/18</span>
+<div class="shell">
+  <!-- Right-eye 600x600 Monocular Display -->
+  <div class="bezel">
+    <div class="glass-screen" id="glassScreen" role="application" aria-label="SeeWith Meta Ray-Ban Display">
+      <div class="top-bar" id="topBar"></div>
+      <div id="xpSlot"></div>
+      <div class="body-area" id="bodyArea"></div>
+      <div class="bottom-bar" id="bottomBar"></div>
+      <div class="toast" id="toast"></div>
     </div>
   </div>
 
-  <div class="stage-body" id="stage-body"></div>
+  <!-- Reviewer Companion Simulator -->
+  <aside class="side-panel">
+    <div class="sp-hdr">
+      <div>
+        <div class="sp-title" id="spTitle">SeeWith · Promise Garden Simulator</div>
+        <div class="sp-sub" id="spSub">Meta Ray-Ban Display (1:1 · 6 Standard Inputs)</div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btnEN" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="btnKR" onclick="setLang('kr')">KR</button>
+      </div>
+    </div>
 
-  <div class="btn-row" id="btn-row"></div>
+    <div>
+      <div class="sec-lbl" id="lblJump">Reviewer Quick Jump</div>
+      <div class="jump-grid" id="jumpGrid"></div>
+    </div>
+
+    <div>
+      <div class="sec-lbl" id="lblCtrl">Temple Touchpad / Neural Band (6 Inputs)</div>
+      <div class="dpad-box">
+        <div class="dpad-cross">
+          <div></div>
+          <button class="dkey" onclick="handleInput('ArrowUp')" title="Up">↑</button>
+          <div></div>
+          <button class="dkey" onclick="handleInput('ArrowLeft')" title="Left">←</button>
+          <button class="dkey center" onclick="handleInput('Enter')" title="Select">OK</button>
+          <button class="dkey" onclick="handleInput('ArrowRight')" title="Right">→</button>
+          <div></div>
+          <button class="dkey" onclick="handleInput('ArrowDown')" title="Down">↓</button>
+          <div></div>
+        </div>
+        <div class="dpad-actions">
+          <button class="act-key pinch" onclick="handleInput('Enter')" id="btnPinch">👌 Pinch / Select (Enter)</button>
+          <button class="act-key" onclick="handleInput('Escape')" id="btnBack">↩ Back (Esc)</button>
+          <button class="act-key small" onclick="toggleOffline()" id="btnOffline">📡 Wi-Fi: Online</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend-box" id="legendBox"></div>
+
+    <div class="status-row">
+      <span class="lock-led" id="lockLed">● 160ms State-Lock Ready</span>
+      <button class="act-key small" onclick="resetDemo()" id="btnReset">↺ Reset</button>
+    </div>
+  </aside>
 </div>
 
-<!-- Reviewer Control Panel (Hidden inside <=640px Meta Ray-Ban Display Simulator) -->
-<aside id="sim-panel">
-  <div class="sp-top">
-    <div class="sp-title" id="sp-title">SeeWith v3 · Meta Ray-Ban Display Simulator</div>
-    <div style="display:flex;gap:6px;">
-      <button class="lang-btn" id="audio-toggle" onclick="toggleSwAudio()">🔊 Voice ON</button>
-      <button class="lang-btn" id="lang-toggle" onclick="toggleLang()">한국어 / EN</button>
-    </div>
-  </div>
-  <div class="sp-desc" id="sp-desc">
-    <b>Right-Eye 600×600 · Dark Gradient (No Pure #000000) · ≥14sp Centered · 6 Controls:</b> Up · Down · Left · Right · Pinch · Back (Neural Band or touchpad; 0% head gestures). Target-snap focus, 2–3 large choices, transition input-lock, and 1-pinch Calendar ↔ Undated AI fallback.
-  </div>
-  <div class="pad-lbl" id="pad-lbl">Hardware Control Pad (6 Controls · 30 FPS / 30Hz)</div>
-  <div class="focus-pad" aria-label="6 Hardware Controls">
-    <div></div>
-    <button class="dp-btn" onclick="moveFocus('up')">▲ Up</button>
-    <div></div>
-    <button class="dp-btn" onclick="moveFocus('left')">◀ Left</button>
-    <button class="dp-btn pinch" onclick="activateFocused()">● Pinch (Select)</button>
-    <button class="dp-btn" onclick="moveFocus('right')">Right ▶</button>
-    <button class="dp-btn" onclick="goBack()">‹ Back</button>
-    <button class="dp-btn" onclick="moveFocus('down')">▼ Down</button>
-    <div></div>
-  </div>
-
-  <div class="test-wrap">
-    <div class="pad-lbl" id="test-lbl">Reviewer Test Scenarios (Quick Jump Outside 6-Input Pad)</div>
-    <div class="test-bar">
-      <button class="ts-btn" id="ts-today" onclick="jumpScenario('today')">1. Today's Promises</button>
-      <button class="ts-btn" id="ts-brief" onclick="jumpScenario('briefing')">2. 14:00 Briefing</button>
-      <button class="ts-btn" id="ts-memo" onclick="jumpScenario('dictate')">3. 3s Memo (Emma/Luca)</button>
-      <button class="ts-btn" id="ts-garden" onclick="jumpScenario('garden')">4. 🌱 Promise Garden</button>
-      <button class="ts-btn" id="ts-share" onclick="jumpScenario('social')" style="grid-column:span 2;">5. 🙌 High-Five Mutual &amp; Booth Team Board</button>
-    </div>
-  </div>
-
-  <div class="spec-box" id="spec-box">
-    • <b>Post-Meeting 3s Voice Memo</b>: Splits Firm Calendar deadlines (Emma) vs. Undated Follow-Up Queue (Luca).<br/>
-    • <b>2s Pre-Meeting Briefing &amp; Morning Check</b>: Surfaces 'Today's Promises', 'Bring up next' talking point &amp; 1-pinch 'Promise Kept ✓'.<br/>
-    • <b>1-Tap 'Agreed Next Steps' 3-Line Card</b>: Shares a clean 3-line summary link; offline cache + Web Setup page in one HTTPS Web App.
-  </div>
-</aside>
-
 <script>
-let lang = "en";
-let swAudioOn = true;
-let swVoiceEl = null;
-function playSwVoice(clip) {
-  if (!swAudioOn) return;
-  if (swVoiceEl) { try { swVoiceEl.pause(); swVoiceEl.currentTime = 0; } catch (e) {} }
-  const lg = lang === "en" ? "en" : "ko";
-  try {
-    swVoiceEl = new Audio(`./audio/${lg}_${clip}.mp3`);
-    swVoiceEl.volume = 0.94;
-    swVoiceEl.play().catch(() => {});
-  } catch (e) {}
-}
-function toggleSwAudio() {
-  swAudioOn = !swAudioOn;
-  if (!swAudioOn && swVoiceEl) { try { swVoiceEl.pause(); } catch (e) {} }
-  document.getElementById("audio-toggle").textContent = swAudioOn ? "🔊 Voice ON" : "🔇 Muted";
-}
-let screen = "today"; // today | briefing | garden | pot_detail | people | dictate | split | queue | social
-let focusIdx = 0;
-let historyStack = [];
-let selectedPersonId = "emma";
-let selectedPotId = "emma";
-let gardenPoints = 75;   // 100 pts/level -> Lv.4 (75/100) -> blooming Emma hits Lv.5 'Gardener'!
-let gardenLevel = 4;
-let gardenStickers = 3;
-let transitionLockUntil = 0;
+/* ============================================================================
+ * SeeWith — Promise Garden Edition (Rebuilt from 0 strictly per Proposal v3)
+ * Specs honored 100%:
+ *  - Right-eye 1:1 display, #0C1819 -> #132825 deep dark emerald gradient
+ *  - 6 standard inputs (Up, Down, Left, Right, Select, Back) + 160ms State-Lock
+ *  - Every promise carries its living terracotta pot icon at a glance
+ *  - Promise Garden 6 pots: Jimin (Done), Noah (Overdue ! -> Late Clear clock),
+ *    Yuna (Meeting Missed x -> Reschedule keeps 12.15 log), Luca (Undated bud),
+ *    Emma (In Progress sprout), Sora (In Progress sprout)
+ *  - Exact XP math: Daily Open (+5) + 3-Day Streak (+10) + 10/promise + 30 (100% clear)
+ *    = 75 pts on Day 3; Level up every 100 pts; Lv.5 unlocks 'Gardener' title;
+ *    3 flowers bloomed unlocks hidden achievement 'Weekly Bouquet'
+ *  - 3s Voice Memo + Noisy Hall 3-Step Quick Input + Needs Check guardrail + 1-pinch flip
+ *  - Mutual Confirmation (High-Five + Thank-You Stickers) & Booth Team Board (private garden)
+ * ============================================================================ */
 
-const GARDEN_POTS = [
-  { id: "jimin", date: "12.14", nameEn: "Jimin", nameKo: "지민", state: "done",     topicEn: "Launch trailer feedback", topicKo: "런칭 트레일러 피드백", dueEn: "Kept · Mon 15:00", dueKo: "완료 · 월 15:00" },
-  { id: "noah",  date: "12.14", nameEn: "Noah",  nameKo: "노아", state: "overdue",  topicEn: "Localization quote PDF",  topicKo: "현지화 견적서 발송",   dueEn: "Overdue · Tue 18:00", dueKo: "기한 지남 · 화 18:00" },
-  { id: "yuna",  date: "12.15", nameEn: "Yuna",  nameKo: "유나", state: "missed",   topicEn: "Booth slot canceled",     topicKo: "부스 미팅 불발",       dueEn: "Meeting Missed",     dueKo: "미팅 불발 · 원날짜 보존" },
-  { id: "luca",  date: "12.16", nameEn: "Luca",  nameKo: "루카", state: "undated",  topicEn: "Console build ping",      topicKo: "콘솔 빌드 준비 시 연락", dueEn: "Date Undated",     dueKo: "날짜 미정 (대기 목록)" },
-  { id: "emma",  date: "12.17", nameEn: "Emma",  nameKo: "에마", state: "progress", topicEn: "Send PC demo build",      topicKo: "PC 데모 빌드 발송",    dueEn: "Due Fri 17:00",      dueKo: "마감 금 17:00" },
-  { id: "sora",  date: "12.18", nameEn: "Sora",  nameKo: "소라", state: "progress", topicEn: "Co-marketing schedule",   topicKo: "공동 마케팅 일정 공유", dueEn: "Due Sat 14:00",      dueKo: "마감 토 14:00" },
-];
-
-function renderPotSvg(state) {
-  // Terracotta pot base (shared across all 6 pots — matching SeeWith v3 Promise Garden spec!)
-  const potBase = `
-    <rect x="20" y="54" width="40" height="7" rx="3" fill="#B86B43" stroke="#7A3F23" stroke-width="1.4"/>
-    <path d="M23 61H57L53 75C52.6 76.5 51.3 77.5 49.7 77.5H30.3C28.7 77.5 27.4 76.5 27 75L23 61Z" fill="#9E5634" stroke="#69341B" stroke-width="1.4"/>
-    <ellipse cx="40" cy="54" rx="16" ry="2.6" fill="#4E2B19"/>`;
-  if (state === "done" || state === "late_done") {
-    const clockBadge = state === "late_done"
-      ? `<circle cx="62" cy="22" r="10" fill="#1E293B" stroke="#FDE047" stroke-width="1.8"/><path d="M62 17V22.5L65.5 24" stroke="#FDE047" stroke-width="2" stroke-linecap="round"/>`
-      : "";
-    return `<svg class="pot-svg" viewBox="0 0 80 82" fill="none">
-      <path d="M40 53V31" stroke="#4ADE80" stroke-width="3.6" stroke-linecap="round"/>
-      <path d="M40 44C32 43 27 38 26 32C33 32 38 36 40 42Z" fill="#22C55E"/>
-      <path d="M40 42C48 41 53 36 54 30C47 30 42 34 40 40Z" fill="#4ADE80"/>
-      <circle cx="40" cy="15" r="7" fill="#FEF08A"/>
-      <circle cx="49" cy="21" r="7" fill="#FDE047"/>
-      <circle cx="46" cy="31" r="7" fill="#FEF08A"/>
-      <circle cx="34" cy="31" r="7" fill="#FDE047"/>
-      <circle cx="31" cy="21" r="7" fill="#FEF08A"/>
-      <circle cx="40" cy="24" r="7.5" fill="#F59E0B" stroke="#FFFBEB" stroke-width="1.4"/>
-      ${potBase}${clockBadge}
-    </svg>`;
-  }
-  if (state === "overdue") {
-    return `<svg class="pot-svg" viewBox="0 0 80 82" fill="none">
-      <path d="M40 53C39 40 36 30 28 31C23 31.5 21 35 22 39" stroke="#84A98C" stroke-width="3.4" stroke-linecap="round"/>
-      <path d="M38 45C44 45 48 48 49 52C44 52 40 50 38 46Z" fill="#6B8E78"/>
-      <ellipse cx="22" cy="40" rx="7.5" ry="5" transform="rotate(24 22 40)" fill="#E9B872"/>
-      <circle cx="23" cy="39" r="3.6" fill="#C26D3A"/>
-      <circle cx="60" cy="22" r="10.5" fill="#DC2626" stroke="#FECACA" stroke-width="1.8"/>
-      <path d="M60 16.5V23.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="60" cy="27.5" r="1.6" fill="#FFFFFF"/>
-      ${potBase}
-    </svg>`;
-  }
-  if (state === "missed") {
-    return `<svg class="pot-svg" viewBox="0 0 80 82" fill="none">
-      <circle cx="40" cy="30" r="12" fill="rgba(148,163,184,0.18)" stroke="#94A3B8" stroke-width="2"/>
-      <path d="M35 25L45 35M45 25L35 35" stroke="#CBD5E1" stroke-width="2.6" stroke-linecap="round"/>
-      ${potBase}
-    </svg>`;
-  }
-  if (state === "undated") {
-    return `<svg class="pot-svg" viewBox="0 0 80 82" fill="none">
-      <path d="M40 53V34" stroke="#4ADE80" stroke-width="3.6" stroke-linecap="round"/>
-      <path d="M40 45C32 44 27 39 27 34C33 34 38 38 40 43Z" fill="#22C55E"/>
-      <path d="M40 43C48 42 53 37 53 32C47 32 42 36 40 41Z" fill="#4ADE80"/>
-      <path d="M40 16C47 21 48 31 40 35C32 31 33 21 40 16Z" fill="#FDE047" stroke="#65A30D" stroke-width="1.8"/>
-      <path d="M40 18C43 23 43 30 40 34" stroke="#FEF9C3" stroke-width="1.6" stroke-linecap="round"/>
-      ${potBase}
-    </svg>`;
-  }
-  // progress: fresh growing sprout!
-  return `<svg class="pot-svg" viewBox="0 0 80 82" fill="none">
-    <path d="M40 53V36" stroke="#4ADE80" stroke-width="3.6" stroke-linecap="round"/>
-    <path d="M40 41C30 39 25 32 25 25C33 25 39 30 40 39Z" fill="#4ADE80"/>
-    <path d="M40 39C50 37 55 30 55 23C47 23 41 28 40 37Z" fill="#86EFAC"/>
-    ${potBase}
-  </svg>`;
-}
-
-function potStateLabel(st) {
-  const en = lang === "en";
-  if (st === "done") return en ? "Bloomed" : "완료 🌸";
-  if (st === "late_done") return en ? "Late Clear" : "지각 완료 ⏰";
-  if (st === "overdue") return en ? "Overdue" : "기한 지남";
-  if (st === "missed") return en ? "Missed" : "미팅 불발";
-  if (st === "undated") return en ? "Undated" : "날짜 미정";
-  return en ? "In Progress" : "진행 중";
-}
-
-function bloomPot(potId) {
-  const pot = GARDEN_POTS.find(p => p.id === potId);
-  if (!pot) return;
-  const wasOverdue = pot.state === "overdue";
-  if (pot.state === "done" || pot.state === "late_done") {
-    gardenStickers += 1;
-    showToast(lang === "en" ? `💛 Thank-You Sticker sent to ${pot.nameEn}! (${gardenStickers} collected)` : `💛 ${pot.nameKo}님께 감사 스티커 전송! (총 ${gardenStickers}개)`);
-    render();
-    return;
-  }
-  pot.state = wasOverdue ? "late_done" : "done";
-  gardenPoints += 30; // +10 kept + daily bonus demo!
-  if (gardenPoints >= 100) {
-    gardenLevel += 1;
-    gardenPoints -= 100;
-  }
-  playSwVoice("kept");
-  const bloomedCount = GARDEN_POTS.filter(p => p.state === "done" || p.state === "late_done").length;
-  const bouquet = bloomedCount >= 3 ? (lang === "en" ? " · 💐 Weekly Bouquet Unlocked!" : " · 💐 ‘한 주의 꽃다발’ 달성!") : "";
-  showToast(
-    lang === "en"
-      ? `🌸 ${pot.nameEn}'s flower bloomed! Lv.${gardenLevel} Gardener${bouquet}`
-      : `🌸 ${pot.nameKo} 화분에 꽃이 피었습니다! Lv.${gardenLevel} 정원사${bouquet}`
-  );
-  screen = "garden";
-  render();
-}
-
-function isTransitionLocked() {
-  return performance.now() < transitionLockUntil;
-}
-function engageTransitionLock(ms = 160) {
-  transitionLockUntil = performance.now() + ms;
-}
-
-const DATA = {
+const I18N = {
   en: {
-    date: "Fri 12/18",
-    cache: "Cached",
-    simTitle: "SeeWith v3 · Meta Ray-Ban Display Simulator",
-    spDesc: "<b>Right-Eye 600×600 · Dark Gradient (No Pure #000000) · ≥14sp Centered · 6 Controls:</b> Up · Down · Left · Right · Pinch · Back (Neural Band or touchpad; 0% head gestures). Target-snap focus, 2–3 large choices, transition input-lock, and 1-pinch Calendar ↔ Undated AI fallback.",
-    padLbl: "Hardware Control Pad (6 Controls · 30 FPS / 30Hz)",
-    testLbl: "Reviewer Test Scenarios (Quick Jump Outside 6-Control Pad)",
-    ts: ["1. Today's Promises", "2. 14:00 Briefing", "3. 3s Memo (Emma/Luca)", "4. Mutual Social & Team"],
-    specHtml: "• <b>Post-Meeting 3s Voice Memo</b>: Splits Firm Calendar deadlines (Emma) vs. Undated Follow-Up Queue (Luca).<br/>• <b>2s Pre-Meeting Briefing &amp; Morning Check</b>: Surfaces 'Today's Promises', 'Bring up next' talking point &amp; 1-pinch 'Promise Kept ✓'.<br/>• <b>1-Tap 'Agreed Next Steps' 3-Line Card</b>: Shares a clean 3-line summary link; offline cache + Web Setup page in one HTTPS Web App.",
-    people: {
-      emma: {
-        id: "emma",
-        name: "Emma Collins · UK Publisher",
-        task: "Send PC demo build · Fri 17:00",
-        last: "Last met 12/15 Expo Hall B · 1 open promise",
-        bringUp: "Bring up next: Ask console timeline",
-        me: "Me: Send PC demo build (Fri 17:00)",
-        them: "Them: Reply on draft term sheet",
-        done: false,
-        logs: [
-          "12/15 · Expo Hall B — Agreed Fri 17:00 PC demo build",
-          "11/28 · Indie Showcase — Intro & Steam wishlist talk"
-        ]
-      },
-      sato: {
-        id: "sato",
-        name: "Sato Yui Team · JP Publisher",
-        task: "EN-subtitled trailer · Mon 10:00",
-        last: "Last met 12/15 Expo Hall B",
-        bringUp: "Bring up next: Confirm Tokyo localization QA",
-        me: "Me: Deliver EN-subtitled trailer (Mon 10:00)",
-        them: "Them: Share JP marketing schedule",
-        done: false,
-        logs: [
-          "12/15 · Expo Hall B — 2-person JP publishing team visit"
-        ]
-      }
-    },
-    undated: [
-      { who: "Luca Moretti · EU Partner", what: "Ping when console build is ready", meta: "No date yet · Kept in Follow-Up Queue" },
-      { who: "Minho Kim · VC Partner", what: "Share post-expo KPI summary when compiled", meta: "No date yet · Kept in Follow-Up Queue" }
+    spTitle: "SeeWith · Promise Garden Simulator",
+    spSub: "Meta Ray-Ban Display (1:1 · 6 Standard Inputs)",
+    lblJump: "Reviewer Quick Jump",
+    lblCtrl: "Temple Touchpad / Neural Band (6 Inputs)",
+    pinch: "👌 Pinch / Select (Enter)",
+    back: "↩ Back (Esc)",
+    reset: "↺ Reset",
+    wifiOn: "📡 Wi-Fi: Online",
+    wifiOff: "✈ Offline Cache (<0.8s)",
+    lockReady: "● 160ms State-Lock Ready",
+    lockBusy: "⏳ 160ms Debounce Active",
+    jumps: [
+      ["garden", "1. 🌱 Promise Garden"],
+      ["today", "2. 📋 Today's Promises"],
+      ["briefing", "3. ⏱ 2s Briefing (14:00)"],
+      ["memo", "4. 🎙 3s Memo & Split"],
+      ["recap", "5. 💐 Weekly Recap"],
+      ["team", "6. 🙌 High-Five & Team"]
     ],
-    sampleMemo: "Emma PC demo build by Friday 17:00; ping Luca when console build is ready",
-    splitFirm: { title: "Firm (1) → Google Calendar", l2: "Emma · Send PC demo build (Fri 17:00)", l3: "Meeting log: 12/18 Expo Hall B · Bring up next updated" },
-    splitQueue: { title: "Undated (1) → Follow-Up Queue", l2: "Luca · Ping when console build is ready", l3: "No date yet · Held out of Calendar until scheduled" }
+    legend: "<b>Promise Garden Guide:</b> 🌸 Done · ⏰🌸 Late Clear · 🥀! Overdue · ⊗ Missed · 🌷 Undated · 🌱 In Progress.<br/><b>Try it:</b> Pinch <b>Emma</b> &amp; <b>Sora</b> to hit <b>75 pts (Day 3)</b> → <b>Lv.5 Gardener</b> + <b>💐 Weekly Bouquet</b>!",
+    statusLabel: {
+      done: "Done",
+      late_done: "Late Clear",
+      overdue: "Overdue !",
+      missed: "Meeting Missed",
+      promise_missed: "Promise Missed",
+      undated: "Undated",
+      in_progress: "In Progress"
+    },
+    privateBadge: "Private",
+    cached: "Cached",
+    offlineQueued: "Offline · Queued",
+    gardenerTitle: "Gardener",
+    missionPts: (t, lv, xp) => `Today <b>${t}/75</b> · ${xp}/100`,
+    screens: {
+      garden: "Promise Garden",
+      pot_detail: "Meeting Pot Detail",
+      today: "Today's Promises",
+      briefing: "Pre-Meeting Briefing",
+      memo: "Leave 3s Memo",
+      quick: "Noisy Hall Quick Input",
+      split: "Save Like This?",
+      recap: "Weekly Garden Recap",
+      team: "High-Five & Booth Team"
+    }
   },
   kr: {
-    date: "12/18 (금)",
-    cache: "오프라인 캐시",
-    simTitle: "SeeWith v3 · Meta Ray-Ban Display 시뮬레이터",
-    spDesc: "<b>오른쪽 눈 600×600 · 다크 그라데이션(순수 검정 회피) · 최소 14sp 중앙 배치 · 6가지 기본 조작:</b> 상·하·좌·우·선택·뒤로(머리 움직임 제스처 0%). 타깃 스냅, 한 화면 2~3개 큰 선택지, 전환 중 중복 입력 방지, AI 오분류 시 1핀치 캘린더↔미정 즉시 전환 지원.",
-    padLbl: "하드웨어 조작 패드 (6가지 기본 조작 · 30 FPS / 30Hz)",
-    testLbl: "심사자 빠른 화면 전환 (6가지 기본 조작 외 테스트 바로가기)",
-    ts: ["1. 오늘의 약속", "2. 14:00 브리핑", "3. 3초 메모 (에마/루카)", "4. 상호 확인 · 팀 보드"],
-    specHtml: "• <b>미팅 직후 혼자 남기는 3초 음성 메모</b>: 확정 일정(에마→캘린더)과 날짜 미정 약속(루카→대기 목록) 자동 분리.<br/>• <b>미팅 전 2초 브리핑 &amp; 아침 점검</b>: ‘오늘의 약속’, ‘이번에 챙길 이야기’ 한 줄 요약 및 핀치 한 번 ‘약속 지킴 ✓’.<br/>• <b>‘다음 진행 사항(Agreed Next Steps)’ 3줄 요약 카드 공유</b>: 웹 링크 원탭 공유 · 오프라인 캐시 및 같은 웹앱 내 웹 설정 페이지.",
-    people: {
-      emma: {
-        id: "emma",
-        name: "에마 콜린스 · UK 퍼블리셔",
-        task: "PC 데모 빌드 발송 · 금 17:00",
-        last: "지난 만남 12/15 전시장 B홀 · 남은 약속 1건",
-        bringUp: "이번에 챙길 이야기: 콘솔 일정 문의",
-        me: "내가 보낼 것: PC 데모 빌드 (금 17:00)",
-        them: "상대 회신: 계약서 초안 검토",
-        done: false,
-        logs: [
-          "12/15 · 전시장 B홀 — 금요일 17시 PC 데모 빌드 전달 약속",
-          "11/28 · 인디 쇼케이스 — 첫 인사 및 스팀 출시 일정 논의"
-        ]
-      },
-      sato: {
-        id: "sato",
-        name: "사토 유이 팀 · JP 퍼블리셔",
-        task: "영문 자막 트레일러 · 월 10:00",
-        last: "지난 만남 12/15 전시장 B홀",
-        bringUp: "이번에 챙길 이야기: 일본 현지화 QA 일정 확인",
-        me: "내가 보낼 것: 영문 자막 트레일러 (월 10:00)",
-        them: "상대 회신: 일본 프로모션 일정 공유",
-        done: false,
-        logs: [
-          "12/15 · 전시장 B홀 — 일본 퍼블리셔 2인 방문 시연"
-        ]
-      }
-    },
-    undated: [
-      { who: "루카 모레티 · EU 파트너", what: "콘솔 빌드 완성 시 연락 주기", meta: "날짜 미정 · 캘린더가 복잡해지지 않게 대기 목록에 보관" },
-      { who: "김민호 · VC 심사역", what: "행사 후 지표 정리되면 공유", meta: "날짜 미정 · 캘린더가 복잡해지지 않게 대기 목록에 보관" }
+    spTitle: "SeeWith · 약속 정원 시뮬레이터",
+    spSub: "Meta Ray-Ban Display (1:1 · 6대 표준 조작)",
+    lblJump: "심사위원 빠른 이동",
+    lblCtrl: "안경테 터치패드 / 뉴럴 밴드 (6조작)",
+    pinch: "👌 핀치 / 선택 (Enter)",
+    back: "↩ 뒤로 가기 (Esc)",
+    reset: "↺ 초기화",
+    wifiOn: "📡 Wi-Fi: 온라인",
+    wifiOff: "✈ 오프라인 캐시 (<0.8초)",
+    lockReady: "● 160ms 중복 입력 차단 대기",
+    lockBusy: "⏳ 160ms 전환 잠금 동작",
+    jumps: [
+      ["garden", "1. 🌱 약속 정원"],
+      ["today", "2. 📋 오늘의 약속"],
+      ["briefing", "3. ⏱ 2초 브리핑 (14:00)"],
+      ["memo", "4. 🎙 3초 메모·분류"],
+      ["recap", "5. 💐 주간 정원 결산"],
+      ["team", "6. 🙌 하이파이브·팀 보드"]
     ],
-    sampleMemo: "에마 금요일 17시까지 PC 데모 빌드 전달, 루카는 콘솔 빌드 준비되면 연락",
-    splitFirm: { title: "확정 1건 → Google 캘린더", l2: "에마 · PC 데모 빌드 발송 (금 17:00)", l3: "미팅 기록: 12/18 전시장 B홀 · 다음 미팅 대화 포인트 갱신" },
-    splitQueue: { title: "미정 1건 → 별도 대기 목록", l2: "루카 · 콘솔 빌드 완성 시 연락", l3: "날짜 미정 · 캘린더가 복잡해지지 않게 따로 보관" }
+    legend: "<b>약속 정원 상태 한눈에:</b> 🌸 완료 · ⏰🌸 기한 후 완료 · 🥀! 기한 지남 · ⊗ 미팅 불발 · 🌷 날짜 미정 · 🌱 진행 중.<br/><b>체험 팁:</b> <b>에마</b>·<b>소라</b> 화분을 완료해 <b>75점(3일차)</b> → <b>Lv.5 정원사</b> + <b>💐 한 주의 꽃다발</b>을 열어 보세요!",
+    statusLabel: {
+      done: "완료",
+      late_done: "기한 후 완료",
+      overdue: "기한 지남 !",
+      missed: "미팅 불발",
+      promise_missed: "약속 불발",
+      undated: "날짜 미정",
+      in_progress: "진행 중"
+    },
+    privateBadge: "본인만 보기",
+    cached: "캐시됨",
+    offlineQueued: "오프라인 대기",
+    gardenerTitle: "정원사",
+    missionPts: (t, lv, xp) => `오늘 <b>${t}/75점</b> · ${xp}/100`,
+    screens: {
+      garden: "약속 정원",
+      pot_detail: "미팅 화분 상세",
+      today: "오늘의 약속",
+      briefing: "미팅 전 2초 브리핑",
+      memo: "3초 음성 메모 남기기",
+      quick: "전시장 무음 빠른 입력",
+      split: "이렇게 정리할까요?",
+      recap: "주간 정원 결산",
+      team: "하이파이브 · 부스 팀 보드"
+    }
   }
 };
 
-function showToast(msg) {
-  const t = document.getElementById("check-toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => t.classList.remove("show"), 1600);
+function initialState() {
+  return {
+    lang: "en",
+    screen: "garden",
+    prevScreen: "garden",
+    focusIdx: 4, // Pre-highlight Emma's sprout pot (ready to bloom!)
+    selectedPotId: "emma",
+    offline: false,
+    queuedCount: 0,
+    // Exact Day 3 XP state:
+    // Daily Open (+5) + Day 3 Streak (+10) + Jimin Kept (+10) = 25/75 pts today
+    // Total starts at Lv.4 (50/100) so keeping Emma (+10) + Sora (+10 + 30 full clear)
+    // hits EXACTLY 75/75 pts today AND levels up to Lv.5 Gardener (100 -> 0/100)!
+    level: 4,
+    xp: 50,
+    todayPts: 25,
+    streakDays: 3,
+    dailyClearAwarded: false,
+    bouquetUnlocked: false,
+    justBloomedId: null,
+    // Mutual confirmation & stickers
+    mutualConfirmed: false,
+    stickers: ["🤝 Great Expo Chat"],
+    // Memo & Split state
+    memoMode: "clean", // 'clean' (Emma+Luca) or 'noisy' (Needs check demo)
+    splitItems: [
+      {
+        id: "sp_emma",
+        contact: "Emma Collins",
+        task: "Send PC demo build (Fri 17:00)",
+        taskKr: "PC 데모 빌드 발송 (금 17:00)",
+        bucket: "firm", // firm | undated | check
+        venue: "Expo Hall B",
+        raw: "Send Emma the PC demo build by Friday 5 PM"
+      },
+      {
+        id: "sp_luca",
+        contact: "Luca Moretti",
+        task: "Ping when console build is ready",
+        taskKr: "콘솔 빌드 준비 시 연락",
+        bucket: "undated",
+        venue: "Expo Hall B",
+        raw: "message Luca when the console build is ready"
+      }
+    ],
+    // Noisy Hall 3-step quick input
+    quickStep: 0,
+    quickContact: "Emma Collins",
+    quickTask: "Send PC demo build",
+    quickTime: "Fri 17:00 (Calendar)",
+    // Exact 6 Pots from Proposal Page 3
+    pots: [
+      {
+        id: "jimin", date: "12.14", name: "Jimin", nameKr: "지민",
+        role: "KR Indie Publisher", roleKr: "국내 퍼블리셔",
+        topic: "Switch build localization check", topicKr: "스위치 빌드 현지화 점검",
+        promise: "Send JP/KR string sheet", promiseKr: "한·일 텍스트 시트 전달",
+        deadline: "Mon 18:00 · Kept", deadlineKr: "월 18:00 · 완료",
+        status: "done", firmToday: true, keptToday: true
+      },
+      {
+        id: "noah", date: "12.14", name: "Noah", nameKr: "노아",
+        role: "US Platform BD", roleKr: "북미 플랫폼 BD",
+        topic: "Storefront feature slot review", topicKr: "스토어 피처드 슬롯 협의",
+        promise: "Share key art & trailer cut", promiseKr: "키아트 및 트레일러 컷 공유",
+        deadline: "Tue 15:00 (Overdue)", deadlineKr: "화 15:00 (기한 지남)",
+        status: "overdue", firmToday: false, keptToday: false
+      },
+      {
+        id: "yuna", date: "12.15", name: "Yuna", nameKr: "유나",
+        role: "JP Co-Dev Studio", roleKr: "일본 공동개발 스튜디오",
+        topic: "Co-op netcode benchmark", topicKr: "멀티 넷코드 벤치마크",
+        promise: "15:00 Booth sync (No-show)", promiseKr: "15:00 부스 미팅 (일정 불발)",
+        deadline: "12.15 · Original date logged", deadlineKr: "12.15 · 원래 날짜 기록 보존",
+        status: "missed", firmToday: false, keptToday: false, rescheduled: false
+      },
+      {
+        id: "luca", date: "12.16", name: "Luca", nameKr: "루카",
+        role: "EU Console Publisher", roleKr: "유럽 콘솔 퍼블리셔",
+        topic: "Console publishing roadmap", topicKr: "콘솔 퍼블리싱 로드맵",
+        promise: "Ping when console build is ready", promiseKr: "콘솔 빌드 준비되면 연락",
+        deadline: "Undated · Excluded from mission", deadlineKr: "날짜 미정 · 오늘 미션 제외",
+        status: "undated", firmToday: false, keptToday: false
+      },
+      {
+        id: "emma", date: "12.17", name: "Emma", nameKr: "에마",
+        role: "UK Publisher", roleKr: "영국 퍼블리셔",
+        topic: "PC demo & console timeline", topicKr: "PC 데모 및 콘솔 일정",
+        promise: "Send PC demo build", promiseKr: "PC 데모 빌드 발송",
+        deadline: "Fri 17:00 · Google Calendar", deadlineKr: "금 17:00 · Google 캘린더",
+        status: "in_progress", firmToday: true, keptToday: false
+      },
+      {
+        id: "sora", date: "12.18", name: "Sora", nameKr: "소라",
+        role: "JP Publishing Team", roleKr: "일본 퍼블리싱 팀",
+        topic: "EN-subtitled trailer review", topicKr: "영문 자막 트레일러 검토",
+        promise: "Send EN-subtitled trailer", promiseKr: "영문 자막 트레일러 발송",
+        deadline: "Fri 19:00 · Google Calendar", deadlineKr: "금 19:00 · Google 캘린더",
+        status: "in_progress", firmToday: true, keptToday: false
+      }
+    ]
+  };
 }
 
-function pushScreen(next) {
-  if (isTransitionLocked()) return;
-  engageTransitionLock();
-  historyStack.push({ screen, focusIdx });
-  screen = next;
-  focusIdx = 0;
-  render();
-}
+let S = initialState();
+let stateLocked = false;
+let toastTimer = null;
 
-function goBack() {
-  if (isTransitionLocked()) return;
-  if (historyStack.length > 0) {
-    engageTransitionLock();
-    const prev = historyStack.pop();
-    screen = prev.screen;
-    focusIdx = prev.focusIdx;
-    render();
-  }
-}
+function T() { return I18N[S.lang]; }
+function potName(p) { return S.lang === "kr" ? p.nameKr : p.name; }
+function potRole(p) { return S.lang === "kr" ? p.roleKr : p.role; }
+function potTopic(p) { return S.lang === "kr" ? p.topicKr : p.topic; }
+function potPromise(p) { return S.lang === "kr" ? p.promiseKr : p.promise; }
+function potDeadline(p) { return S.lang === "kr" ? p.deadlineKr : p.deadline; }
 
-function jumpScenario(mode) {
-  engageTransitionLock(120);
-  if (mode === "today") {
-    historyStack = [];
-    screen = "today";
-    focusIdx = 0;
-    render();
-  } else if (mode === "briefing") {
-    historyStack = [{ screen: "today", focusIdx: 0 }];
-    selectedPersonId = "emma";
-    screen = "briefing";
-    focusIdx = 0;
-    render();
-  } else if (mode === "dictate") {
-    historyStack = [{ screen: "today", focusIdx: 0 }];
-    selectedPersonId = "emma";
-    screen = "dictate";
-    focusIdx = 1;
-    render();
-  } else if (mode === "share" || mode === "social") {
-    historyStack = [{ screen: "today", focusIdx: 0 }];
-    selectedPersonId = "emma";
-    screen = "social";
-    focusIdx = 0;
-    render();
-  }
-}
-
-function toggleLang() {
-  lang = (lang === "en") ? "kr" : "en";
-  render();
-}
-
-function getFocusables() {
-  return Array.from(document.querySelectorAll("#display-viewport [data-focusable='1']"));
-}
-
-function applyFocus() {
-  const items = getFocusables();
-  if (!items.length) return;
-  focusIdx = Math.max(0, Math.min(items.length - 1, focusIdx));
-  items.forEach((el, idx) => {
-    if (idx === focusIdx) {
-      el.classList.add("focused");
-    } else {
-      el.classList.remove("focused");
-    }
-  });
-}
-
-function moveFocus(dir) {
-  if (isTransitionLocked()) return;
-  const items = getFocusables();
-  if (!items.length) return;
-  const cur = items[focusIdx].getBoundingClientRect();
-  const cx = cur.left + cur.width / 2;
-  const cy = cur.top + cur.height / 2;
-  let bestIdx = -1;
-  let bestDist = Infinity;
-
-  items.forEach((el, idx) => {
-    if (idx === focusIdx) return;
-    const r = el.getBoundingClientRect();
-    const tx = r.left + r.width / 2;
-    const ty = r.top + r.height / 2;
-    const dx = tx - cx;
-    const dy = ty - cy;
-    if (dir === "up" && dy >= -8) return;
-    if (dir === "down" && dy <= 8) return;
-    if (dir === "left" && dx >= -8) return;
-    if (dir === "right" && dx <= 8) return;
-    const dist = Math.hypot(dx, dy);
-    if (dist < bestDist) {
-      bestDist = dist;
-      bestIdx = idx;
-    }
-  });
-
-  if (bestIdx !== -1) {
-    focusIdx = bestIdx;
-  } else if (dir === "down" || dir === "right") {
-    focusIdx = (focusIdx + 1) % items.length;
+/* ===== Crisp Bespoke Terracotta Pot & Plant SVG Renderer ===== */
+function renderPotSVG(status, large = true) {
+  // Base terracotta pot shared across all 6 states
+  const potBase = `
+    <ellipse cx="50" cy="88" rx="22" ry="4.5" fill="rgba(0,0,0,0.42)"/>
+    <path d="M31 64 L69 64 L63.5 87 Q50 90.5 36.5 87 Z" fill="url(#potGrad)" stroke="#6B3419" stroke-width="1.4"/>
+    <rect x="27" y="57" width="46" height="9.5" rx="4.5" fill="url(#rimGrad)" stroke="#7A3C1E" stroke-width="1.3"/>
+    <ellipse cx="50" cy="59.5" rx="18" ry="2.6" fill="#3B2316"/>
+  `;
+  const defs = `
+    <defs>
+      <linearGradient id="potGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#B85D32"/>
+        <stop offset="42%" stop-color="#D47444"/>
+        <stop offset="100%" stop-color="#8F4320"/>
+      </linearGradient>
+      <linearGradient id="rimGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#C86A3B"/>
+        <stop offset="45%" stop-color="#E58958"/>
+        <stop offset="100%" stop-color="#9E4C25"/>
+      </linearGradient>
+    </defs>
+  `;
+  let plant = "";
+  if (status === "done" || status === "late_done") {
+    const clockBadge = status === "late_done" ? `
+      <g transform="translate(74, 24)">
+        <circle cx="0" cy="0" r="11.5" fill="#1E293B" stroke="#FDE047" stroke-width="2.2"/>
+        <line x1="0" y1="0" x2="0" y2="-5.5" stroke="#FEF08A" stroke-width="2.1" stroke-linecap="round"/>
+        <line x1="0" y1="0" x2="4.5" y2="2.2" stroke="#FEF08A" stroke-width="2.1" stroke-linecap="round"/>
+      </g>` : "";
+    plant = `
+      <circle cx="50" cy="27" r="22" fill="rgba(253,224,71,0.16)"/>
+      <path d="M50 58 Q49 45 50 32" stroke="#34D399" stroke-width="4.4" stroke-linecap="round" fill="none"/>
+      <path d="M49 49 Q34 45 34 37 Q43 38 49 45 Z" fill="#22C55E"/>
+      <path d="M51 47 Q66 43 66 35 Q57 36 51 43 Z" fill="#4ADE80"/>
+      <g transform="translate(50, 26)">
+        <circle cx="0" cy="-12" r="8.2" fill="#FEF08A"/>
+        <circle cx="11.4" cy="-3.7" r="8.2" fill="#FDE047"/>
+        <circle cx="7.1" cy="9.7" r="8.2" fill="#FACC15"/>
+        <circle cx="-7.1" cy="9.7" r="8.2" fill="#FDE047"/>
+        <circle cx="-11.4" cy="-3.7" r="8.2" fill="#FEF08A"/>
+        <circle cx="0" cy="0" r="8.2" fill="#F59E0B" stroke="#FEF9C3" stroke-width="1.5"/>
+      </g>
+      ${clockBadge}
+    `;
+  } else if (status === "overdue") {
+    plant = `
+      <path d="M50 58 Q51 37 40 31 Q32 28 29 36" stroke="#6B9E78" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M48 48 Q59 46 61 40 Q54 41 49 45 Z" fill="#527F5E"/>
+      <g transform="translate(28, 39) rotate(-25)">
+        <ellipse cx="0" cy="0" rx="8.5" ry="6.2" fill="#E5A93B"/>
+        <circle cx="0" cy="0" r="3.6" fill="#92400E"/>
+      </g>
+      <g transform="translate(72, 22)">
+        <circle cx="0" cy="0" r="13" fill="#DC2626" stroke="#FECACA" stroke-width="2.2"/>
+        <rect x="-2" y="-6.8" width="4" height="8.2" rx="2" fill="#FFFFFF"/>
+        <circle cx="0" cy="5.5" r="2.2" fill="#FFFFFF"/>
+      </g>
+    `;
+  } else if (status === "missed" || status === "promise_missed") {
+    const strokeCol = status === "promise_missed" ? "#F59E0B" : "#94A3B8";
+    plant = `
+      <g transform="translate(50, 31)">
+        <circle cx="0" cy="0" r="14.5" fill="rgba(30,41,59,0.9)" stroke="${strokeCol}" stroke-width="2.8"/>
+        <line x1="-6" y1="-6" x2="6" y2="6" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round"/>
+        <line x1="6" y1="-6" x2="-6" y2="6" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    `;
+  } else if (status === "undated") {
+    plant = `
+      <path d="M50 58 L50 34" stroke="#34D399" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M49 48 Q35 44 35 37 Q44 38 49 44 Z" fill="#22C55E"/>
+      <path d="M51 48 Q65 44 65 37 Q56 38 51 44 Z" fill="#4ADE80"/>
+      <path d="M50 15 Q61 24 58 35 Q50 39 42 35 Q39 24 50 15 Z" fill="#FDE047" stroke="#84CC16" stroke-width="2"/>
+      <path d="M50 17 Q54 25 52 34" stroke="#FEF9C3" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    `;
   } else {
-    focusIdx = (focusIdx - 1 + items.length) % items.length;
+    // in_progress fresh green sprout
+    plant = `
+      <path d="M50 58 L50 37" stroke="#34D399" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M49 41 Q33 36 31 24 Q44 23 50 36 Z" fill="#4ADE80" stroke="#16A34A" stroke-width="1.2"/>
+      <path d="M51 41 Q67 36 69 24 Q56 23 50 36 Z" fill="#6EE7B7" stroke="#15803D" stroke-width="1.2"/>
+    `;
   }
-  applyFocus();
+  return `<svg viewBox="0 0 100 96" aria-hidden="true">${defs}${potBase}${plant}</svg>`;
 }
 
-function activateFocused() {
-  if (isTransitionLocked()) return;
-  const items = getFocusables();
-  const target = items[focusIdx];
-  if (!target) return;
-  if (target.tagName === "INPUT") {
-    target.focus();
+/* ===== Audio / Chime / Optional Open-Ear Speech ===== */
+let audioCtx = null;
+function playTone(freq = 680, dur = 0.09, type = "sine", vol = 0.08) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function playBloomFanfare() {
+  playTone(587.3, 0.11, "triangle", 0.09);
+  setTimeout(() => playTone(783.99, 0.12, "triangle", 0.09), 90);
+  setTimeout(() => playTone(1046.5, 0.24, "triangle", 0.10), 185);
+}
+function speakBriefing() {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const msg = new SpeechSynthesisUtterance(
+      S.lang === "kr"
+        ? "에마 콜린스, 영국 퍼블리셔. 지난 미팅 약속: PC 데모 빌드 발송. 이번에 챙길 이야기: 콘솔 일정 문의."
+        : "Emma Collins, UK Publisher. Promised PC demo build by Friday 5 PM. Bring up next: ask console timeline."
+    );
+    msg.lang = S.lang === "kr" ? "ko-KR" : "en-US";
+    msg.rate = 1.03;
+    window.speechSynthesis.speak(msg);
+    showToast(S.lang === "kr" ? "🔊 오픈이어 스피커로 브리핑을 읽어 줍니다" : "🔊 Reading 3-line briefing via open-ear speaker");
+  } catch (e) {}
+}
+
+function showToast(text, gold = false) {
+  const el = document.getElementById("toast");
+  el.textContent = text;
+  el.className = "toast show" + (gold ? " gold" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = "toast"; }, 2600);
+}
+
+/* ===== XP & Mission Accounting (Exact Page 3 Formula) ===== */
+function bloomedCount() {
+  return S.pots.filter(p => p.status === "done" || p.status === "late_done").length;
+}
+function addPoints(pts) {
+  S.todayPts += pts;
+  S.xp += pts;
+  let leveledUp = false;
+  while (S.xp >= 100) {
+    S.xp -= 100;
+    S.level += 1;
+    leveledUp = true;
+  }
+  return leveledUp;
+}
+function completePot(potId) {
+  const p = S.pots.find(x => x.id === potId);
+  if (!p) return;
+  const wasOverdue = (p.status === "overdue");
+  if (p.status === "done" || p.status === "late_done") {
+    showToast(S.lang === "kr" ? "이미 꽃이 핀 약속입니다 🌸" : "This promise has already bloomed 🌸");
     return;
   }
-  target.click();
+  p.status = wasOverdue ? "late_done" : "done";
+  p.keptToday = true;
+  p.deadline = wasOverdue
+    ? (S.lang === "kr" ? "기한 후 완료 · 시계 표시" : "Late Clear · Clock badge")
+    : (S.lang === "kr" ? "약속 완료 ✓" : "Promise Kept ✓");
+  p.deadlineKr = wasOverdue ? "기한 후 완료 · 시계 표시" : "약속 완료 ✓";
+  S.justBloomedId = p.id;
+  playBloomFanfare();
+
+  let gained = 10;
+  let bonusText = "";
+  const firmRemaining = S.pots.filter(x => x.firmToday && x.status !== "done" && x.status !== "late_done").length;
+  if (p.firmToday && firmRemaining === 0 && !S.dailyClearAwarded) {
+    S.dailyClearAwarded = true;
+    gained += 30;
+    bonusText = S.lang === "kr" ? " + 100% 달성 보너스 30점!" : " + 100% Daily Clear +30!";
+  }
+  const lvUp = addPoints(gained);
+
+  let bouquetNow = false;
+  if (bloomedCount() >= 3 && !S.bouquetUnlocked) {
+    S.bouquetUnlocked = true;
+    bouquetNow = true;
+  }
+
+  if (S.offline) S.queuedCount += 1;
+
+  if (lvUp && S.level >= 5 && bouquetNow) {
+    showToast(
+      S.lang === "kr"
+        ? `🌸 개화! +${gained}점 → Lv.5 정원사 & 💐 한 주의 꽃다발 달성!`
+        : `🌸 Bloomed! +${gained} pts → Lv.5 Gardener & 💐 Weekly Bouquet!`,
+      true
+    );
+  } else if (lvUp && S.level >= 5) {
+    showToast(
+      S.lang === "kr"
+        ? `🌸 +${gained}점${bonusText} · Lv.5 ‘정원사’ 칭호 획득!`
+        : `🌸 +${gained} pts${bonusText} · Lv.5 'Gardener' Title Unlocked!`,
+      true
+    );
+  } else if (bouquetNow) {
+    showToast(
+      S.lang === "kr"
+        ? `🌸 꽃 3송이 달성! 숨은 업적 ‘💐 한 주의 꽃다발’ 획득!`
+        : `🌸 3 Flowers Bloomed! Hidden '💐 Weekly Bouquet' Unlocked!`,
+      true
+    );
+  } else if (wasOverdue) {
+    showToast(
+      S.lang === "kr"
+        ? `⏰🌸 ${potName(p)} 기한 후 완료 (+10점) · 꽃에 시계 표시가 남았습니다`
+        : `⏰🌸 ${potName(p)} Late Clear (+10 pts) · Clock badge added`,
+      true
+    );
+  } else {
+    showToast(
+      S.lang === "kr"
+        ? `🌸 ${potName(p)} 약속 지킴! (+${gained}점${bonusText})`
+        : `🌸 ${potName(p)} Promise Kept! (+${gained} pts${bonusText})`,
+      true
+    );
+  }
+  saveLocal();
+  render();
 }
+
+function saveLocal() {
+  try { localStorage.setItem("seewith_pg_v3", JSON.stringify(S)); } catch (e) {}
+}
+
+/* ===== 160ms State-Lock Debounce (Exact Page 4 Spec) ===== */
+function triggerStateLock() {
+  stateLocked = true;
+  const led = document.getElementById("lockLed");
+  if (led) { led.classList.add("locked"); led.textContent = T().lockBusy; }
+  setTimeout(() => {
+    stateLocked = false;
+    if (led) { led.classList.remove("locked"); led.textContent = T().lockReady; }
+  }, 160);
+}
+
+function goScreen(scr, focusIdx = 0) {
+  if (stateLocked) return;
+  triggerStateLock();
+  S.prevScreen = S.screen;
+  S.screen = scr;
+  S.focusIdx = focusIdx;
+  S.justBloomedId = null;
+  playTone(620, 0.06, "sine", 0.06);
+  render();
+}
+
+/* ===== Build Focusable Items for Current Screen ===== */
+let currentFocusables = [];
 
 function render() {
-  const d = DATA[lang];
-  const hdr = document.getElementById("hdr-text");
-  const sub = document.getElementById("hdr-sub");
-  const cache = document.getElementById("cache-badge");
-  const body = document.getElementById("stage-body");
-  const btns = document.getElementById("btn-row");
-  cache.textContent = d.cache;
+  const t = T();
+  // Companion panel labels
+  document.getElementById("spTitle").textContent = t.spTitle;
+  document.getElementById("spSub").textContent = t.spSub;
+  document.getElementById("lblJump").textContent = t.lblJump;
+  document.getElementById("lblCtrl").textContent = t.lblCtrl;
+  document.getElementById("btnPinch").textContent = t.pinch;
+  document.getElementById("btnBack").textContent = t.back;
+  document.getElementById("btnReset").textContent = t.reset;
+  document.getElementById("btnOffline").textContent = S.offline ? t.wifiOff : t.wifiOn;
+  document.getElementById("legendBox").innerHTML = t.legend;
+  document.getElementById("btnEN").classList.toggle("active", S.lang === "en");
+  document.getElementById("btnKR").classList.toggle("active", S.lang === "kr");
 
-  document.getElementById("sp-title").textContent = d.simTitle;
-  document.getElementById("sp-desc").innerHTML = d.spDesc;
-  document.getElementById("pad-lbl").textContent = d.padLbl;
-  document.getElementById("test-lbl").textContent = d.testLbl;
-  document.getElementById("ts-today").textContent = d.ts[0];
-  document.getElementById("ts-brief").textContent = d.ts[1];
-  document.getElementById("ts-memo").textContent = d.ts[2];
-  const gBtn = document.getElementById("ts-garden");
-  if (gBtn) gBtn.textContent = lang === "en" ? "4. 🌱 Promise Garden" : "4. 🌱 약속 정원 (6화분)";
-  document.getElementById("ts-share").textContent = lang === "en" ? "5. 🙌 High-Five & Booth Team Board" : "5. 🙌 하이파이브 · 팀 부스 보드";
-  document.getElementById("spec-box").innerHTML = d.specHtml;
+  const jumpGrid = document.getElementById("jumpGrid");
+  jumpGrid.innerHTML = t.jumps.map(([id, label]) => {
+    const active = S.screen === id || (id === "garden" && S.screen === "pot_detail") || (id === "memo" && (S.screen === "split" || S.screen === "quick"));
+    return `<button class="jump-btn ${active ? "active" : ""}" onclick="goScreen('${id}', ${id === 'garden' ? 4 : 0})">${label}</button>`;
+  }).join("");
 
-  if (screen === "today") {
-    hdr.textContent = lang === "en" ? "Today's Promises" : "오늘의 약속";
-    sub.textContent = d.date;
-    const pList = Object.values(d.people);
-    const uCount = d.undated.length;
-    const uFirst = d.undated[0];
-    body.innerHTML = pList.map(p => `
-      <button class="f-item" data-focusable="1" onclick="selectedPersonId='${p.id}'; pushScreen('briefing')">
-        <div class="c-l1"><span>${p.name}</span><span>${p.done ? "✓" : ""}</span></div>
-        <div class="c-l2 ${p.done ? 'done-strike' : ''}">${p.task}</div>
-        <div class="c-l3">${p.last}</div>
-      </button>
-    `).join("") + `
-      <button class="f-item queue-card" data-focusable="1" onclick="pushScreen('queue')">
-        <div class="c-l1"><span>${lang === "en" ? `Undated (${uCount})` : `미정 약속 ${uCount}건`}</span><span>›</span></div>
-        <div class="c-l2">${uFirst.who.split("·")[0].trim()} · ${uFirst.what}</div>
-        <div class="c-l3">${lang === "en" ? "Select to view or set date in Web Setup" : "선택해 확인 · 웹 설정 페이지에서 날짜 지정"}</div>
-      </button>
-    `;
-    btns.innerHTML = `
-      <button class="v-btn" data-focusable="1" onclick="pushScreen('dictate')">${lang === "en" ? "＋ 3s Memo" : "＋ 3초 메모"}</button>
-      <button class="v-btn" data-focusable="1" onclick="pushScreen('garden')">${lang === "en" ? "🌱 Promise Garden" : "🌱 약속 정원"}</button>
-    `;
-  } else if (screen === "garden") {
-    hdr.textContent = lang === "en" ? "Promise Garden" : "약속 정원";
-    sub.textContent = lang === "en" ? `Lv.${gardenLevel} Gardener` : `Lv.${gardenLevel} 정원사`;
-    const bloomed = GARDEN_POTS.filter(p => p.state === "done" || p.state === "late_done").length;
-    body.innerHTML = `
-      <div class="garden-bar">
-        <span class="g-lv-pill">${lang === "en" ? `Lv.${gardenLevel} Gardener` : `Lv.${gardenLevel} 정원사`}</span>
-        <div class="g-xp-track"><div class="g-xp-fill" style="width:${Math.max(12, gardenPoints)}%;"></div></div>
-        <span style="font-size:12.5px;font-weight:900;color:#FEF08A;white-space:nowrap;">${gardenPoints}/100 pts · 🌸×${bloomed}</span>
+  // Top Bar inside 600x600 display
+  const rightPill = S.screen === "garden" || S.screen === "pot_detail" || S.screen === "recap"
+    ? `<span class="pill private">🔒 ${t.privateBadge}</span>`
+    : S.screen === "briefing"
+      ? `<span class="pill">Today 14:00</span>`
+      : S.screen === "team"
+        ? `<span class="pill gold">Pass #4821</span>`
+        : `<span class="pill">${S.lang === "kr" ? "12/18 (금)" : "Fri 12/18"}</span>`;
+
+  const cachePill = S.offline
+    ? `<span class="pill amber">${t.offlineQueued}${S.queuedCount ? ` (${S.queuedCount})` : ""}</span>`
+    : `<span class="pill">${t.cached}</span>`;
+
+  document.getElementById("topBar").innerHTML = `
+    <div class="brand-row">
+      <span class="live-dot ${S.offline ? "offline" : ""}"></span>
+      <span class="scr-title">${t.screens[S.screen]}</span>
+    </div>
+    <div class="top-pills">${cachePill}${rightPill}</div>
+  `;
+
+  // XP / Mission bar shown on Promise Garden & Weekly Recap
+  const xpSlot = document.getElementById("xpSlot");
+  if (S.screen === "garden" || S.screen === "recap") {
+    const isGardener = S.level >= 5;
+    const lvText = isGardener ? `Lv.${S.level} ${t.gardenerTitle}` : `Lv.${S.level} · Day ${S.streakDays}`;
+    const bCount = bloomedCount();
+    xpSlot.innerHTML = `
+      <div class="xp-strip">
+        <div class="xp-left">
+          <span class="lv-badge ${isGardener ? "gardener" : ""}">${lvText}</span>
+          <div class="xp-bar-wrap"><div class="xp-bar-fill" style="width:${Math.min(100, S.xp)}%"></div></div>
+        </div>
+        <div class="xp-meta">${t.missionPts(S.todayPts, S.level, S.xp)} · 🌸${bCount}/3</div>
       </div>
-      <div class="garden-grid">
-        ${GARDEN_POTS.map(p => `
-          <button class="pot-card" data-focusable="1" onclick="selectedPotId='${p.id}'; pushScreen('pot_detail')">
+    `;
+  } else {
+    xpSlot.innerHTML = "";
+  }
+
+  currentFocusables = [];
+  const body = document.getElementById("bodyArea");
+  const bottom = document.getElementById("bottomBar");
+
+  /* -------------------- 1. PROMISE GARDEN (6 BIG POTS) -------------------- */
+  if (S.screen === "garden") {
+    const visiblePots = S.pots.slice(0, 6);
+    const cardsHtml = visiblePots.map((p, idx) => {
+      currentFocusables.push({ type: "pot", id: p.id, action: () => { S.selectedPotId = p.id; goScreen("pot_detail", 0); } });
+      const focused = (S.focusIdx === idx);
+      const isAnim = (S.justBloomedId === p.id);
+      const stTxt = t.statusLabel[p.status] || p.status;
+      const miniTag = p.firmToday && p.status === "in_progress"
+        ? `<span class="pot-tag-mini">${S.lang === "kr" ? "오늘 미션" : "Mission"}</span>`
+        : p.status === "late_done"
+          ? `<span class="pot-tag-mini" style="color:#FEF08A">⏰</span>`
+          : "";
+      return `
+        <div class="pot-card st-${p.status} ${focused ? "focused" : ""}" onclick="focusAndRun(${idx})">
+          <div class="pot-top-row">
             <span class="pot-date">${p.date}</span>
-            ${renderPotSvg(p.state)}
-            <span class="pot-name">${lang === "en" ? p.nameEn : p.nameKo}</span>
-            <span class="pot-status ${p.state === 'late_done' ? 'done' : p.state}">${potStateLabel(p.state)}</span>
-          </button>
-        `).join("")}
-      </div>
-    `;
-    btns.innerHTML = `
-      <button class="v-btn" data-focusable="1" onclick="bloomPot('emma')">${lang === "en" ? "🌸 Keep Emma's Promise (+30)" : "🌸 에마 약속 완료 (+30점)"}</button>
-      <button class="v-btn" data-focusable="1" onclick="pushScreen('social')">${lang === "en" ? "🙌 High-Five & Team" : "🙌 하이파이브 · 팀"}</button>
-    `;
-  } else if (screen === "pot_detail") {
-    const pot = GARDEN_POTS.find(p => p.id === selectedPotId) || GARDEN_POTS[4];
-    hdr.textContent = `${pot.date} · ${lang === "en" ? pot.nameEn : pot.nameKo}`;
-    sub.textContent = potStateLabel(pot.state);
-    body.innerHTML = `
-      <div class="f-item" style="display:flex;align-items:center;gap:16px;padding:16px;">
-        <div style="width:92px;height:92px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.28);border-radius:16px;">
-          ${renderPotSvg(pot.state).replace('class="pot-svg"', 'style="width:82px;height:82px;"')}
+            ${miniTag}
+          </div>
+          <div class="pot-svg-box ${isAnim ? "bloom-anim" : ""}">${renderPotSVG(p.status, true)}</div>
+          <div class="pot-name">${potName(p)}</div>
+          <div class="pot-status-pill sp-${p.status}">${stTxt}</div>
         </div>
-        <div style="flex:1;min-width:0;">
-          <div class="c-l1"><span>${lang === "en" ? pot.nameEn : pot.nameKo}</span><span>${pot.date}</span></div>
-          <div class="c-l2" style="margin-top:4px;">${lang === "en" ? pot.topicEn : pot.topicKo}</div>
-          <div class="c-l3" style="margin-top:4px;color:#5EEBD4;">${lang === "en" ? pot.dueEn : pot.dueKo}</div>
-        </div>
-      </div>
-      <div class="f-item" style="padding:13px 16px;">
-        <div class="c-l1"><span>${lang === "en" ? "Private Garden Rule" : "나만의 약속 정원 규칙"}</span><span>🔒</span></div>
-        <div class="c-l3" style="margin-top:3px;color:#D4E7E3;">${lang === "en" ? "Only you can see overdue or missed pots — never exposed to team boards. Keeping a promise blooms a flower (+10 pts) and unlocks 'Weekly Bouquet' at 3 blooms." : "놓친 약속·불발 화분은 본인만 보며 팀 보드에 비공개. 약속을 지키면 꽃이 피고(+10점), 주간 3송이 개화 시 ‘한 주의 꽃다발’ 업적 달성."}</div>
-      </div>
-    `;
-    const actLbl = (pot.state === "done" || pot.state === "late_done")
-      ? (lang === "en" ? "💛 Send Thank-You Sticker" : "💛 감사 스티커 보내기")
-      : (pot.state === "overdue" ? (lang === "en" ? "⏰🌸 Complete Late" : "⏰🌸 뒤늦게 완료") : (lang === "en" ? "🌸 Mark Kept → Bloom!" : "🌸 약속 완료 · 꽃 피우기"));
-    btns.innerHTML = `
-      <button class="v-btn" data-focusable="1" onclick="bloomPot('${pot.id}')">${actLbl}</button>
-      <button class="v-btn" data-focusable="1" onclick="goBack()">${lang === "en" ? "‹ Back to Garden" : "‹ 정원으로"}</button>
-    `;
-  } else if (screen === "briefing") {
-    const p = d.people[selectedPersonId];
-    hdr.textContent = lang === "en" ? "Pre-Meeting Briefing" : "미팅 전 브리핑";
-    sub.textContent = lang === "en" ? "Today 14:00" : "오늘 14:00";
-    body.innerHTML = `
-      <button class="f-item" data-focusable="1" onclick="playSwVoice('briefing')">
-        <div class="c-l1"><span>${p.name}</span><span>🔊</span></div>
-        <div class="c-l2">${p.last}</div>
-        <div class="c-l3" style="color:#5EEBD4;font-weight:700;">${p.bringUp}</div>
+      `;
+    }).join("");
+    body.innerHTML = `<div class="garden-grid">${cardsHtml}</div>`;
+
+    const b0 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("today", 0) });
+    const b1 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("memo", 0) });
+
+    bottom.innerHTML = `
+      <button class="btn-glass ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">
+        📋 ${S.lang === "kr" ? "오늘의 약속" : "Today's Promises"}
       </button>
-      <div class="f-item" style="cursor:default;">
-        <div class="c-l1">${lang === "en" ? "Promised Items" : "보내기로 한 자료·약속"}</div>
-        <div class="c-l2 ${p.done ? 'done-strike' : ''}">${p.me}</div>
-        <div class="c-l3">${p.them}</div>
-      </div>
-    `;
-    btns.innerHTML = `
-      <button class="v-btn" data-focusable="1" onclick="toggleDone('${p.id}')">${p.done ? (lang === "en" ? "✓ Completed" : "✓ 완료됨") : (lang === "en" ? "Promise Kept ✓" : "약속 지킴 ✓")}</button>
-      <button class="v-btn" data-focusable="1" onclick="pushScreen('dictate')">${lang === "en" ? "＋ 3s Memo" : "＋ 3초 메모"}</button>
-    `;
-  } else if (screen === "people") {
-    const p = d.people[selectedPersonId];
-    hdr.textContent = lang === "en" ? "Person Meeting Log" : "사람별 미팅 기록";
-    sub.textContent = p.name.split("·")[0].trim();
-    body.innerHTML = `
-      <div class="f-item" style="border-color:rgba(94,235,212,0.45);">
-        <div class="c-l1">${p.name}</div>
-        <div class="c-l2">${p.bringUp}</div>
-        <div class="c-l3">${lang === "en" ? "Share an 'Agreed Next Steps' 3-line summary card via 1-tap web link" : "‘다음 진행 사항(Agreed Next Steps)’ 3줄 요약 카드를 웹 링크로 원탭 공유"}</div>
-      </div>
-      ${p.logs.map(lg => `
-        <div class="f-item" style="padding:12px 16px;">
-          <div class="c-l2" style="color:#FFF;font-size:16px;">${lg}</div>
-          <div class="c-l3">${lang === "en" ? "Timeline entry · Date, venue & promised item" : "누적 미팅 기록 · 만난 날짜 · 장소 · 보내기로 한 자료·약속"}</div>
-        </div>
-      `).join("")}
-    `;
-    btns.innerHTML = `
-      <button class="v-btn" data-focusable="1" onclick="pushScreen('social')">${lang === "en" ? "🤝 Mutual & Team" : "🤝 상호 확인 · 팀"}</button>
-      <button class="v-btn" data-focusable="1" onclick="goBack()">${lang === "en" ? "‹ Back" : "‹ 뒤로"}</button>
-    `;
-  } else if (screen === "social") {
-    const confirmed = !!window.__emmaMutualConfirmed;
-    hdr.textContent = lang === "en" ? "Real Social · Team & Pass" : "진짜 소셜 · 상호 확인 & 팀";
-    sub.textContent = lang === "en" ? "Booth 18/20 🔥" : "팀 18/20 달성 🔥";
-    body.innerHTML = `
-      <button class="f-item ${confirmed ? 'firm-card' : ''}" data-focusable="1" onclick="window.__emmaMutualConfirmed=!window.__emmaMutualConfirmed; showToast(window.__emmaMutualConfirmed ? (lang==='en'?'🙌 High-Five! Emma confirmed + Thank-You Sticker sent!':'🙌 하이파이브! 에마 약속 확인 + 감사 스티커 도착!') : 'Reset'); render();">
-        <div class="c-l1"><span>${lang === "en" ? "Mutual Promise Card · High-Five" : "양방향 약속 확인 · 하이파이브"}</span><span>${confirmed ? "🙌✓" : "↗"}</span></div>
-        <div class="c-l2">${confirmed ? (lang === "en" ? "High-Five 🙌 Confirmed by Emma · 💛 Sticker Collected" : "하이파이브 🙌 에마 확인 완료 · 💛 감사 스티커 획득") : (lang === "en" ? "Pinch to simulate Emma confirming & High-Five 🙌" : "선택 시 상대방 확인 → 양쪽 카드 하이파이브 🙌 테스트")}</div>
-        <div class="c-l3">${lang === "en" ? "Fri 17:00 PC demo build · Private garden stays hidden" : "금 17:00 PC 빌드 발송 · 개인 정원은 비공개 유지"}</div>
+      <button class="btn-glass primary ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">
+        🎙 ${S.lang === "kr" ? "+ 3초 메모" : "+ 3s Memo"}
       </button>
-      <button class="f-item" data-focusable="1" onclick="showToast(lang==='en'?'🤝 Pass #4821 synced Looking-For tags to both glasses!':'🤝 패스 #4821로 양쪽 안경에 관심사·약속 동기화 완료!')">
-        <div class="c-l1"><span>${lang === "en" ? "4-Digit Handshake Pass (#4821)" : "4자리 만남 패스 (#4821)"}</span><span>🤝</span></div>
-        <div class="c-l2">${lang === "en" ? "Looking For: Console Publisher · 0% Face ID" : "관심사: 콘솔 퍼블리셔 · 안면인식 0%"}</div>
-        <div class="c-l3">${lang === "en" ? "Booth Team Board (Room Code): 18/20 meetings logged 🔥" : "팀 부스 보드(방 코드): 거래처별 담당자 · 18/20 달성 🔥"}</div>
-      </button>
-    `;
-    btns.innerHTML = `
-      <button class="v-btn" data-focusable="1" onclick="shareRecapLink()">${lang === "en" ? "Share Mutual Link" : "상호 확인 링크 공유"}</button>
-      <button class="v-btn" data-focusable="1" onclick="goBack()">${lang === "en" ? "‹ Back" : "‹ 뒤로"}</button>
-    `;
-  } else if (screen === "queue") {
-    hdr.textContent = lang === "en" ? "Undated Queue" : "날짜 미정 약속 목록";
-    sub.textContent = lang === "en" ? `${d.undated.length} Pending` : `${d.undated.length}건 대기`;
-    body.innerHTML = d.undated.map((u, idx) => `
-      <button class="f-item queue-card" data-focusable="1" onclick="handoffWebSetup(${idx})">
-        <div class="c-l1"><span>${u.who}</span><span>↗</span></div>
-        <div class="c-l2">${u.what}</div>
-        <div class="c-l3">${u.meta}</div>
-      </button>
-    `).join("");
-    btns.innerHTML = `
-      <button class="v-btn" data-focusable="1" onclick="handoffWebSetup(0)">${lang === "en" ? "Set Date in Web Setup" : "웹 설정 페이지에서 날짜 지정"}</button>
-      <button class="v-btn" data-focusable="1" onclick="goBack()">${lang === "en" ? "‹ Back" : "‹ 뒤로"}</button>
-    `;
-  } else if (screen === "dictate") {
-    hdr.textContent = lang === "en" ? "Leave 3s Memo" : "3초 음성 메모 남기기";
-    sub.textContent = lang === "en" ? "Emma Collins" : "에마 콜린스";
-    body.innerHTML = `
-      <div class="dict-input-wrap">
-        <input id="dict-field" class="sys-input" data-focusable="1" type="text" value="${d.sampleMemo}" aria-label="System Dictation Text Field"/>
-        <div class="os-sheet">
-          <div class="os-badge">${lang === "en" ? "System Dictation Input (Meta OS)" : "음성 받아쓰기 입력창 (Meta OS 기본 제공)"}</div>
-          <div class="os-sample">“${d.sampleMemo}”</div>
-          <div class="os-note">${lang === "en" ? "Meta OS voice-to-text dictation · Auto venue tag: Expo Hall B" : "한 문장으로 말하면 텍스트로 변환 · 만남 장소 자동 기록: 전시장 B홀"}</div>
-        </div>
-      </div>
-    `;
-    btns.innerHTML = `
-      <button class="v-btn" data-focusable="1" onclick="pushScreen('split')">${lang === "en" ? "Structure Memo ›" : "약속 자동 분리 ›"}</button>
-      <button class="v-btn" data-focusable="1" onclick="goBack()">${lang === "en" ? "‹ Back" : "‹ 뒤로"}</button>
-    `;
-  } else if (screen === "split") {
-    const swapped = !!window.__emmaHeldInQueue;
-    hdr.textContent = lang === "en" ? "Save like this?" : "이렇게 정리할까요?";
-    sub.textContent = lang === "en" ? "Pinch card to flip" : "카드 선택 시 분류 전환";
-    const emmaTitle = swapped
-      ? (lang === "en" ? "Held in Undated (1) · Pinch to make Firm" : "미정 보류 1건 · 선택 시 캘린더 확정으로 전환")
-      : d.splitFirm.title;
-    const emmaCls = swapped ? "queue-card" : "firm-card";
-    const emmaL3 = swapped
-      ? (lang === "en" ? "AI safe fallback: unsure dates stay out of Calendar · Raw text kept" : "AI 오답 방어: 애매한 날짜는 캘린더 오등록 없이 미정 보류 · 원문 보존")
-      : (lang === "en" ? "Pinch card anytime to flip Calendar ↔ Undated · Raw text kept" : "카드를 선택하면 캘린더 ↔ 미정 즉시 전환 · 원문 함께 보존");
-    body.innerHTML = `
-      <button class="f-item ${emmaCls}" data-focusable="1" onclick="toggleSplitFallback()">
-        <div class="c-l1"><span>${emmaTitle}</span><span>⇄</span></div>
-        <div class="c-l2">${d.splitFirm.l2}</div>
-        <div class="c-l3">${emmaL3}</div>
-      </button>
-      <button class="f-item queue-card" data-focusable="1" onclick="focusIdx=2; applyFocus()">
-        <div class="c-l1"><span>${d.splitQueue.title}</span><span>⏳</span></div>
-        <div class="c-l2">${d.splitQueue.l2}</div>
-        <div class="c-l3">${d.splitQueue.l3}</div>
-      </button>
-    `;
-    btns.innerHTML = `
-      <button class="v-btn" data-focusable="1" onclick="commitSplit()">${lang === "en" ? "✓ Save" : "✓ 저장"}</button>
-      <button class="v-btn" data-focusable="1" onclick="goBack()">${lang === "en" ? "Retry" : "다시 말하기"}</button>
     `;
   }
-  applyFocus();
+
+  /* -------------------- 1B. POT DETAIL (SELECT ANY POT) -------------------- */
+  else if (S.screen === "pot_detail") {
+    const p = S.pots.find(x => x.id === S.selectedPotId) || S.pots[4];
+    const stTxt = t.statusLabel[p.status];
+    const cardCls = p.status === "overdue" ? "coral" : p.status === "undated" ? "amber" : (p.status === "done" || p.status === "late_done") ? "gold" : "";
+
+    let primaryLbl = "";
+    let primaryAction = null;
+    if (p.status === "in_progress") {
+      primaryLbl = S.lang === "kr" ? "🌸 약속 지킴 (+10점)" : "🌸 Promise Kept (+10)";
+      primaryAction = () => { completePot(p.id); goScreen("garden", S.pots.findIndex(x => x.id === p.id)); };
+    } else if (p.status === "overdue") {
+      primaryLbl = S.lang === "kr" ? "⏰🌸 뒤늦게 완료 (+10점)" : "⏰🌸 Complete Late (+10)";
+      primaryAction = () => { completePot(p.id); goScreen("garden", S.pots.findIndex(x => x.id === p.id)); };
+    } else if (p.status === "undated") {
+      primaryLbl = S.lang === "kr" ? "📅 날짜 지정 (월 14:00)" : "📅 Set Date (Mon 14:00)";
+      primaryAction = () => {
+        p.status = "in_progress";
+        p.deadline = "Mon 14:00 · Google Calendar";
+        p.deadlineKr = "월 14:00 · Google 캘린더";
+        showToast(S.lang === "kr" ? "🌱 봉오리가 진행 중 새싹으로 전환됐습니다" : "🌱 Closed bud moved to active sprout (Calendar)");
+        saveLocal();
+        goScreen("garden", S.pots.findIndex(x => x.id === p.id));
+      };
+    } else if (p.status === "missed" || p.status === "promise_missed") {
+      primaryLbl = S.lang === "kr" ? "📅 일정 재잡기 (12.15 기록 유지)" : "📅 Reschedule (Keep 12.15 Log)";
+      primaryAction = () => {
+        p.rescheduled = true;
+        p.deadline = "12.15 kept · Rescheduled to Mon 11:00";
+        p.deadlineKr = "12.15 기록 보존 · 월 11:00 재예약됨";
+        showToast(S.lang === "kr" ? "📌 12.15 원래 기록을 남기고 새 일정을 잡았습니다" : "📌 Original 12.15 log kept · New meeting scheduled");
+        saveLocal();
+        render();
+      };
+    } else {
+      primaryLbl = S.lang === "kr" ? "🙌 하이파이브 · 감사 스티커" : "🙌 High-Five & Sticker";
+      primaryAction = () => goScreen("team", 0);
+    }
+
+    currentFocusables.push({ type: "card", action: primaryAction });
+    const c1 = currentFocusables.length;
+    currentFocusables.push({
+      type: "card",
+      action: () => {
+        if (p.status === "missed") { p.status = "promise_missed"; showToast(S.lang === "kr" ? "빈 화분 구분: ‘약속 불발’로 전환" : "Empty pot tag: switched to 'Promise Missed'"); render(); }
+        else if (p.status === "promise_missed") { p.status = "missed"; showToast(S.lang === "kr" ? "빈 화분 구분: ‘미팅 불발’로 전환" : "Empty pot tag: switched to 'Meeting Missed'"); render(); }
+        else goScreen("briefing", 0);
+      }
+    });
+
+    const extraHint = (p.status === "missed" || p.status === "promise_missed")
+      ? (S.lang === "kr" ? "선택해 ‘미팅 불발 ↔ 약속 불발’ 구분 전환" : "Pinch to toggle 'Meeting Missed ↔ Promise Missed'")
+      : (S.lang === "kr" ? "선택해 2초 미팅 브리핑 카드로 이동" : "Pinch to open 2-second Pre-Meeting Briefing");
+
+    body.innerHTML = `
+      <div class="card ${cardCls} ${S.focusIdx === 0 ? "focused" : ""}" onclick="focusAndRun(0)">
+        <div class="card-row">
+          <div class="mini-pot" style="width:74px;height:74px;">${renderPotSVG(p.status, true)}</div>
+          <div class="card-text">
+            <div class="c-line1">
+              <span>${potName(p)} · ${potRole(p)}</span>
+              <span class="pot-status-pill sp-${p.status}">${stTxt}</span>
+            </div>
+            <div class="c-line2">${potPromise(p)}</div>
+            <div class="c-line3">${p.date} · ${potDeadline(p)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="card ${S.focusIdx === c1 ? "focused" : ""}" onclick="focusAndRun(${c1})">
+        <div class="c-line1"><span>${S.lang === "kr" ? "대화 주제 및 이력" : "Meeting Topic & Context"}</span><span style="font-size:12px;color:var(--mint)">${p.date}</span></div>
+        <div class="c-line2">${potTopic(p)}</div>
+        <div class="c-line3">${extraHint}</div>
+      </div>
+    `;
+
+    const b0 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: primaryAction });
+    const b1 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("garden", S.pots.findIndex(x => x.id === p.id)) });
+    bottom.innerHTML = `
+      <button class="btn-glass primary ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">${primaryLbl}</button>
+      <button class="btn-glass ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">🌱 ${S.lang === "kr" ? "정원으로 돌아가기" : "Back to Garden"}</button>
+    `;
+  }
+
+  /* -------------------- 2. TODAY'S PROMISES (WITH LIVE MINI POT PER PROMISE!) -------------------- */
+  else if (S.screen === "today") {
+    const emma = S.pots.find(p => p.id === "emma");
+    const sora = S.pots.find(p => p.id === "sora");
+    const luca = S.pots.find(p => p.id === "luca");
+
+    const rows = [
+      {
+        pot: emma,
+        cls: emma.status === "done" ? "gold" : "",
+        l1: `${potName(emma)} · ${potRole(emma)}`,
+        l2: `${potPromise(emma)} · ${S.lang === "kr" ? "금 17:00" : "Fri 17:00"}`,
+        l3: S.lang === "kr" ? "지난 만남 12/15 부스 · 선택해 ‘약속 지킴 ✓’ 완료" : "Last met 12/15 Booth · Pinch to mark 'Promise Kept ✓'",
+        act: () => completePot("emma")
+      },
+      {
+        pot: sora,
+        cls: sora.status === "done" ? "gold" : "",
+        l1: `${potName(sora)} · ${potRole(sora)}`,
+        l2: `${potPromise(sora)} · ${S.lang === "kr" ? "금 19:00" : "Fri 19:00"}`,
+        l3: S.lang === "kr" ? "지난 만남 12/15 부스 · 선택해 ‘약속 지킴 ✓’ 완료" : "Last met 12/15 Booth · Pinch to mark 'Promise Kept ✓'",
+        act: () => completePot("sora")
+      },
+      {
+        pot: luca,
+        cls: luca.status === "undated" ? "amber" : "",
+        l1: S.lang === "kr" ? `미정 약속 (${luca.status === "undated" ? 2 : 1}건)` : `Undated (${luca.status === "undated" ? 2 : 1})`,
+        l2: `${potName(luca)} · ${potPromise(luca)}`,
+        l3: S.lang === "kr" ? "날짜가 정해질 때까지 캘린더와 분리 보관 · 선택해 화분 보기" : "Held cleanly out of Calendar until dated · Pinch to open pot",
+        act: () => { S.selectedPotId = "luca"; goScreen("pot_detail", 0); }
+      }
+    ];
+
+    body.innerHTML = rows.map((r, i) => {
+      currentFocusables.push({ type: "card", action: r.act });
+      const doneCls = (r.pot.status === "done" || r.pot.status === "late_done") ? "c-done-strike" : "";
+      const stTxt = t.statusLabel[r.pot.status];
+      return `
+        <div class="card ${r.cls} ${S.focusIdx === i ? "focused" : ""}" onclick="focusAndRun(${i})">
+          <div class="card-row">
+            <div class="mini-pot ${S.justBloomedId === r.pot.id ? "bloom-anim" : ""}">${renderPotSVG(r.pot.status, false)}</div>
+            <div class="card-text">
+              <div class="c-line1">
+                <span class="${doneCls}">${r.l1}</span>
+                <span class="pot-status-pill sp-${r.pot.status}">${stTxt}</span>
+              </div>
+              <div class="c-line2 ${doneCls}">${r.l2}</div>
+              <div class="c-line3">${r.l3}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const b0 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("memo", 0) });
+    const b1 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("garden", 4) });
+    bottom.innerHTML = `
+      <button class="btn-glass ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">🎙 ${S.lang === "kr" ? "+ 3초 메모" : "+ 3s Memo"}</button>
+      <button class="btn-glass primary ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">🌱 ${S.lang === "kr" ? "약속 정원" : "Promise Garden"}</button>
+    `;
+  }
+
+  /* -------------------- 3. 2-SECOND SILENT PRE-MEETING BRIEFING -------------------- */
+  else if (S.screen === "briefing") {
+    const emma = S.pots.find(p => p.id === "emma");
+    currentFocusables.push({ type: "card", action: speakBriefing });
+    currentFocusables.push({ type: "card", action: () => goScreen("team", 0) });
+
+    body.innerHTML = `
+      <div class="card ${S.focusIdx === 0 ? "focused" : ""}" onclick="focusAndRun(0)">
+        <div class="card-row">
+          <div class="mini-pot">${renderPotSVG(emma.status, false)}</div>
+          <div class="card-text">
+            <div class="c-line1">
+              <span>${S.lang === "kr" ? "에마 콜린스 · 영국 퍼블리셔" : "Emma Collins · UK Publisher"}</span>
+              <span style="font-size:13px;color:var(--mint)" title="Optional audio readout">🔊</span>
+            </div>
+            <div class="c-line2">${S.lang === "kr" ? "지난 만남 12/15 부스 · PC 빌드 약속" : "Last met 12/15 Expo Hall B · PC build promised"}</div>
+            <div class="c-line3" style="color:#E2FAF5;font-weight:700">${S.lang === "kr" ? "이번에 꺼낼 이야기: 콘솔 출시 일정 문의" : "Bring up next: Ask console timeline"}</div>
+          </div>
+        </div>
+      </div>
+      <div class="card ${S.focusIdx === 1 ? "focused" : ""}" onclick="focusAndRun(1)">
+        <div class="c-line1">
+          <span>${S.lang === "kr" ? "주고받은 약속 (업무 맥락만 표시)" : "Promised Items (Business Context Only)"}</span>
+          <span class="pot-status-pill sp-${emma.status}">${t.statusLabel[emma.status]}</span>
+        </div>
+        <div class="c-line2">${S.lang === "kr" ? "나: PC 데모 빌드 발송 (금 17:00)" : "Me: Send PC demo build (Fri 17:00)"}</div>
+        <div class="c-line3">${S.lang === "kr" ? "상대: 계약서 초안 회신 · 선택 시 상호 확인 카드 열기" : "Them: Reply on draft term sheet · Pinch for Mutual Card"}</div>
+      </div>
+    `;
+
+    const b0 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => { completePot("emma"); } });
+    const b1 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("memo", 0) });
+    bottom.innerHTML = `
+      <button class="btn-glass ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">✓ ${S.lang === "kr" ? "약속 지킴" : "Promise Kept ✓"}</button>
+      <button class="btn-glass primary ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">🎙 ${S.lang === "kr" ? "+ 3초 메모" : "+ 3s Memo"}</button>
+    `;
+  }
+
+  /* -------------------- 4A. 3-SECOND VOICE MEMO (+ NOISY HALL OPTION) -------------------- */
+  else if (S.screen === "memo") {
+    const cleanQuote = S.lang === "kr"
+      ? "“에마에게 금요일 오후 5시까지 PC 데모 빌드 보내고, 루카에게는 콘솔 빌드가 준비되면 연락.”"
+      : "“Send Emma the PC demo build by Friday 5 PM, and message Luca when the console build is ready.”";
+    const noisyQuote = S.lang === "kr"
+      ? "“소라한테 다음 주쯤... (전시장 소음) ... 피치덱 보내기”"
+      : "“Send Sora the pitch deck sometime next... (expo hall noise) ...”";
+
+    currentFocusables.push({
+      type: "card",
+      action: () => {
+        S.memoMode = (S.memoMode === "clean" ? "noisy" : "clean");
+        if (S.memoMode === "clean") {
+          S.splitItems = [
+            { id: "sp_emma", contact: "Emma Collins", task: "Send PC demo build (Fri 17:00)", taskKr: "PC 데모 빌드 발송 (금 17:00)", bucket: "firm", raw: "Send Emma the PC demo build by Friday 5 PM" },
+            { id: "sp_luca", contact: "Luca Moretti", task: "Ping when console build is ready", taskKr: "콘솔 빌드 준비 시 연락", bucket: "undated", raw: "message Luca when the console build is ready" }
+          ];
+        } else {
+          S.splitItems = [
+            { id: "sp_sora_chk", contact: "Sora (Needs check)", task: "Send pitch deck — Unclear date held safely", taskKr: "피치덱 발송 — 모호한 날짜 보류(원문 보존)", bucket: "check", raw: "Send Sora the pitch deck sometime next... (hall noise)" }
+          ];
+        }
+        playTone(720, 0.06);
+        render();
+      }
+    });
+    currentFocusables.push({ type: "card", action: () => goScreen("quick", 0) });
+
+    body.innerHTML = `
+      <div class="card ${S.memoMode === "noisy" ? "amber" : ""} ${S.focusIdx === 0 ? "focused" : ""}" onclick="focusAndRun(0)">
+        <div class="c-line1">
+          <span>${S.lang === "kr" ? "Meta OS 받아쓰기 (텍스트만 처리)" : "Meta OS Dictation (Text Only)"}</span>
+          <span class="pill ${S.memoMode === "noisy" ? "amber" : ""}">${S.memoMode === "clean" ? (S.lang === "kr" ? "표준 2인 메모" : "2-Person Sample") : (S.lang === "kr" ? "소음·보류 테스트" : "Noisy / Check")}</span>
+        </div>
+        <div class="c-line2" style="color:#FFFFFF;line-height:1.4;margin-top:7px">${S.memoMode === "clean" ? cleanQuote : noisyQuote}</div>
+        <div class="c-line3">${S.lang === "kr" ? "원본 음성 미전송 · 카드 선택 시 ‘표준 ↔ 소음(확인 필요)’ 시나리오 전환" : "Zero raw audio sent · Pinch card to toggle Clean Split ↔ Noisy 'Needs check'"}</div>
+      </div>
+      <div class="card ${S.focusIdx === 1 ? "focused" : ""}" onclick="focusAndRun(1)">
+        <div class="c-line1"><span>${S.lang === "kr" ? "전시장이 시끄러울 때: 3단계 무음 빠른 입력" : "Noisy Expo Hall? Silent 3-Step Quick Input"}</span><span style="color:var(--mint)">→</span></div>
+        <div class="c-line3">${S.lang === "kr" ? "말하지 않고 상대 → 전달 자료 → 기한을 3번 핀치해 바로 등록" : "Pick Contact → Deliverable → Timing with 3 silent pinches (no speaking)"}</div>
+      </div>
+    `;
+
+    const b0 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("split", 0) });
+    const b1 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("garden", 4) });
+    bottom.innerHTML = `
+      <button class="btn-glass primary ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">✨ ${S.lang === "kr" ? "약속 자동 분리 ›" : "Auto-Split Memo ›"}</button>
+      <button class="btn-glass ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">↩ ${S.lang === "kr" ? "뒤로" : "Back"}</button>
+    `;
+  }
+
+  /* -------------------- 4B. SILENT 3-STEP QUICK INPUT (NOISY HALL) -------------------- */
+  else if (S.screen === "quick") {
+    const contacts = ["Emma Collins", "Luca Moretti", "Sora", "Noah"];
+    const tasks = ["Send PC demo build", "Send pitch deck", "Follow up console"];
+    const times = ["Fri 17:00 (Calendar)", "Mon 10:00 (Calendar)", "Undated Queue"];
+    const stepData = [
+      { title: S.lang === "kr" ? "1/3 단계 · 상대 선택" : "Step 1/3 · Select Contact", opts: contacts, cur: S.quickContact, set: v => { S.quickContact = v; S.quickStep = 1; } },
+      { title: S.lang === "kr" ? "2/3 단계 · 약속 내용" : "Step 2/3 · Select Deliverable", opts: tasks, cur: S.quickTask, set: v => { S.quickTask = v; S.quickStep = 2; } },
+      { title: S.lang === "kr" ? "3/3 단계 · 기한 선택" : "Step 3/3 · Firm Date vs. Undated", opts: times, cur: S.quickTime, set: v => { S.quickTime = v; } }
+    ];
+    const st = stepData[S.quickStep];
+    const chipsHtml = st.opts.map((opt, idx) => {
+      currentFocusables.push({ type: "chip", action: () => { st.set(opt); playTone(700, 0.05); render(); } });
+      return `<button class="chip ${st.cur === opt ? "active" : ""} ${S.focusIdx === idx ? "focused" : ""}" onclick="focusAndRun(${idx})">${opt}</button>`;
+    }).join("");
+
+    body.innerHTML = `
+      <div class="card">
+        <div class="c-line1"><span>${st.title}</span><span class="pill">Silent Mode</span></div>
+        <div class="step-chips">${chipsHtml}</div>
+      </div>
+      <div class="card" style="background:rgba(9,24,23,0.8)">
+        <div class="c-line3">${S.lang === "kr" ? "선택 요약" : "Selected Preview"}</div>
+        <div class="c-line2">${S.quickContact} · ${S.quickTask} · ${S.quickTime}</div>
+      </div>
+    `;
+
+    const b0 = currentFocusables.length;
+    currentFocusables.push({
+      type: "btn",
+      action: () => {
+        showToast(S.lang === "kr" ? "✓ 무음 입력 저장 완료 · 약속 정원에 반영됨" : "✓ Silent quick entry saved to Today & Promise Garden");
+        goScreen("garden", 4);
+      }
+    });
+    const b1 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => { if (S.quickStep > 0) { S.quickStep--; render(); } else goScreen("memo", 0); } });
+    bottom.innerHTML = `
+      <button class="btn-glass primary ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">✓ ${S.lang === "kr" ? "저장" : "Save Entry"}</button>
+      <button class="btn-glass ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">↩ ${S.lang === "kr" ? "이전 단계" : "Previous"}</button>
+    `;
+  }
+
+  /* -------------------- 4C. AUTO-SPLIT REVIEW (1-PINCH FLIP) -------------------- */
+  else if (S.screen === "split") {
+    body.innerHTML = S.splitItems.map((it, idx) => {
+      currentFocusables.push({
+        type: "card",
+        action: () => {
+          it.bucket = (it.bucket === "firm" ? "undated" : "firm");
+          playTone(760, 0.06);
+          showToast(S.lang === "kr" ? "⇄ 핀치 1회로 분류를 전환했습니다" : "⇄ Flipped Calendar ↔ Undated in 1 pinch");
+          render();
+        }
+      });
+      const isFirm = it.bucket === "firm";
+      const isCheck = it.bucket === "check";
+      const potSt = isFirm ? "in_progress" : "undated";
+      const badge = isFirm
+        ? (S.lang === "kr" ? "확정 → Google 캘린더" : "Firm → Google Calendar")
+        : isCheck
+          ? (S.lang === "kr" ? "확인 필요 (원문 보존)" : "Needs check (Raw kept)")
+          : (S.lang === "kr" ? "미정 → 별도 대기 목록" : "Undated → Waitlist");
+      return `
+        <div class="card ${isFirm ? "" : "amber"} ${S.focusIdx === idx ? "focused" : ""}" onclick="focusAndRun(${idx})">
+          <div class="card-row">
+            <div class="mini-pot">${renderPotSVG(potSt, false)}</div>
+            <div class="card-text">
+              <div class="c-line1">
+                <span>${badge}</span>
+                <span style="font-size:12px;color:var(--mint)">⇄</span>
+              </div>
+              <div class="c-line2">${it.contact} · ${S.lang === "kr" ? it.taskKr : it.task}</div>
+              <div class="c-line3">${S.lang === "kr" ? "원문 보존 · 카드 핀치로 확정 ↔ 미정 즉시 전환" : `Raw: “${it.raw}” · Pinch to flip`}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const b0 = currentFocusables.length;
+    currentFocusables.push({
+      type: "btn",
+      action: () => {
+        if (S.offline) S.queuedCount += 1;
+        playBloomFanfare();
+        showToast(
+          S.offline
+            ? (S.lang === "kr" ? "✈ 오프라인 저장 완료 · 연결 복구 시 자동 동기화" : "✈ Saved offline · Auto-syncs when Wi-Fi returns")
+            : (S.lang === "kr" ? "✓ 오늘의 약속 및 약속 정원에 저장되었습니다" : "✓ Saved to Today's Promises & Promise Garden")
+        );
+        goScreen("garden", 4);
+      }
+    });
+    const b1 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("memo", 0) });
+    bottom.innerHTML = `
+      <button class="btn-glass primary ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">✓ ${S.lang === "kr" ? "저장" : "Save"}</button>
+      <button class="btn-glass ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">↺ ${S.lang === "kr" ? "다시 말하기" : "Retry"}</button>
+    `;
+  }
+
+  /* -------------------- 5. WEEKLY GARDEN RECAP & WEEKLY BOUQUET -------------------- */
+  else if (S.screen === "recap") {
+    const bCount = bloomedCount();
+    const overdueCount = S.pots.filter(p => p.status === "overdue").length;
+    const missedCount = S.pots.filter(p => p.status === "missed" || p.status === "promise_missed").length;
+    const bouquet = S.bouquetUnlocked || bCount >= 3;
+
+    currentFocusables.push({ type: "card", action: () => goScreen("garden", 4) });
+    currentFocusables.push({ type: "card", action: () => { S.selectedPotId = "noah"; goScreen("pot_detail", 0); } });
+
+    body.innerHTML = `
+      <div class="card ${bouquet ? "gold" : ""} ${S.focusIdx === 0 ? "focused" : ""}" onclick="focusAndRun(0)">
+        <div class="c-line1">
+          <span>💐 ${S.lang === "kr" ? "숨은 업적: 한 주의 꽃다발" : "Hidden Achievement: Weekly Bouquet"}</span>
+          <span class="pill ${bouquet ? "gold" : ""}">${bouquet ? (S.lang === "kr" ? "달성 ✓" : "UNLOCKED ✓") : `${bCount} / 3 🌸`}</span>
+        </div>
+        <div class="c-line2">${
+          bouquet
+            ? (S.lang === "kr" ? "이번 주 꽃 3송이 이상 개화! 멋진 약속 관리입니다." : "3+ flowers bloomed this week — Weekly Bouquet earned!")
+            : (S.lang === "kr" ? `꽃 ${3 - bCount}송이만 더 피우면 ‘한 주의 꽃다발’이 열립니다` : `Bloom ${3 - bCount} more flower(s) in Promise Garden to unlock`)
+        }</div>
+        <div class="c-line3">${S.lang === "kr" ? `모은 감사 스티커 (${S.stickers.length}): ${S.stickers.join(" · ")}` : `Collected Thank-You Stickers (${S.stickers.length}): ${S.stickers.join(" · ")}`}</div>
+      </div>
+      <div class="card ${overdueCount > 0 ? "coral" : ""} ${S.focusIdx === 1 ? "focused" : ""}" onclick="focusAndRun(1)">
+        <div class="c-line1">
+          <span>${S.lang === "kr" ? "놓친 약속 · 불발 건 다시 보기" : "Gentle Review: Overdue & Missed"}</span>
+          <span class="pill ${overdueCount > 0 ? "amber" : ""}">${S.lang === "kr" ? `지남 ${overdueCount} · 불발 ${missedCount}` : `${overdueCount} Overdue · ${missedCount} Missed`}</span>
+        </div>
+        <div class="c-line2">${
+          overdueCount > 0
+            ? (S.lang === "kr" ? "노아(12.14) 기한 지남 · 지금 완료하면 시계 꽃(⏰🌸) 개화" : "Noah (12.14) overdue · Complete now for Late Clear (⏰🌸)")
+            : (S.lang === "kr" ? "기한 지난 약속을 모두 정리했습니다 ✓" : "All overdue promises cleared ✓")
+        }</div>
+        <div class="c-line3">${S.lang === "kr" ? "유나(12.15) 미팅 불발 기록 보존 · 본인만 볼 수 있는 비공개 결산" : "Yuna (12.15) missed meeting logged · Private recap (never on Team Board)"}</div>
+      </div>
+    `;
+
+    const b0 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("garden", 4) });
+    const b1 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("team", 0) });
+    bottom.innerHTML = `
+      <button class="btn-glass primary ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">🌱 ${S.lang === "kr" ? "약속 정원 열기" : "Open Promise Garden"}</button>
+      <button class="btn-glass ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">🙌 ${S.lang === "kr" ? "하이파이브·팀 보드" : "High-Five & Team"}</button>
+    `;
+  }
+
+  /* -------------------- 6. MUTUAL HIGH-FIVE & BOOTH TEAM BOARD -------------------- */
+  else if (S.screen === "team") {
+    currentFocusables.push({
+      type: "card",
+      action: () => {
+        S.mutualConfirmed = true;
+        if (!S.stickers.includes("💛 Thanks, Emma!")) S.stickers.push("💛 Thanks, Emma!");
+        playBloomFanfare();
+        showToast(S.lang === "kr" ? "🙌 하이파이브! 상대가 확인 완료 · 💛 감사 스티커 획득!" : "🙌 High-Five! Counterpart confirmed · 💛 Thank-You Sticker collected!", true);
+        saveLocal();
+        render();
+      }
+    });
+    currentFocusables.push({
+      type: "card",
+      action: () => {
+        showToast(S.lang === "kr" ? "🔒 개인 약속 정원(놓친 약속·불발)은 팀 보드에 절대 비공개" : "🔒 Your Promise Garden (overdue/missed) stays 100% private");
+      }
+    });
+
+    body.innerHTML = `
+      <div class="card ${S.mutualConfirmed ? "gold" : ""} ${S.focusIdx === 0 ? "focused" : ""}" onclick="focusAndRun(0)">
+        <div class="c-line1">
+          <span>${S.mutualConfirmed ? "🙌 High-Five Confirmed!" : (S.lang === "kr" ? "상호 약속 카드 (3줄 웹 링크 · 무가입)" : "Mutual Promise Card (3-Line Link · No Signup)")}</span>
+          <span class="pill ${S.mutualConfirmed ? "gold" : ""}">${S.mutualConfirmed ? "💛 Sticker +1" : "Pass #4821"}</span>
+        </div>
+        <div class="c-line2">${S.lang === "kr" ? "에마: PC 데모 빌드 발송 (금 17:00) — 합의 업무만 표시" : "Emma: Send PC demo build (Fri 17:00) — Agreed tasks only"}</div>
+        <div class="c-line3">${
+          S.mutualConfirmed
+            ? (S.lang === "kr" ? "양쪽 카드에 하이파이브 표시 · 감사 스티커 수집 완료" : "Synchronized High-Five on both cards · Thank-You Sticker saved")
+            : (S.lang === "kr" ? "카드를 핀치해 상대방 ‘약속 확인’ + 하이파이브 체험" : "Pinch card to simulate Emma tapping 'Confirm Promise' → High-Five!")
+        }</div>
+      </div>
+      <div class="card ${S.focusIdx === 1 ? "focused" : ""}" onclick="focusAndRun(1)">
+        <div class="c-line1">
+          <span>${S.lang === "kr" ? "부스 팀 보드 (방 코드 #4821 · 4명 접속)" : "Booth Team Board (Room #4821 · 4 Teammates)"}</span>
+          <span class="pill">${S.lang === "kr" ? "목표 18/20" : "Goal 18/20"}</span>
+        </div>
+        <div class="c-line2">${S.lang === "kr" ? "담당자: Alex(에마) · Mina(루카) · Jin(사토) · 남은 약속 3건" : "Owners: Alex (Emma) · Mina (Luca) · Jin (Sato) · 3 Open"}</div>
+        <div class="c-line3">${S.lang === "kr" ? "🔒 약속 정원(기한 지남·불발 이력)은 본인만 보며 팀에 공개되지 않음" : "🔒 Private Guardrail: Overdue/missed pots in Promise Garden are never shared"}</div>
+      </div>
+    `;
+
+    const b0 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("recap", 0) });
+    const b1 = currentFocusables.length;
+    currentFocusables.push({ type: "btn", action: () => goScreen("garden", 4) });
+    bottom.innerHTML = `
+      <button class="btn-glass ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">💐 ${S.lang === "kr" ? "주간 결산" : "Weekly Recap"}</button>
+      <button class="btn-glass primary ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">🌱 ${S.lang === "kr" ? "약속 정원" : "Promise Garden"}</button>
+    `;
+  }
+
+  // Clamp focusIdx safely
+  if (S.focusIdx >= currentFocusables.length) S.focusIdx = 0;
 }
 
-function toggleSplitFallback() {
-  window.__emmaHeldInQueue = !window.__emmaHeldInQueue;
-  showToast(
-    window.__emmaHeldInQueue
-      ? (lang === "en" ? "⇄ Moved to Undated Queue (Safe Fallback)" : "⇄ 날짜 미정 목록으로 안전 보류됨")
-      : (lang === "en" ? "⇄ Restored to Firm Google Calendar" : "⇄ Google 캘린더 확정 일정으로 전환됨")
-  );
+function focusAndRun(idx) {
+  if (stateLocked) return;
+  S.focusIdx = idx;
+  const item = currentFocusables[idx];
+  if (item && item.action) item.action();
+}
+
+function handleInput(key) {
+  if (stateLocked) return;
+  const n = currentFocusables.length;
+  if (!n) return;
+
+  if (key === "Escape") {
+    if (S.screen === "pot_detail") goScreen("garden", 4);
+    else if (S.screen === "split" || S.screen === "quick") goScreen("memo", 0);
+    else if (S.screen !== "garden") goScreen("garden", 4);
+    return;
+  }
+  if (key === "Enter" || key === " ") {
+    focusAndRun(S.focusIdx);
+    return;
+  }
+
+  // 2D grid navigation on 6-pot Promise Garden
+  if (S.screen === "garden") {
+    if (key === "ArrowRight") S.focusIdx = (S.focusIdx + 1) % n;
+    else if (key === "ArrowLeft") S.focusIdx = (S.focusIdx - 1 + n) % n;
+    else if (key === "ArrowDown") {
+      if (S.focusIdx < 3) S.focusIdx += 3;
+      else if (S.focusIdx < 6) S.focusIdx = (S.focusIdx === 3 ? 6 : 7);
+      else S.focusIdx = 0;
+    } else if (key === "ArrowUp") {
+      if (S.focusIdx >= 6) S.focusIdx = (S.focusIdx === 6 ? 3 : 5);
+      else if (S.focusIdx >= 3) S.focusIdx -= 3;
+      else S.focusIdx = 6;
+    }
+  } else {
+    if (key === "ArrowDown" || key === "ArrowRight") S.focusIdx = (S.focusIdx + 1) % n;
+    else if (key === "ArrowUp" || key === "ArrowLeft") S.focusIdx = (S.focusIdx - 1 + n) % n;
+  }
+  playTone(480, 0.035, "sine", 0.04);
   render();
 }
 
-function toggleDone(pid) {
-  const p = DATA[lang].people[pid];
-  p.done = !p.done;
-  if (p.done) playSwVoice("kept");
-  showToast(p.done ? (lang === "en" ? "✓ Promise Kept — Marked Complete" : "✓ 약속 지킴 — 완료 처리됨") : (lang === "en" ? "Reopened" : "미완료로 변경"));
+function setLang(lg) { S.lang = lg; render(); }
+function toggleOffline() {
+  S.offline = !S.offline;
+  if (!S.offline && S.queuedCount > 0) {
+    const c = S.queuedCount;
+    S.queuedCount = 0;
+    showToast(S.lang === "kr" ? `📡 연결 복구 · 대기 중이던 ${c}건 자동 동기화 완료` : `📡 Back online · Auto-synced ${c} queued update(s)`);
+  } else if (S.offline) {
+    showToast(S.lang === "kr" ? "✈ 오프라인 캐시 모드 (<0.8초 재열람) · 새 변경은 자동 대기" : "✈ Offline cache active (<0.8s open) · Edits queue locally");
+  }
   render();
 }
-
-function shareRecapLink() {
-  showToast(
-    lang === "en"
-      ? "✓ 'Agreed Next Steps' 3-Line Summary Link Shared"
-      : "✓ ‘다음 진행 사항’ 3줄 요약 카드 링크 공유됨"
-  );
-}
-
-function handoffWebSetup() {
-  showToast(
-    lang === "en"
-      ? "✓ Opened in Web Setup Page (Same HTTPS Web App)"
-      : "✓ 웹 설정 페이지(같은 웹앱 내 페이지)로 연결됨"
-  );
-}
-
-function commitSplit() {
-  if (isTransitionLocked()) return;
-  engageTransitionLock();
-  const d = DATA[lang];
-  const emma = d.people.emma;
-  emma.done = false;
-  emma.task = lang === "en" ? "Send PC demo build · Fri 17:00" : "PC 데모 빌드 발송 · 금 17:00";
-  emma.last = lang === "en" ? "Just logged 12/18 Expo Hall B · 1 open promise" : "방금 기록됨 12/18 전시장 B홀 · 남은 약속 1건";
-  const newLog = lang === "en" ? "12/18 · Expo Hall B — Confirmed Fri 17:00 PC demo build" : "12/18 · 전시장 B홀 — 금요일 17시 PC 데모 빌드 전달 약속";
-  if (emma.logs[0] !== newLog) {
-    emma.logs.unshift(newLog);
-  }
-  const lucaPrefix = lang === "en" ? "Luca Moretti" : "루카 모레티";
-  d.undated = d.undated.filter(u => !u.who.startsWith(lucaPrefix));
-  d.undated.unshift({
-    who: lang === "en" ? "Luca Moretti · EU Partner" : "루카 모레티 · EU 파트너",
-    what: lang === "en" ? "Ping when console build is ready" : "콘솔 빌드 완성 시 연락 주기",
-    meta: lang === "en" ? "No date yet · Held out of Calendar until scheduled" : "날짜 미정 · 캘린더가 복잡해지지 않게 대기 목록에 보관"
-  });
-  historyStack = [];
-  screen = "today";
-  focusIdx = 0;
-  playSwVoice("saved");
-  showToast(lang === "en" ? "✓ Emma (Calendar) + Luca (Queue) Saved" : "✓ 에마(캘린더) · 루카(대기 목록) 저장 완료");
+function resetDemo() {
+  const lg = S.lang;
+  S = initialState();
+  S.lang = lg;
+  try { localStorage.removeItem("seewith_pg_v3"); } catch (e) {}
+  showToast(lg === "kr" ? "↺ 약속 정원 데모가 초기화되었습니다" : "↺ Promise Garden demo reset");
   render();
 }
 
 window.addEventListener("keydown", (e) => {
-  if (document.activeElement && document.activeElement.tagName === "INPUT" && !["ArrowUp","ArrowDown","Escape"].includes(e.key)) {
-    if (e.key === "Enter") { e.preventDefault(); pushScreen("split"); }
-    return;
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape", " "].includes(e.key)) {
+    e.preventDefault();
+    handleInput(e.key);
   }
-  if (e.key === "ArrowUp") { e.preventDefault(); moveFocus("up"); }
-  else if (e.key === "ArrowDown") { e.preventDefault(); moveFocus("down"); }
-  else if (e.key === "ArrowLeft") { e.preventDefault(); moveFocus("left"); }
-  else if (e.key === "ArrowRight") { e.preventDefault(); moveFocus("right"); }
-  else if (e.key === "Enter") { e.preventDefault(); activateFocused(); }
-  else if (e.key === "Backspace" || e.key === "Escape") { e.preventDefault(); goBack(); }
 });
 
-render();
+// Support clean headless capture parameters: ?screen=garden&lang=en&capture=1&bloom=1
+(function boot() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("capture") === "1") document.body.classList.add("capture-only");
+  if (q.get("lang") === "kr" || q.get("lang") === "en") S.lang = q.get("lang");
+  if (q.get("bloom") === "1") {
+    completePot("emma");
+    completePot("sora");
+  }
+  const sc = q.get("screen");
+  if (sc && I18N.en.screens[sc]) {
+    S.screen = sc;
+    S.focusIdx = (sc === "garden" ? 4 : 0);
+  }
+  render();
+})();
 </script>
 </body>
 </html>
