@@ -302,6 +302,48 @@
     font-size: 12px; color: #9CB4AF; line-height: 1.48;
   }
   .spec-box b { color: #E8F4F1; }
+
+  /* PROMISE GARDEN (6-Pot Weekly Garden inside 600x600 Dark Emerald Viewport) */
+  .garden-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 13px; border-radius: 14px;
+    background: linear-gradient(168deg, rgba(24,56,48,0.92), rgba(10,24,22,0.95));
+    border: 1.5px solid rgba(94,235,212,0.42);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.18);
+  }
+  .g-lv-pill {
+    font-size: 13px; font-weight: 900; color: #0B1917;
+    background: linear-gradient(180deg, #FEF08A, #F59E0B);
+    padding: 3px 10px; border-radius: 99px; white-space: nowrap;
+  }
+  .g-xp-track { flex: 1; height: 9px; border-radius: 99px; background: rgba(0,0,0,0.62); border: 1px solid rgba(94,235,212,0.35); overflow: hidden; }
+  .g-xp-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4ADE80, #5EEBD4, #FDE047); transition: width 0.35s ease; }
+  .garden-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: 1;
+  }
+  .pot-card {
+    border-radius: 17px; padding: 8px 8px 9px;
+    background: linear-gradient(170deg, #162E2B 0%, #0B1817 100%);
+    border: 1.8px solid rgba(148,215,205,0.28);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px;
+    cursor: pointer; color: #FFF; font-family: inherit; outline: none;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.18), 0 4px 0 #050C0B;
+    transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .pot-card.focused, .pot-card:hover, .pot-card:focus {
+    background: linear-gradient(170deg, #1E4D44 0%, #0E2925 100%);
+    border: 2.4px solid #5EEBD4; transform: translateY(-2px);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.32), 0 6px 0 #050C0B, 0 0 16px rgba(94,235,212,0.36);
+  }
+  .pot-date { font-size: 11px; font-weight: 800; color: #8BA8A2; }
+  .pot-svg { width: 66px; height: 66px; display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.55)); }
+  .pot-name { font-size: 15px; font-weight: 900; color: #FFFFFF; line-height: 1.1; }
+  .pot-status { font-size: 11.5px; font-weight: 800; color: #9AD7CA; }
+  .pot-status.done { color: #FDE047; }
+  .pot-status.overdue { color: #FCA5A5; }
+  .pot-status.missed { color: #94A3B8; }
+  .pot-status.undated { color: #FCD34D; }
+  .pot-status.progress { color: #6EE7B7; }
 </style>
 </head>
 <body>
@@ -353,7 +395,8 @@
       <button class="ts-btn" id="ts-today" onclick="jumpScenario('today')">1. Today's Promises</button>
       <button class="ts-btn" id="ts-brief" onclick="jumpScenario('briefing')">2. 14:00 Briefing</button>
       <button class="ts-btn" id="ts-memo" onclick="jumpScenario('dictate')">3. 3s Memo (Emma/Luca)</button>
-      <button class="ts-btn" id="ts-share" onclick="jumpScenario('social')">4. Mutual Social &amp; Team</button>
+      <button class="ts-btn" id="ts-garden" onclick="jumpScenario('garden')">4. 🌱 Promise Garden</button>
+      <button class="ts-btn" id="ts-share" onclick="jumpScenario('social')" style="grid-column:span 2;">5. 🙌 High-Five Mutual &amp; Booth Team Board</button>
     </div>
   </div>
 
@@ -383,11 +426,123 @@ function toggleSwAudio() {
   if (!swAudioOn && swVoiceEl) { try { swVoiceEl.pause(); } catch (e) {} }
   document.getElementById("audio-toggle").textContent = swAudioOn ? "🔊 Voice ON" : "🔇 Muted";
 }
-let screen = "today"; // today | briefing | people | dictate | split | queue
+let screen = "today"; // today | briefing | garden | pot_detail | people | dictate | split | queue | social
 let focusIdx = 0;
 let historyStack = [];
 let selectedPersonId = "emma";
+let selectedPotId = "emma";
+let gardenPoints = 75;   // 100 pts/level -> Lv.4 (75/100) -> blooming Emma hits Lv.5 'Gardener'!
+let gardenLevel = 4;
+let gardenStickers = 3;
 let transitionLockUntil = 0;
+
+const GARDEN_POTS = [
+  { id: "jimin", date: "12.14", nameEn: "Jimin", nameKo: "지민", state: "done",     topicEn: "Launch trailer feedback", topicKo: "런칭 트레일러 피드백", dueEn: "Kept · Mon 15:00", dueKo: "완료 · 월 15:00" },
+  { id: "noah",  date: "12.14", nameEn: "Noah",  nameKo: "노아", state: "overdue",  topicEn: "Localization quote PDF",  topicKo: "현지화 견적서 발송",   dueEn: "Overdue · Tue 18:00", dueKo: "기한 지남 · 화 18:00" },
+  { id: "yuna",  date: "12.15", nameEn: "Yuna",  nameKo: "유나", state: "missed",   topicEn: "Booth slot canceled",     topicKo: "부스 미팅 불발",       dueEn: "Meeting Missed",     dueKo: "미팅 불발 · 원날짜 보존" },
+  { id: "luca",  date: "12.16", nameEn: "Luca",  nameKo: "루카", state: "undated",  topicEn: "Console build ping",      topicKo: "콘솔 빌드 준비 시 연락", dueEn: "Date Undated",     dueKo: "날짜 미정 (대기 목록)" },
+  { id: "emma",  date: "12.17", nameEn: "Emma",  nameKo: "에마", state: "progress", topicEn: "Send PC demo build",      topicKo: "PC 데모 빌드 발송",    dueEn: "Due Fri 17:00",      dueKo: "마감 금 17:00" },
+  { id: "sora",  date: "12.18", nameEn: "Sora",  nameKo: "소라", state: "progress", topicEn: "Co-marketing schedule",   topicKo: "공동 마케팅 일정 공유", dueEn: "Due Sat 14:00",      dueKo: "마감 토 14:00" },
+];
+
+function renderPotSvg(state) {
+  // Terracotta pot base (shared across all 6 pots — matching SeeWith v3 Promise Garden spec!)
+  const potBase = `
+    <rect x="20" y="54" width="40" height="7" rx="3" fill="#B86B43" stroke="#7A3F23" stroke-width="1.4"/>
+    <path d="M23 61H57L53 75C52.6 76.5 51.3 77.5 49.7 77.5H30.3C28.7 77.5 27.4 76.5 27 75L23 61Z" fill="#9E5634" stroke="#69341B" stroke-width="1.4"/>
+    <ellipse cx="40" cy="54" rx="16" ry="2.6" fill="#4E2B19"/>`;
+  if (state === "done" || state === "late_done") {
+    const clockBadge = state === "late_done"
+      ? `<circle cx="62" cy="22" r="10" fill="#1E293B" stroke="#FDE047" stroke-width="1.8"/><path d="M62 17V22.5L65.5 24" stroke="#FDE047" stroke-width="2" stroke-linecap="round"/>`
+      : "";
+    return `<svg class="pot-svg" viewBox="0 0 80 82" fill="none">
+      <path d="M40 53V31" stroke="#4ADE80" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M40 44C32 43 27 38 26 32C33 32 38 36 40 42Z" fill="#22C55E"/>
+      <path d="M40 42C48 41 53 36 54 30C47 30 42 34 40 40Z" fill="#4ADE80"/>
+      <circle cx="40" cy="15" r="7" fill="#FEF08A"/>
+      <circle cx="49" cy="21" r="7" fill="#FDE047"/>
+      <circle cx="46" cy="31" r="7" fill="#FEF08A"/>
+      <circle cx="34" cy="31" r="7" fill="#FDE047"/>
+      <circle cx="31" cy="21" r="7" fill="#FEF08A"/>
+      <circle cx="40" cy="24" r="7.5" fill="#F59E0B" stroke="#FFFBEB" stroke-width="1.4"/>
+      ${potBase}${clockBadge}
+    </svg>`;
+  }
+  if (state === "overdue") {
+    return `<svg class="pot-svg" viewBox="0 0 80 82" fill="none">
+      <path d="M40 53C39 40 36 30 28 31C23 31.5 21 35 22 39" stroke="#84A98C" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M38 45C44 45 48 48 49 52C44 52 40 50 38 46Z" fill="#6B8E78"/>
+      <ellipse cx="22" cy="40" rx="7.5" ry="5" transform="rotate(24 22 40)" fill="#E9B872"/>
+      <circle cx="23" cy="39" r="3.6" fill="#C26D3A"/>
+      <circle cx="60" cy="22" r="10.5" fill="#DC2626" stroke="#FECACA" stroke-width="1.8"/>
+      <path d="M60 16.5V23.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="60" cy="27.5" r="1.6" fill="#FFFFFF"/>
+      ${potBase}
+    </svg>`;
+  }
+  if (state === "missed") {
+    return `<svg class="pot-svg" viewBox="0 0 80 82" fill="none">
+      <circle cx="40" cy="30" r="12" fill="rgba(148,163,184,0.18)" stroke="#94A3B8" stroke-width="2"/>
+      <path d="M35 25L45 35M45 25L35 35" stroke="#CBD5E1" stroke-width="2.6" stroke-linecap="round"/>
+      ${potBase}
+    </svg>`;
+  }
+  if (state === "undated") {
+    return `<svg class="pot-svg" viewBox="0 0 80 82" fill="none">
+      <path d="M40 53V34" stroke="#4ADE80" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M40 45C32 44 27 39 27 34C33 34 38 38 40 43Z" fill="#22C55E"/>
+      <path d="M40 43C48 42 53 37 53 32C47 32 42 36 40 41Z" fill="#4ADE80"/>
+      <path d="M40 16C47 21 48 31 40 35C32 31 33 21 40 16Z" fill="#FDE047" stroke="#65A30D" stroke-width="1.8"/>
+      <path d="M40 18C43 23 43 30 40 34" stroke="#FEF9C3" stroke-width="1.6" stroke-linecap="round"/>
+      ${potBase}
+    </svg>`;
+  }
+  // progress: fresh growing sprout!
+  return `<svg class="pot-svg" viewBox="0 0 80 82" fill="none">
+    <path d="M40 53V36" stroke="#4ADE80" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M40 41C30 39 25 32 25 25C33 25 39 30 40 39Z" fill="#4ADE80"/>
+    <path d="M40 39C50 37 55 30 55 23C47 23 41 28 40 37Z" fill="#86EFAC"/>
+    ${potBase}
+  </svg>`;
+}
+
+function potStateLabel(st) {
+  const en = lang === "en";
+  if (st === "done") return en ? "Bloomed" : "완료 🌸";
+  if (st === "late_done") return en ? "Late Clear" : "지각 완료 ⏰";
+  if (st === "overdue") return en ? "Overdue" : "기한 지남";
+  if (st === "missed") return en ? "Missed" : "미팅 불발";
+  if (st === "undated") return en ? "Undated" : "날짜 미정";
+  return en ? "In Progress" : "진행 중";
+}
+
+function bloomPot(potId) {
+  const pot = GARDEN_POTS.find(p => p.id === potId);
+  if (!pot) return;
+  const wasOverdue = pot.state === "overdue";
+  if (pot.state === "done" || pot.state === "late_done") {
+    gardenStickers += 1;
+    showToast(lang === "en" ? `💛 Thank-You Sticker sent to ${pot.nameEn}! (${gardenStickers} collected)` : `💛 ${pot.nameKo}님께 감사 스티커 전송! (총 ${gardenStickers}개)`);
+    render();
+    return;
+  }
+  pot.state = wasOverdue ? "late_done" : "done";
+  gardenPoints += 30; // +10 kept + daily bonus demo!
+  if (gardenPoints >= 100) {
+    gardenLevel += 1;
+    gardenPoints -= 100;
+  }
+  playSwVoice("kept");
+  const bloomedCount = GARDEN_POTS.filter(p => p.state === "done" || p.state === "late_done").length;
+  const bouquet = bloomedCount >= 3 ? (lang === "en" ? " · 💐 Weekly Bouquet Unlocked!" : " · 💐 ‘한 주의 꽃다발’ 달성!") : "";
+  showToast(
+    lang === "en"
+      ? `🌸 ${pot.nameEn}'s flower bloomed! Lv.${gardenLevel} Gardener${bouquet}`
+      : `🌸 ${pot.nameKo} 화분에 꽃이 피었습니다! Lv.${gardenLevel} 정원사${bouquet}`
+  );
+  screen = "garden";
+  render();
+}
 
 function isTransitionLocked() {
   return performance.now() < transitionLockUntil;
@@ -635,7 +790,9 @@ function render() {
   document.getElementById("ts-today").textContent = d.ts[0];
   document.getElementById("ts-brief").textContent = d.ts[1];
   document.getElementById("ts-memo").textContent = d.ts[2];
-  document.getElementById("ts-share").textContent = d.ts[3];
+  const gBtn = document.getElementById("ts-garden");
+  if (gBtn) gBtn.textContent = lang === "en" ? "4. 🌱 Promise Garden" : "4. 🌱 약속 정원 (6화분)";
+  document.getElementById("ts-share").textContent = lang === "en" ? "5. 🙌 High-Five & Booth Team Board" : "5. 🙌 하이파이브 · 팀 부스 보드";
   document.getElementById("spec-box").innerHTML = d.specHtml;
 
   if (screen === "today") {
@@ -659,7 +816,59 @@ function render() {
     `;
     btns.innerHTML = `
       <button class="v-btn" data-focusable="1" onclick="pushScreen('dictate')">${lang === "en" ? "＋ 3s Memo" : "＋ 3초 메모"}</button>
-      <button class="v-btn" data-focusable="1" onclick="pushScreen('people')">${lang === "en" ? "People Log" : "사람별 기록"}</button>
+      <button class="v-btn" data-focusable="1" onclick="pushScreen('garden')">${lang === "en" ? "🌱 Promise Garden" : "🌱 약속 정원"}</button>
+    `;
+  } else if (screen === "garden") {
+    hdr.textContent = lang === "en" ? "Promise Garden" : "약속 정원";
+    sub.textContent = lang === "en" ? `Lv.${gardenLevel} Gardener` : `Lv.${gardenLevel} 정원사`;
+    const bloomed = GARDEN_POTS.filter(p => p.state === "done" || p.state === "late_done").length;
+    body.innerHTML = `
+      <div class="garden-bar">
+        <span class="g-lv-pill">${lang === "en" ? `Lv.${gardenLevel} Gardener` : `Lv.${gardenLevel} 정원사`}</span>
+        <div class="g-xp-track"><div class="g-xp-fill" style="width:${Math.max(12, gardenPoints)}%;"></div></div>
+        <span style="font-size:12.5px;font-weight:900;color:#FEF08A;white-space:nowrap;">${gardenPoints}/100 pts · 🌸×${bloomed}</span>
+      </div>
+      <div class="garden-grid">
+        ${GARDEN_POTS.map(p => `
+          <button class="pot-card" data-focusable="1" onclick="selectedPotId='${p.id}'; pushScreen('pot_detail')">
+            <span class="pot-date">${p.date}</span>
+            ${renderPotSvg(p.state)}
+            <span class="pot-name">${lang === "en" ? p.nameEn : p.nameKo}</span>
+            <span class="pot-status ${p.state === 'late_done' ? 'done' : p.state}">${potStateLabel(p.state)}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+    btns.innerHTML = `
+      <button class="v-btn" data-focusable="1" onclick="bloomPot('emma')">${lang === "en" ? "🌸 Keep Emma's Promise (+30)" : "🌸 에마 약속 완료 (+30점)"}</button>
+      <button class="v-btn" data-focusable="1" onclick="pushScreen('social')">${lang === "en" ? "🙌 High-Five & Team" : "🙌 하이파이브 · 팀"}</button>
+    `;
+  } else if (screen === "pot_detail") {
+    const pot = GARDEN_POTS.find(p => p.id === selectedPotId) || GARDEN_POTS[4];
+    hdr.textContent = `${pot.date} · ${lang === "en" ? pot.nameEn : pot.nameKo}`;
+    sub.textContent = potStateLabel(pot.state);
+    body.innerHTML = `
+      <div class="f-item" style="display:flex;align-items:center;gap:16px;padding:16px;">
+        <div style="width:92px;height:92px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.28);border-radius:16px;">
+          ${renderPotSvg(pot.state).replace('class="pot-svg"', 'style="width:82px;height:82px;"')}
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div class="c-l1"><span>${lang === "en" ? pot.nameEn : pot.nameKo}</span><span>${pot.date}</span></div>
+          <div class="c-l2" style="margin-top:4px;">${lang === "en" ? pot.topicEn : pot.topicKo}</div>
+          <div class="c-l3" style="margin-top:4px;color:#5EEBD4;">${lang === "en" ? pot.dueEn : pot.dueKo}</div>
+        </div>
+      </div>
+      <div class="f-item" style="padding:13px 16px;">
+        <div class="c-l1"><span>${lang === "en" ? "Private Garden Rule" : "나만의 약속 정원 규칙"}</span><span>🔒</span></div>
+        <div class="c-l3" style="margin-top:3px;color:#D4E7E3;">${lang === "en" ? "Only you can see overdue or missed pots — never exposed to team boards. Keeping a promise blooms a flower (+10 pts) and unlocks 'Weekly Bouquet' at 3 blooms." : "놓친 약속·불발 화분은 본인만 보며 팀 보드에 비공개. 약속을 지키면 꽃이 피고(+10점), 주간 3송이 개화 시 ‘한 주의 꽃다발’ 업적 달성."}</div>
+      </div>
+    `;
+    const actLbl = (pot.state === "done" || pot.state === "late_done")
+      ? (lang === "en" ? "💛 Send Thank-You Sticker" : "💛 감사 스티커 보내기")
+      : (pot.state === "overdue" ? (lang === "en" ? "⏰🌸 Complete Late" : "⏰🌸 뒤늦게 완료") : (lang === "en" ? "🌸 Mark Kept → Bloom!" : "🌸 약속 완료 · 꽃 피우기"));
+    btns.innerHTML = `
+      <button class="v-btn" data-focusable="1" onclick="bloomPot('${pot.id}')">${actLbl}</button>
+      <button class="v-btn" data-focusable="1" onclick="goBack()">${lang === "en" ? "‹ Back to Garden" : "‹ 정원으로"}</button>
     `;
   } else if (screen === "briefing") {
     const p = d.people[selectedPersonId];
@@ -707,15 +916,15 @@ function render() {
     hdr.textContent = lang === "en" ? "Real Social · Team & Pass" : "진짜 소셜 · 상호 확인 & 팀";
     sub.textContent = lang === "en" ? "Booth 18/20 🔥" : "팀 18/20 달성 🔥";
     body.innerHTML = `
-      <button class="f-item ${confirmed ? 'firm-card' : ''}" data-focusable="1" onclick="window.__emmaMutualConfirmed=!window.__emmaMutualConfirmed; showToast(window.__emmaMutualConfirmed ? (lang==='en'?'👍 Emma tapped Confirm on shared link!':'👍 에마가 공유 링크에서 [약속 확인]을 눌렀습니다!') : 'Reset'); render();">
-        <div class="c-l1"><span>${lang === "en" ? "2-Way Mutual Promise Card" : "양방향 ‘상호 약속 확인’ 카드"}</span><span>${confirmed ? "👍✓" : "↗"}</span></div>
-        <div class="c-l2">${confirmed ? (lang === "en" ? "Confirmed by Emma ✓ · Added to Emma's SeeWith" : "에마 확인 완료 ✓ · 상대방 SeeWith에도 등록됨") : (lang === "en" ? "Pinch to simulate Emma tapping [👍 Confirm] on link" : "선택 시 상대방 링크 [👍 약속 확인] 실시간 반영 테스트")}</div>
-        <div class="c-l3">${lang === "en" ? "Fri 17:00 PC demo build · Organic B2B viral loop" : "금 17:00 PC 빌드 발송 · 미팅 상대가 자연스럽게 유입"}</div>
+      <button class="f-item ${confirmed ? 'firm-card' : ''}" data-focusable="1" onclick="window.__emmaMutualConfirmed=!window.__emmaMutualConfirmed; showToast(window.__emmaMutualConfirmed ? (lang==='en'?'🙌 High-Five! Emma confirmed + Thank-You Sticker sent!':'🙌 하이파이브! 에마 약속 확인 + 감사 스티커 도착!') : 'Reset'); render();">
+        <div class="c-l1"><span>${lang === "en" ? "Mutual Promise Card · High-Five" : "양방향 약속 확인 · 하이파이브"}</span><span>${confirmed ? "🙌✓" : "↗"}</span></div>
+        <div class="c-l2">${confirmed ? (lang === "en" ? "High-Five 🙌 Confirmed by Emma · 💛 Sticker Collected" : "하이파이브 🙌 에마 확인 완료 · 💛 감사 스티커 획득") : (lang === "en" ? "Pinch to simulate Emma confirming & High-Five 🙌" : "선택 시 상대방 확인 → 양쪽 카드 하이파이브 🙌 테스트")}</div>
+        <div class="c-l3">${lang === "en" ? "Fri 17:00 PC demo build · Private garden stays hidden" : "금 17:00 PC 빌드 발송 · 개인 정원은 비공개 유지"}</div>
       </button>
-      <button class="f-item" data-focusable="1" onclick="showToast(lang==='en'?'🤝 Pass #4821 synced Looking-For tags to both glasses!':'🤝 패스 #4821로 양쪽 안경에 공개 관심사·약속 동기화 완료!')">
-        <div class="c-l1"><span>${lang === "en" ? "4-Digit Handshake Pass (#4821)" : "대면 2초 ‘4자리 만남 패스’ (#4821)"}</span><span>🤝</span></div>
-        <div class="c-l2">${lang === "en" ? "Looking For: Console Publisher · 0% Face ID" : "공개 관심사: 콘솔 퍼블리셔 미팅 희망 · 안면인식 0%"}</div>
-        <div class="c-l3">${lang === "en" ? "Booth Team Room: 18/20 meetings logged with teammates 🔥" : "부스 팀 라이브 보드: 동료 3명과 오늘 18/20 미팅 공동 달성 🔥"}</div>
+      <button class="f-item" data-focusable="1" onclick="showToast(lang==='en'?'🤝 Pass #4821 synced Looking-For tags to both glasses!':'🤝 패스 #4821로 양쪽 안경에 관심사·약속 동기화 완료!')">
+        <div class="c-l1"><span>${lang === "en" ? "4-Digit Handshake Pass (#4821)" : "4자리 만남 패스 (#4821)"}</span><span>🤝</span></div>
+        <div class="c-l2">${lang === "en" ? "Looking For: Console Publisher · 0% Face ID" : "관심사: 콘솔 퍼블리셔 · 안면인식 0%"}</div>
+        <div class="c-l3">${lang === "en" ? "Booth Team Board (Room Code): 18/20 meetings logged 🔥" : "팀 부스 보드(방 코드): 거래처별 담당자 · 18/20 달성 🔥"}</div>
       </button>
     `;
     btns.innerHTML = `
