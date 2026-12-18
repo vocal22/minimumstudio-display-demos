@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=600, initial-scale=1"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2338BDF8'/></svg>"/>
 <title>FormCoach — Meta Ray-Ban Display In-Lens Trainer</title>
 <script type="importmap">
 {
@@ -835,22 +836,75 @@ function setMeditationMusic(enable) {
   bowlInterval = setInterval(playSingingBowl, 6500);
 }
 
-function speakKo(text, rate = 1.04, interrupt = true) {
-  if (!voiceOn || window.manualTimeMs !== null || !("speechSynthesis" in window)) return;
+// ==================== PRO STUDIO NEURAL VOICE ENGINE (ZERO ROBOTIC BROWSER TTS) ====================
+const studioBufCache = new Map();
+let activeVoiceSource = null;
+let activeHtmlAudio = null;
+
+function stopStudioVoice() {
+  if (activeVoiceSource) {
+    try { activeVoiceSource.stop(); } catch (e) {}
+    activeVoiceSource = null;
+  }
+  if (activeHtmlAudio) {
+    try { activeHtmlAudio.pause(); activeHtmlAudio.currentTime = 0; } catch (e) {}
+    activeHtmlAudio = null;
+  }
+}
+
+async function preloadStudioClip(fullKey) {
+  if (studioBufCache.has(fullKey)) return studioBufCache.get(fullKey);
   try {
-    if (interrupt) window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = demoLang === "en" ? "en-US" : "ko-KR";
-    u.rate = rate;
-    u.pitch = 1.02;
-    u.volume = 0.96;
-    window.speechSynthesis.speak(u);
+    const ctx = ensureAudio();
+    const res = await fetch(`./audio/${fullKey}.mp3`);
+    if (!res.ok) return null;
+    const arr = await res.arrayBuffer();
+    if (!ctx) return null;
+    const buf = await ctx.decodeAudioData(arr);
+    studioBufCache.set(fullKey, buf);
+    return buf;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function playStudioVoice(clipBase, interrupt = true) {
+  if (!voiceOn || window.manualTimeMs !== null) return;
+  const lg = demoLang === "en" ? "en" : "ko";
+  const fullKey = `${lg}_${clipBase}`;
+  if (interrupt) stopStudioVoice();
+  const ctx = ensureAudio();
+  if (ctx) {
+    let buf = studioBufCache.get(fullKey);
+    if (!buf) buf = await preloadStudioClip(fullKey);
+    if (buf) {
+      if (interrupt) stopStudioVoice();
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const g = ctx.createGain();
+      g.gain.value = 0.96;
+      src.connect(g).connect(ctx.destination);
+      activeVoiceSource = src;
+      src.onended = () => { if (activeVoiceSource === src) activeVoiceSource = null; };
+      src.start(0);
+      return;
+    }
+  }
+  try {
+    const a = new Audio(`./audio/${fullKey}.mp3`);
+    a.volume = 0.96;
+    activeHtmlAudio = a;
+    a.play().catch(() => {});
   } catch (e) {}
 }
 
-function speakVoice(enText, koText, rate = 1.04, interrupt = true) {
-  speakKo(demoLang === "en" ? enText : koText, rate, interrupt);
+let _prewarmed = false;
+function prewarmCoreVoice() {
+  if (_prewarmed || window.manualTimeMs !== null) return;
+  _prewarmed = true;
+  ["1","2","3","4","5","6","7","8","9","10","inhale","ready","blast","mega"].forEach(k => preloadStudioClip(`en_${k}`));
 }
+["pointerdown", "keydown"].forEach(evt => window.addEventListener(evt, prewarmCoreVoice, { passive: true }));
 
 document.getElementById("test-count-btn").addEventListener("click", () => {
   voiceOn = true;
@@ -858,15 +912,11 @@ document.getElementById("test-count-btn").addEventListener("click", () => {
   vb.textContent = demoLang === "en" ? "Voice ON" : "음성 ON";
   vb.classList.add("on");
   ensureAudio();
-  const repN = flowState === "workout" ? currentRep : 1;
+  const repN = flowState === "workout" ? Math.min(10, Math.max(1, currentRep)) : 1;
   const word = KO_NUMS[repN] || "One";
   triggerVisualPop(`${repN}`, demoLang === "en" ? `${word}! Exhale!` : `${word}! 힘 집중!`);
   playCountAccent(repN);
-  speakVoice(
-    `${word}! Exhale! Next, ${KO_NUMS[Math.min(10, repN + 1)]}!`,
-    `${word}! 내쉬세요! 다음, ${KO_NUMS[Math.min(10, repN + 1)]}!`,
-    1.04, true
-  );
+  playStudioVoice(`${repN}`, true);
 });
 
 function triggerVisualPop(bigTxt, subTxt) {
@@ -1530,14 +1580,14 @@ function renderWeeklyLevels() {
           <canvas id="burger-canvas" width="512" height="192"></canvas>
           <div class="burger-meta">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-              <span style="font-size:11.5px;font-weight:900;color:#FDE047;">🍔 ${en ? "500 kcal BURGER" : "500 kcal 햄버거"}</span>
-              <span style="font-size:10.5px;font-weight:900;color:#FF8FA3;background:rgba(244,63,94,0.22);padding:1px 6px;border-radius:99px;" id="burger-pct-tag">${bPct}% ${en ? "BLASTED" : "폭파"}</span>
+              <span style="font-size:11.2px;font-weight:900;color:#FDE047;">🔥 ${en ? "BURGER BURN GAUGE" : "햄버거 연소 운동 게이지"}</span>
+              <span style="font-size:10.3px;font-weight:900;color:#FF8FA3;background:rgba(244,63,94,0.22);padding:1px 6px;border-radius:99px;" id="burger-pct-tag">${bPct}% ${en ? "BURNED" : "연소"}</span>
             </div>
             <div style="font-size:12.5px;font-weight:900;color:#FFF;font-variant-numeric:tabular-nums;" id="burger-sub-txt">
-              ${bRem.toFixed(1)} / 500 kcal ${bCleared > 0 ? `<small style="color:#4ADE80;">(🍔×${bCleared} 💥)</small>` : ""}
+              ${bRem.toFixed(1)} / 500 kcal ${bCleared > 0 ? `<small style="color:#4ADE80;">(🍔×${bCleared} 🔥)</small>` : ""}
             </div>
             <div class="lv-bar-bg" style="height:7px;margin-top:0;"><div class="lv-bar-fg" id="burger-bar-fg" style="width:${bPct}%;background:linear-gradient(90deg,#FACC15,#F97316,#EF4444);"></div></div>
-            <button class="blast-btn" tabindex="0" onclick="window.triggerBurgerBlast(45)">💥 ${en ? "BLAST +45 kcal!" : "칼로리 폭파 +45 kcal!"}</button>
+            <button class="blast-btn" tabindex="0" onclick="window.triggerBurgerBlast(45)">🔥💥 ${en ? "BURN +45 kcal!" : "45 kcal 불태우기!"}</button>
           </div>
         </div>
       </div>
@@ -1741,14 +1791,15 @@ window.triggerBurgerBlast = function(addKcal = 45) {
   });
 
   playBurgerBlastSFX(mega);
+  playStudioVoice(mega ? "mega" : "blast", true);
   // Update numeric displays in place so we don't wipe the active explosion canvas!
   const kEl = document.getElementById("burger-kcal-num");
   if (kEl) kEl.innerHTML = fmtKcalRich(localProf.todayKcal);
   const pTag = document.getElementById("burger-pct-tag");
   const showPct = Math.min(100, Math.round((rem / 500) * 100));
-  if (pTag) pTag.textContent = `${showPct}% ${en ? "BLASTED" : "폭파"}`;
+  if (pTag) pTag.textContent = `${showPct}% ${en ? "BURNED" : "연소"}`;
   const sTxt = document.getElementById("burger-sub-txt");
-  if (sTxt) sTxt.innerHTML = `${rem.toFixed(1)} / 500 kcal ${curCleared > 0 ? `<small style="color:#4ADE80;">(🍔×${curCleared} 💥)</small>` : ""}`;
+  if (sTxt) sTxt.innerHTML = `${rem.toFixed(1)} / 500 kcal ${curCleared > 0 ? `<small style="color:#4ADE80;">(🍔×${curCleared} 🔥)</small>` : ""}`;
   const bFg = document.getElementById("burger-bar-fg");
   if (bFg) bFg.style.width = `${showPct}%`;
   drawBurgerBlastCanvas(0.035);
@@ -1921,11 +1972,37 @@ function drawBurgerBlastCanvas(dtSec = 0.033) {
     ctx.restore();
   }
 
-  // Persistent ambient embers near the blast edge so even still screenshots look electric!
-  const tNow = performance.now() * 0.004;
-  for (let e = 0; e < 7; e++) {
-    const ex = blastX + 10 + ((e * 17) % 34) + Math.sin(tNow + e) * 6;
-    const ey = 36 + e * 22 + Math.cos(tNow * 1.3 + e) * 5;
+  // Animated flickering flames burning along the jagged blast edge!
+  const tNow = performance.now() * 0.008;
+  for (let f = 0; f < 6; f++) {
+    const fx = blastX + 4 + Math.sin(tNow * 1.4 + f * 1.7) * 6;
+    const fy = 40 + f * 24;
+    const fh = 26 + Math.sin(tNow * 2.3 + f * 2.1) * 8;
+    const fw = 12 + (f % 2) * 4;
+    // Outer orange-red flame tongue
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(fx - fw * 0.5, fy + 10);
+    ctx.quadraticCurveTo(fx - fw, fy - fh * 0.3, fx + 4, fy - fh);
+    ctx.quadraticCurveTo(fx + fw * 1.2, fy - fh * 0.25, fx + fw * 0.5, fy + 10);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(249, 115, 22, 0.88)";
+    ctx.shadowColor = "#FF4500"; ctx.shadowBlur = 14;
+    ctx.fill();
+    // Inner bright yellow core flame
+    ctx.beginPath();
+    ctx.moveTo(fx - fw * 0.25, fy + 6);
+    ctx.quadraticCurveTo(fx - fw * 0.4, fy - fh * 0.2, fx + 2, fy - fh * 0.62);
+    ctx.quadraticCurveTo(fx + fw * 0.5, fy - fh * 0.15, fx + fw * 0.25, fy + 6);
+    ctx.closePath();
+    ctx.fillStyle = "#FEF08A";
+    ctx.fill();
+    ctx.restore();
+  }
+  // Rising ember sparks
+  for (let e = 0; e < 9; e++) {
+    const ex = blastX + 10 + ((e * 19) % 42) + Math.sin(tNow * 0.7 + e) * 7;
+    const ey = 28 + e * 18 + Math.cos(tNow * 0.9 + e) * 5;
     ctx.fillStyle = e % 2 === 0 ? "#FDE047" : "#FB923C";
     ctx.beginPath(); ctx.arc(ex, ey, 3.2 - (e % 3) * 0.6, 0, Math.PI * 2); ctx.fill();
   }
@@ -1966,7 +2043,7 @@ function drawBurgerBlastCanvas(dtSec = 0.033) {
   ctx.fillStyle = "#FDE047";
   ctx.font = "900 15.5px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText(`💥 ${pctNum}% ${demoLang === "en" ? "GONE" : "폭파"}`, 19, 30);
+  ctx.fillText(`🔥 ${pctNum}% ${demoLang === "en" ? "BURNED" : "연소"}`, 19, 30);
 
   ctx.restore();
 }
@@ -2285,11 +2362,7 @@ window.selectCategory = async function(idx) {
   updateFlowUI();
   await activateMotion();
   triggerVisualPop(demoLang === "en" ? "Demo 1" : "연습 1", `${CATEGORIES[idx].motions[0].shortMuscle}`);
-  speakVoice(
-    `${CATEGORIES[idx].fullTitle}. Follow the slow demo and feel the red muscles engage.`,
-    `${CATEGORIES[idx].fullTitle} 시범입니다. 빨갛게 표시된 부위에 집중하며 천천히 따라 해 보세요.`,
-    1.04, true
-  );
+  playStudioVoice(`cat${idx}`, true);
 };
 
 window.completeTutorial = function() {
@@ -2297,12 +2370,7 @@ window.completeTutorial = function() {
   flowState = "tut_success";
   playChime([523.25, 659.25, 783.99, 1046.5], 0.9);
   updateFlowUI();
-  const tReps = targetReps();
-  speakVoice(
-    `Form ready! Starting recommended ${tReps} reps by ${TARGET_SETS} sets. I'll count with you.`,
-    `준비 완료! 추천 ${tReps}회 ${TARGET_SETS}세트를 음성 카운트와 함께 시작합니다.`,
-    1.04, true
-  );
+  playStudioVoice("ready", true);
   clearTimeout(window._succTimer);
   if (window.manualTimeMs === null) {
     window._succTimer = setTimeout(() => {
@@ -2325,7 +2393,7 @@ window.startMainWorkout = function() {
   beatStage = 0;
   window._breathClock = 0;
   if (activeAction) { activeAction.time = 0; prevClipTime = 0; }
-  triggerVisualPop("1", "1세트 시작 · 하나!");
+  triggerVisualPop("1", demoLang === "en" ? "Set 1 · One!" : "1세트 시작 · 하나!");
   updateFlowUI();
 };
 
@@ -2336,7 +2404,7 @@ window.resumeNextSet = function() {
   beatStage = 0;
   window._breathClock = 0;
   if (activeAction) { activeAction.time = 0; prevClipTime = 0; }
-  triggerVisualPop("1", `${currentSet}세트 시작!`);
+  triggerVisualPop("1", demoLang === "en" ? `Set ${currentSet} · Go!` : `${currentSet}세트 시작!`);
   updateFlowUI();
 };
 
@@ -2361,7 +2429,7 @@ window.advanceOneRep = function(announceManual = false) {
     triggerVisualPop(`${currentRep}`, demoLang === "en" ? `${w}! (${currentRep}/${tReps})` : `${w}! (${currentRep}/${tReps}회)`);
     if (announceManual) {
       playCountAccent(currentRep);
-      speakVoice(currentRep === tReps ? `Last one, ${w}!` : `${w}!`, currentRep === tReps ? `마지막 ${w}!` : `${w}!`, 1.08, true);
+      playStudioVoice(`${Math.min(10, Math.max(1, currentRep))}`, true);
     }
     updateFlowUI();
   } else if (currentSet < TARGET_SETS) {
@@ -2370,11 +2438,7 @@ window.advanceOneRep = function(announceManual = false) {
     beatStage = 0;
     flowState = "set_rest";
     playChime([523.25, 659.25, 783.99, 1046.5], 0.75);
-    speakVoice(
-      `Set ${currentSet - 1} complete! Catch your breath for set ${currentSet}.`,
-      `${currentSet - 1}세트 완료! 숨을 고른 뒤 ${currentSet}세트로 넘어갑니다.`,
-      1.04, true
-    );
+    playStudioVoice("set_done", true);
     updateFlowUI();
     clearTimeout(window._restTimer);
     if (window.manualTimeMs === null) {
@@ -2385,11 +2449,7 @@ window.advanceOneRep = function(announceManual = false) {
   } else {
     flowState = "complete";
     playChime([523.25, 659.25, 783.99, 1046.5, 1318.5], 1.1);
-    speakVoice(
-      `Awesome work! All ${TARGET_SETS} sets complete. Body level XP earned!`,
-      `수고하셨습니다! ${TARGET_SETS}세트 완주! 부위별 레벨 경험치를 획득했습니다!`,
-      1.04, true
-    );
+    playStudioVoice("complete", true);
     updateFlowUI();
   }
 };
@@ -2401,7 +2461,7 @@ window.switchSubMotion = async function() {
   await activateMotion();
   const ms = currentMotionSpec();
   triggerVisualPop(`${currentRep}`, ms.shortMuscle);
-  speakVoice(`${ms.label}. Focus on ${ms.redLabel}.`, `${ms.label}. ${ms.redLabel}에 집중하세요.`, 1.05, true);
+  playStudioVoice(`cat${catIdx}`, true);
 };
 
 window.togglePause = function() {
@@ -2687,9 +2747,10 @@ window.stepDemo = function(dtSec) {
     sessionKcal += kcalDelta;
     localProf.todaySec += dtSec;
     localProf.todayKcal = Number((localProf.todayKcal + kcalDelta).toFixed(2));
+    const burgerPctLive = Math.min(100, Math.round(((localProf.todayKcal % 500) / 500) * 100));
     document.getElementById("hpill").textContent = demoLang === "en"
-      ? `⏱️ ${formatMMSS(remainSec)} · 🔥 +${sessionKcal.toFixed(1)}kcal`
-      : `⏱️ 남은 ${formatMMSS(remainSec)} · 🔥 +${sessionKcal.toFixed(1)}kcal`;
+      ? `⏱️ ${formatMMSS(remainSec)} · 🔥 ${localProf.todayKcal.toFixed(0)}kcal (🍔${burgerPctLive}%)`
+      : `⏱️ ${formatMMSS(remainSec)} · 🔥 ${localProf.todayKcal.toFixed(0)}kcal (🍔${burgerPctLive}%)`;
   }
 
   // Synchronized Voice Number Counting + Rhythm Chimes across each Rep!
@@ -2701,11 +2762,7 @@ window.stepDemo = function(dtSec) {
       beatStage = 1;
       playTone(349.23, 440.0, 0.16, 0.07, "sine", 0);
       if (breathCycleSec >= 3.2) {
-        speakVoice(
-          cat.id === "meditation" ? "Inhale slowly" : "Inhale",
-          cat.id === "meditation" ? "천천히 들이쉬고" : "들이쉬고",
-          1.06, false
-        );
+        playStudioVoice(cat.id === "meditation" ? "inhale_calm" : "inhale", false);
       }
     } else if (phase01 >= 0.26 && phase01 < 0.46 && beatStage < 2) {
       beatStage = 2;
@@ -2713,10 +2770,11 @@ window.stepDemo = function(dtSec) {
     } else if (phase01 >= 0.48 && beatStage < 3) {
       beatStage = 3;
       const tRepsNow = targetReps();
+      const clipNum = Math.min(10, Math.max(1, ((repVal - 1) % 10) + 1));
       playCountAccent(flowState === "workout" ? (currentRep === tRepsNow ? 10 : currentRep) : 1);
       if (flowState === "tutorial") {
         triggerVisualPop(`${tutRep}`, demoLang === "en" ? `${koWord}! Exhale` : `${koWord}! 내쉬세요`);
-        speakVoice(`Practice ${koWord}, exhale.`, `연습 ${koWord}, 내쉬세요`, 1.04, true);
+        playStudioVoice(`${clipNum}`, true);
       } else {
         const isLast = currentRep === tRepsNow;
         const subMsg = demoLang === "en"
@@ -2724,9 +2782,9 @@ window.stepDemo = function(dtSec) {
           : (isLast ? `${koWord}! 마지막!` : `${koWord}! 내쉬세요!`);
         triggerVisualPop(`${currentRep}`, subMsg);
         if (cat.id === "meditation") {
-          speakVoice(`${koWord}, exhale calmly.`, `${koWord}, 편안히 내쉬세요`, 0.98, true);
+          playStudioVoice("exhale_calm", true);
         } else {
-          speakVoice(isLast ? `Last one, ${koWord}! Exhale!` : `${koWord}! Exhale!`, isLast ? `마지막 ${koWord}! 후!` : `${koWord}! 후!`, 1.08, true);
+          playStudioVoice(`${clipNum}`, true);
         }
       }
     }
@@ -2794,11 +2852,7 @@ window.openWeeklyLevels = function(tab = "summary") {
   flowState = "levels";
   playChime([523.25, 659.25, 783.99, 1046.5], 0.85);
   updateFlowUI();
-  speakVoice(
-    "Today's workout result and body levels. Active time 24 minutes, strength level 16 up, and all logs saved on device.",
-    "오늘의 운동 결과와 부위별 레벨입니다. 모든 운동 로그는 기기 로컬에만 저장됩니다.",
-    1.04, true
-  );
+  playStudioVoice("levels", true);
 };
 
 window.openBattingMode = function(mode = "auto") {
@@ -2807,9 +2861,9 @@ window.openBattingMode = function(mode = "auto") {
   batClock = mode === "late" ? 3.1 : (mode === "perfect" ? 7.1 : 0.0);
   flowState = "batting";
   updateFlowUI();
-  if (mode === "late") speakVoice("118 kilometers per hour. Swing slightly earlier.", "백십팔 킬로미터. 조금 더 빠르게 스윙해 보세요.", 1.04, true);
-  else if (mode === "perfect") speakVoice("121 kilometers per hour! Perfect center timing!", "백이십일 킬로미터! 센터 정타!", 1.06, true);
-  else speakVoice("Batting timing preview. Track the pitch arc and swing at the target circle.", "야구 배팅 타이밍 미리보기입니다. 공 궤적을 보고 타격 원에서 스윙하세요.", 1.04, true);
+  if (mode === "late") playStudioVoice("bat_late", true);
+  else if (mode === "perfect") playStudioVoice("bat_perf", true);
+  else playStudioVoice("bat_auto", true);
 };
 
 window.cycleBattingJudge = function() {
@@ -2966,7 +3020,7 @@ document.getElementById("voice-btn").addEventListener("click", (e) => {
   voiceOn = !voiceOn;
   e.target.textContent = demoLang === "en" ? (voiceOn ? "Voice ON" : "Voice OFF") : (voiceOn ? "음성 ON" : "음성 OFF");
   e.target.classList.toggle("on", voiceOn);
-  if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (!voiceOn) stopStudioVoice();
 });
 document.getElementById("lang-toggle-btn")?.addEventListener("click", () => {
   window.setDemoLang(demoLang === "en" ? "ko" : "en");

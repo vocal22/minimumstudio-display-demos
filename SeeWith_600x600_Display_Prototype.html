@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=600, initial-scale=1"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%235EEBD4'/></svg>"/>
 <title>SeeWith v3 · Meta Ray-Ban Display 600×600 Interactive Simulator Prototype</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
@@ -325,7 +326,10 @@
 <aside id="sim-panel">
   <div class="sp-top">
     <div class="sp-title" id="sp-title">SeeWith v3 · Meta Ray-Ban Display Simulator</div>
-    <button class="lang-btn" id="lang-toggle" onclick="toggleLang()">한국어 / EN</button>
+    <div style="display:flex;gap:6px;">
+      <button class="lang-btn" id="audio-toggle" onclick="toggleSwAudio()">🔊 Voice ON</button>
+      <button class="lang-btn" id="lang-toggle" onclick="toggleLang()">한국어 / EN</button>
+    </div>
   </div>
   <div class="sp-desc" id="sp-desc">
     <b>Right-Eye 600×600 · Dark Gradient (No Pure #000000) · ≥14sp Centered · 6 Controls:</b> Up · Down · Left · Right · Pinch · Back (Neural Band or touchpad; 0% head gestures). Target-snap focus, 2–3 large choices, transition input-lock, and 1-pinch Calendar ↔ Undated AI fallback.
@@ -362,6 +366,23 @@
 
 <script>
 let lang = "en";
+let swAudioOn = true;
+let swVoiceEl = null;
+function playSwVoice(clip) {
+  if (!swAudioOn) return;
+  if (swVoiceEl) { try { swVoiceEl.pause(); swVoiceEl.currentTime = 0; } catch (e) {} }
+  const lg = lang === "en" ? "en" : "ko";
+  try {
+    swVoiceEl = new Audio(`./audio/${lg}_${clip}.mp3`);
+    swVoiceEl.volume = 0.94;
+    swVoiceEl.play().catch(() => {});
+  } catch (e) {}
+}
+function toggleSwAudio() {
+  swAudioOn = !swAudioOn;
+  if (!swAudioOn && swVoiceEl) { try { swVoiceEl.pause(); } catch (e) {} }
+  document.getElementById("audio-toggle").textContent = swAudioOn ? "🔊 Voice ON" : "🔇 Muted";
+}
 let screen = "today"; // today | briefing | people | dictate | split | queue
 let focusIdx = 0;
 let historyStack = [];
@@ -645,8 +666,8 @@ function render() {
     hdr.textContent = lang === "en" ? "Pre-Meeting Briefing" : "미팅 전 브리핑";
     sub.textContent = lang === "en" ? "Today 14:00" : "오늘 14:00";
     body.innerHTML = `
-      <button class="f-item" data-focusable="1" onclick="pushScreen('people')">
-        <div class="c-l1"><span>${p.name}</span><span>›</span></div>
+      <button class="f-item" data-focusable="1" onclick="playSwVoice('briefing')">
+        <div class="c-l1"><span>${p.name}</span><span>🔊</span></div>
         <div class="c-l2">${p.last}</div>
         <div class="c-l3" style="color:#5EEBD4;font-weight:700;">${p.bringUp}</div>
       </button>
@@ -776,6 +797,7 @@ function toggleSplitFallback() {
 function toggleDone(pid) {
   const p = DATA[lang].people[pid];
   p.done = !p.done;
+  if (p.done) playSwVoice("kept");
   showToast(p.done ? (lang === "en" ? "✓ Promise Kept — Marked Complete" : "✓ 약속 지킴 — 완료 처리됨") : (lang === "en" ? "Reopened" : "미완료로 변경"));
   render();
 }
@@ -818,6 +840,7 @@ function commitSplit() {
   historyStack = [];
   screen = "today";
   focusIdx = 0;
+  playSwVoice("saved");
   showToast(lang === "en" ? "✓ Emma (Calendar) + Luca (Queue) Saved" : "✓ 에마(캘린더) · 루카(대기 목록) 저장 완료");
   render();
 }
