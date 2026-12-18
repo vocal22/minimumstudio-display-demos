@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=600, initial-scale=1"/>
-<title>PulseForm · 3D 근육 강조 & 음성 숫자 카운트 데모 가이드 (튜토리얼 → 10회×3세트 · 3분 타이머)</title>
+<title>FormCoach (폼코치) · 3D 자세 교정 & 음성 숫자 카운트 데모 가이드 (튜토리얼 → 10회×3세트 · 3분 타이머)</title>
 <script type="importmap">
 {
   "imports": {
@@ -260,7 +260,7 @@
 </head>
 <body>
 
-<div id="display-viewport" role="application" aria-label="PulseForm 600x600 Guided Workout Demo">
+<div id="display-viewport" role="application" aria-label="FormCoach 600x600 Guided Workout Demo">
   <div class="hdr">
     <div class="htitle"><span class="dot"></span><span id="htext">🟣 직장인 스트레칭</span></div>
     <span class="timer-pill" id="hpill">예상 소요 03:00</span>
@@ -351,7 +351,7 @@
 <!-- Right Demo Guide & Reviewer Panel -->
 <aside id="sim-panel">
   <div class="sp-top">
-    <span class="sp-title">PulseForm · 데모 시연 컨트롤러</span>
+    <span class="sp-title">FormCoach · 데모 시연 컨트롤러</span>
     <div style="display:flex;gap:5px;">
       <button class="lang-btn on" id="voice-btn">🔊 숫자·호흡 사운드 ON</button>
       <button class="lang-btn" id="music-btn">🎵 명상 음악 OFF</button>
@@ -897,7 +897,7 @@ function injectMuscleShader(mat, heatArr, pulseObj) {
 const gltfLoader = new GLTFLoader();
 const fbxLoader = new FBXLoader();
 
-const GH_BASE = "https://vocal22.github.io/minimumstudio-display-demos/pulseform";
+const GH_BASE = "https://vocal22.github.io/minimumstudio-display-demos/formcoach";
 const CHAR_SOURCES = [
   { key: "tripo", label: "Tripo 3D 트레이너", urls: ["./models/TripoTrainer.glb", `${GH_BASE}/models/TripoTrainer.glb`, "./models/Michelle.glb", "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Michelle.glb"] },
   { key: "michelle", label: "캐주얼 트레이너", urls: ["./models/Michelle.glb", "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Michelle.glb"] },
@@ -1228,7 +1228,7 @@ function defaultTodayMoves() {
 
 function loadLocalProfile() {
   try {
-    const s = JSON.parse(localStorage.getItem("pulseform_local_v3") || "{}");
+    const s = JSON.parse(localStorage.getItem("formcoach_local_v1") || "{}");
     return {
       goalId: s.goalId || "toned",
       totalLv: s.totalLv || 14,
@@ -1255,7 +1255,7 @@ function loadLocalProfile() {
 }
 let localProf = loadLocalProfile();
 function saveLocalProfile() {
-  try { localStorage.setItem("pulseform_local_v3", JSON.stringify(localProf)); } catch (e) {}
+  try { localStorage.setItem("formcoach_local_v1", JSON.stringify(localProf)); } catch (e) {}
 }
 
 function fmtActiveHMS(sec) {
@@ -1726,7 +1726,7 @@ function updateFlowUI() {
 
   if (flowState === "home") {
     document.getElementById("jmp-home")?.classList.add("active");
-    document.getElementById("htext").textContent = en ? "PulseForm · Local Personal Coach" : `PulseForm · ${gObj.ko} 가이드`;
+    document.getElementById("htext").textContent = en ? "FormCoach · Posture & Rep Coach" : `FormCoach · ${gObj.ko} 가이드`;
     hpill.textContent = en ? `🔥 ${localProf.todayKcal.toFixed(1)}kcal · Local` : `🔥 오늘 ${localProf.todayKcal.toFixed(1)}kcal · 로컬`;
     renderHomeCards();
     btns.innerHTML = `
