@@ -419,9 +419,9 @@ function drawRadarCanvas(tSec) {
       ctx.fillText("🚴", bx, by + 1);
       ctx.textBaseline = "alphabetic";
 
-      // Distance + speed label floating next to bicycle
-      ctx.fillStyle = "#FEF08A"; ctx.font = "900 14.5px -apple-system, sans-serif"; ctx.textAlign = "left";
-      ctx.fillText(prog < 0.72 ? `${distM}m · ${en ? "Approaching" : "접근 중"}` : (en ? "Passing Left!" : "왼쪽 추월!"), bx + 20, by + 5);
+      // Distance + speed label cleanly on the left side of the bicycle (never overlaps YOU ▲!)
+      ctx.fillStyle = "#FEF08A"; ctx.font = "900 14px -apple-system, sans-serif"; ctx.textAlign = "right";
+      ctx.fillText(prog < 0.72 ? `${distM}m · ${en ? "Approaching" : "접근 중"}` : (en ? "Passing Left!" : "왼쪽 추월!"), bx - 22, by + 5);
     } else if (activeEvent === "siren") {
       // EMERGENCY SIREN APPROACHING FROM RIGHT ->
       const prog = Math.min(1, (eventProgress % 1.0));
