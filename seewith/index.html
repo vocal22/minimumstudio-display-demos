@@ -1815,19 +1815,31 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-// Support clean headless capture parameters: ?screen=garden&lang=en&capture=1&bloom=1
+// Support clean headless capture parameters: ?screen=garden&lang=en&capture=1&bloom=1&kept=1&confirm=1&saved=1
 (function boot() {
   const q = new URLSearchParams(location.search);
   if (q.get("capture") === "1") document.body.classList.add("capture-only");
   if (q.get("lang") === "kr" || q.get("lang") === "en") S.lang = q.get("lang");
-  if (q.get("bloom") === "1") {
-    completePot("emma");
-    completePot("sora");
-  }
   const sc = q.get("screen");
   if (sc && I18N.en.screens[sc]) {
     S.screen = sc;
     S.focusIdx = (sc === "garden" ? 4 : 0);
+  }
+  if (q.get("kept") === "1") {
+    completePot("emma");
+  }
+  if (q.get("bloom") === "1") {
+    completePot("emma");
+    completePot("sora");
+  }
+  if (q.get("confirm") === "1") {
+    S.mutualConfirmed = true;
+    if (!S.stickers.includes("💛 Thanks, Emma!")) S.stickers.push("💛 Thanks, Emma!");
+  }
+  if (q.get("saved") === "1") {
+    render();
+    showToast(S.lang === "kr" ? "✓ 오늘의 약속 및 약속 정원에 저장되었습니다" : "✓ Saved to Today's Promises & Promise Garden", false);
+    return;
   }
   render();
 })();
