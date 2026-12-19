@@ -357,7 +357,7 @@
   <aside class="side-panel">
     <div class="sp-hdr">
       <div>
-        <div class="sp-title" id="spTitle">SoundVision · v131 getUserMedia Simulator</div>
+        <div class="sp-title" id="spTitle">SoundVision · Glasses Mic Simulator</div>
         <div class="sp-sub" id="spSub">Meta Ray-Ban Display (1:1 · RAM-Only Web Audio)</div>
       </div>
       <div class="lang-toggle">
@@ -377,7 +377,7 @@
     </div>
 
     <div>
-      <div class="sec-lbl" id="lblOutdoor">Outdoor High-dB Alerts (v131 Mic Stream)</div>
+      <div class="sec-lbl" id="lblOutdoor">Outdoor Loud Street Alerts (Glasses Mic)</div>
       <div class="trig-grid">
         <button class="trig-btn warn" onclick="triggerEvent('bikebell')" id="tbBike">🔔 Bicycle Bell · Loud</button>
         <button class="trig-btn urgent" onclick="triggerEvent('horn')" id="tbHorn">📢 Car Horn · Sharp Burst</button>
@@ -426,10 +426,10 @@
 
 const I18N = {
   en: {
-    spTitle: "SoundVision · v131 getUserMedia Simulator",
-    spSub: "Meta Ray-Ban Display (1:1 · RAM-Only Web Audio)",
+    spTitle: "SoundVision · Glasses Mic Simulator",
+    spSub: "Meta Ray-Ban Display (Local Audio Analysis)",
     lblIndoor: "Indoor Home Chimes (Simulated Events)",
-    lblOutdoor: "Outdoor High-dB Alerts (v131 Mic Stream)",
+    lblOutdoor: "Outdoor Loud Street Alerts (Glasses Mic)",
     lblCtrl: "Temple Touchpad / Neural Band (6 Inputs)",
     tbDoor: "🔔 Doorbell · Front Entry",
     tbAir: "🍳 Air Fryer · Kitchen",
@@ -443,7 +443,7 @@ const I18N = {
     pinch: "👌 Pinch / Select (Enter)",
     back: "↩ Back (Esc)",
     dexBtn: "📚 Home Sound Dex",
-    note: "<b>v131 Web App Scope:</b> Analyzes 25ms frequency slices in RAM via <code>getUserMedia()</code> — no speech transcription, no audio saved. Outdoor mode detects high-dB bells, horns &amp; sirens (single-mic loudness/pattern, not 3D beamforming). <b>Convenience aid only — not a certified safety alarm.</b>",
+    note: "<b>Standalone Web App:</b> Matches short sound patterns locally in temporary memory — no speech transcription, no audio saved. Outdoor mode catches loud bells, horns &amp; sirens from the glasses mic. <b>Convenience aid only — not a certified safety alarm.</b>",
     screens: {
       listen: "SoundVision · Active",
       alert: "Sound Alert",
@@ -452,10 +452,10 @@ const I18N = {
     }
   },
   kr: {
-    spTitle: "SoundVision · v131 마이크 시뮬레이터",
-    spSub: "Meta Ray-Ban Display (1:1 · RAM 실시간 분석)",
+    spTitle: "SoundVision · 안경 마이크 시뮬레이터",
+    spSub: "Meta Ray-Ban Display (로컬 소리 분석)",
     lblIndoor: "실내 생활 소리 (시뮬레이션 테스트)",
-    lblOutdoor: "야외 고데시벨 경고 (v131 안경 마이크)",
+    lblOutdoor: "야외 큰 경고음 (안경 마이크)",
     lblCtrl: "안경테 터치패드 / 뉴럴 밴드 (6조작)",
     tbDoor: "🔔 현관 초인종 · 현관",
     tbAir: "🍳 에어프라이어 · 주방",
@@ -469,7 +469,7 @@ const I18N = {
     pinch: "👌 핀치 / 선택 (Enter)",
     back: "↩ 뒤로 가기 (Esc)",
     dexBtn: "📚 우리 집 소리 도감",
-    note: "<b>v131 웹앱 범위:</b> 표준 <code>getUserMedia()</code>로 25ms 주파수 특징만 RAM에서 비교(음성 받아쓰기·녹음 저장 없음). 야외는 고데시벨 벨·경적·사이렌의 음량·패턴을 감지합니다. <b>편의 보조 알림용이며 공인 안전·화재 경보기를 대체하지 않습니다.</b>",
+    note: "<b>단독 웹앱 범위:</b> 짧은 소리 패턴만 임시 메모리에서 비교합니다(대화 받아쓰기·녹음 저장 없음). 야외 모드는 자전거 벨·경적·사이렌의 큰 소리를 안내합니다. <b>편의 보조 알림용이며 공인 안전·화재 경보기를 대체하지 않습니다.</b>",
     screens: {
       listen: "SoundVision · 활성 감지",
       alert: "소리 알림",
@@ -689,7 +689,7 @@ async function toggleRealMic() {
     micAnalyser.fftSize = 64;
     src.connect(micAnalyser);
     S.realMicOn = true;
-    showToast(S.lang === "kr" ? "🟢 실제 getUserMedia() 마이크 RAM 분석 시작 (녹음·저장 없음)" : "🟢 Live getUserMedia() RAM analysis active (zero audio saved)");
+    showToast(S.lang === "kr" ? "🟢 실제 마이크 로컬 소리 분석 시작 (녹음·저장 없음)" : "🟢 Live local sound analysis active (no audio saved)");
     render();
   } catch (e) {
     showToast(S.lang === "kr" ? "마이크 권한이 거부되어 시뮬레이션 모드로 유지됩니다" : "Mic permission denied — simulated events remain ready", true);
@@ -731,7 +731,7 @@ function render() {
   const rightPill = S.mode === "outdoor"
     ? `<span class="pill amber">${S.lang === "kr" ? "🚶 야외 보행" : "🚶 Outdoor"}</span>`
     : `<span class="pill sky">${S.lang === "kr" ? "🏠 실내 세션" : "🏠 Indoor"}</span>`;
-  const micPill = `<span class="pill">${S.lang === "kr" ? "v131 마이크 · RAM 전용" : "v131 Mic · RAM-Only"}</span>`;
+  const micPill = `<span class="pill">${S.lang === "kr" ? "안경 마이크 · 로컬 전용" : "Glasses Mic · Local Only"}</span>`;
 
   document.getElementById("topBar").innerHTML = `
     <div class="brand-row">
@@ -771,7 +771,7 @@ function render() {
             : (S.lang === "kr" ? `우리 집 도감 ${S.dex.filter(x => x.on).length}종 + 스마트홈 웹훅 동시 감지` : `Watching ${S.dex.filter(x => x.on).length} Home Dex Chimes + Smart-Home Webhooks`)
         }</div>
         ${renderSpectrumHTML(isOut ? "amber" : "")}
-        <div class="c-line3">${S.lang === "kr" ? `25ms 주파수 특징 RAM 즉시 폐기 · 오늘 TV 오탐 차단 ${S.filteredCount}건` : `25ms FFT slices discarded in RAM · ${S.filteredCount} TV false-chimes blocked today`}</div>
+        <div class="c-line3">${S.lang === "kr" ? `소리 패턴 임시 메모리 즉시 폐기 · 오늘 TV 오탐 차단 ${S.filteredCount}건` : `Audio slices discarded in memory · ${S.filteredCount} TV false-chimes blocked today`}</div>
       </div>
 
       <div class="card ${S.focusIdx === 1 ? "focused" : ""}" onclick="focusAndRun(1)">
