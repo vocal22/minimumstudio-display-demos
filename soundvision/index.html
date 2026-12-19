@@ -1,740 +1,1013 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=600, initial-scale=1"/>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%235EEBD4'/></svg>"/>
-<title>SoundVision — Live Acoustic Radar &amp; Home Alert Prototype</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SoundVision — In-Lens Sound Alerts &amp; Home Sound Dex · Meta Ray-Ban Display</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-  body {
-    background: #060B10; color: #FFFFFF;
-    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif;
-    min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    gap: 28px; padding: 18px; -webkit-font-smoothing: antialiased;
+  :root {
+    --bg-top: #0A161A;
+    --bg-bot: #132A32;
+    --card-bg: rgba(16, 36, 44, 0.88);
+    --card-border: rgba(94, 235, 212, 0.24);
+    --cyan: #5EEBD4;
+    --cyan-bright: #7CF5E2;
+    --sky: #38BDF8;
+    --amber: #F5B841;
+    --amber-bg: rgba(110, 72, 16, 0.36);
+    --coral: #F87171;
+    --coral-bg: rgba(120, 26, 28, 0.42);
+    --text: #F2FAF9;
+    --muted: #9AC0C6;
   }
-  #display-viewport {
-    width: min(600px, 96vmin); aspect-ratio: 1 / 1;
-    background: radial-gradient(circle at 50% 42%, #13252E 0%, #0C171E 58%, #081016 100%);
-    border-radius: 6.2%; border: 2.5px solid rgba(94, 235, 212, 0.44);
-    box-shadow: 0 24px 64px rgba(0,0,0,0.92);
-    padding: 4% 4.5%; display: flex; flex-direction: column; justify-content: space-between;
-    position: relative; overflow: hidden; flex-shrink: 0; transition: border-color 0.2s ease;
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(circle at 26% 18%, #0F262E 0%, #060D10 62%, #030608 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
-  #display-viewport.mode-danger { border-color: rgba(247, 84, 84, 0.85); }
-  #display-viewport.mode-amber  { border-color: rgba(250, 145, 61, 0.85); }
-  @media (max-width: 760px) {
-    body { padding: 0; gap: 0; background: #000000; display: block; }
-    #sim-panel { display: none !important; }
-    #display-viewport { width: 100vmin; height: 100vmin; border: none; border-radius: 0; box-shadow: none; background: #000000; }
-  }
-  html.mdcs-active body, html.mdcs-active #display-viewport { background: #000000 !important; }
-  html.mdcs-active body { padding: 0 !important; gap: 0 !important; display: block !important; min-height: 600px !important; }
-  html.mdcs-active #sim-panel { display: none !important; }
-  html.mdcs-active #display-viewport { width: 600px !important; height: 600px !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; }
-
-  .hdr { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.12); }
-  .htitle { display: flex; align-items: center; gap: 9px; font-size: 19.5px; font-weight: 900; letter-spacing: -0.3px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: #5EEBD4; box-shadow: 0 0 10px #5EEBD4; }
-  .pill { font-size: 13px; font-weight: 900; padding: 4px 11px; border-radius: 99px; background: rgba(94,235,212,0.14); color: #5EEBD4; border: 1.5px solid rgba(94,235,212,0.45); white-space: nowrap; }
-
-  .body-area { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 9px; margin: 8px 0; min-height: 0; }
-  .radar-wrap {
-    flex: 1; min-height: 230px; border-radius: 20px; overflow: hidden; position: relative;
-    background: #071016; border: 1.8px solid rgba(94, 235, 212, 0.26);
-    box-shadow: inset 0 0 24px rgba(0,0,0,0.65);
-  }
-  #radar-canvas { width: 100%; height: 100%; display: block; }
-  .radar-badge {
-    position: absolute; top: 10px; left: 12px; padding: 3px 10px; border-radius: 99px;
-    font-size: 12px; font-weight: 900; background: rgba(6, 14, 20, 0.88);
-    border: 1.4px solid #5EEBD4; color: #A7F3D0; letter-spacing: 0.2px;
-  }
-  .radar-dir-pill {
-    position: absolute; top: 10px; right: 12px; padding: 3px 10px; border-radius: 99px;
-    font-size: 12px; font-weight: 900; background: rgba(15, 23, 42, 0.90);
-    border: 1.4px solid rgba(255,255,255,0.28); color: #F8FAFC;
+  .shell {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 20px;
+    flex-wrap: wrap;
   }
 
-  .f-card {
-    border-radius: 18px; padding: 11px 15px;
-    background: linear-gradient(168deg, #162B35 0%, #0C1820 100%);
-    border: 1.8px solid rgba(148, 210, 215, 0.30); text-align: left; color: #FFF;
-    font-family: inherit; width: 100%; cursor: pointer; outline: none;
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.20), 0 5px 0 #050C11, 0 8px 18px rgba(0,0,0,0.45);
-    transition: transform 0.10s ease, box-shadow 0.10s ease, border-color 0.10s ease;
+  /* ===== 600x600 1:1 Monocular Display ===== */
+  .bezel {
+    width: 624px;
+    height: 624px;
+    padding: 12px;
+    border-radius: 36px;
+    background: linear-gradient(155deg, #213740 0%, #0C1519 55%, #162830 100%);
+    box-shadow:
+      0 28px 70px rgba(0, 0, 0, 0.74),
+      0 0 0 1px rgba(94, 235, 212, 0.18),
+      inset 0 1px 1px rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
   }
-  .f-card:active { transform: translateY(3px); box-shadow: 0 2px 0 #050C11; }
-  .f-card.red   { background: linear-gradient(168deg, #621720 0%, #310B10 100%); border: 2px solid #F75454; box-shadow: inset 0 2px 0 rgba(255,180,180,0.28), 0 5px 0 #1E0508; }
-  .f-card.amber { background: linear-gradient(168deg, #563210 0%, #2C1907 100%); border: 2px solid #FA913D; box-shadow: inset 0 2px 0 rgba(255,220,170,0.28), 0 5px 0 #1B0E03; }
-  .f-card.mint  { background: linear-gradient(168deg, #124846 0%, #092526 100%); border: 2px solid #5EEBD4; box-shadow: inset 0 2px 0 rgba(190,255,245,0.28), 0 5px 0 #051617; }
-  .f-card.focused {
-    border: 2.6px solid #5EEBD4 !important; transform: translateY(-2px);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.34), 0 7px 0 #050C11, 0 0 0 4px rgba(94,235,212,0.26) !important;
+  .glass-screen {
+    position: relative;
+    width: 600px;
+    height: 600px;
+    border-radius: 26px;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--bg-top) 0%, #0E2128 50%, var(--bg-bot) 100%);
+    box-shadow: inset 0 0 0 1.5px rgba(94, 235, 212, 0.24), inset 0 24px 60px rgba(56, 189, 248, 0.06);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px 16px;
   }
-  .f-card.red.focused   { border-color: #FF8585 !important; box-shadow: inset 0 2px 0 rgba(255,200,200,0.36), 0 7px 0 #1E0508, 0 0 0 4px rgba(247,84,84,0.30) !important; }
-  .f-card.amber.focused { border-color: #FFC07A !important; box-shadow: inset 0 2px 0 rgba(255,230,190,0.36), 0 7px 0 #1B0E03, 0 0 0 4px rgba(250,145,61,0.30) !important; }
+  .glass-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 82% 8%, rgba(56, 189, 248, 0.10) 0%, transparent 45%),
+                radial-gradient(circle at 18% 92%, rgba(94, 235, 212, 0.07) 0%, transparent 45%);
+  }
+  .glass-screen > * { position: relative; z-index: 1; }
 
-  .l1 { font-size: 17.5px; font-weight: 900; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .l2 { font-size: 14.5px; font-weight: 700; color: #82F2DE; margin-bottom: 2px; }
-  .l3 { font-size: 13.5px; font-weight: 600; color: #B8CACD; }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(94, 235, 212, 0.18);
+    margin-bottom: 12px;
+  }
+  .brand-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .live-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--cyan); box-shadow: 0 0 10px var(--cyan); flex-shrink: 0;
+  }
+  .live-dot.warn { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  .live-dot.urgent { background: var(--coral); box-shadow: 0 0 12px var(--coral); }
+  .scr-title { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; }
+  .top-pills { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .pill {
+    font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid rgba(94, 235, 212, 0.34); background: rgba(11, 30, 36, 0.9);
+    color: var(--cyan-bright); white-space: nowrap;
+  }
+  .pill.amber { border-color: rgba(245, 184, 65, 0.5); background: var(--amber-bg); color: #FDE68A; }
+  .pill.coral { border-color: rgba(248, 113, 113, 0.55); background: var(--coral-bg); color: #FECACA; }
+  .pill.sky { border-color: rgba(56, 189, 248, 0.45); background: rgba(14, 52, 74, 0.72); color: #BAE6FD; }
 
-  .btn-row { display: flex; gap: 11px; padding-bottom: 3px; }
-  .v-btn {
-    flex: 1; height: 45px; border-radius: 16px;
-    background: linear-gradient(180deg, #213744 0%, #12212B 100%);
-    border: 1.8px solid rgba(148, 200, 210, 0.38); color: #EFF7F8;
-    font-size: 15px; font-weight: 900; font-family: inherit; cursor: pointer; outline: none;
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.26), 0 5px 0 #071016, 0 8px 16px rgba(0,0,0,0.45);
-    transition: transform 0.10s ease, box-shadow 0.10s ease;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 12px;
+  .body-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 11px;
+    min-height: 0;
   }
-  .v-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #071016; }
-  .v-btn.focused {
-    background: linear-gradient(180deg, #5EEBD4 0%, #14B8A6 100%);
-    border: 2px solid #CCFBF1; color: #042422; transform: translateY(-1px);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.52), 0 6px 0 #0F5E59, 0 0 18px rgba(94,235,212,0.45);
-  }
-  .v-btn.red.focused   { background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%); border-color: #FECDD3; color: #FFF; box-shadow: inset 0 2px 0 rgba(255,255,255,0.42), 0 6px 0 #881337; }
-  .v-btn.amber.focused { background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%); border-color: #FEF08A; color: #1A0F02; box-shadow: inset 0 2px 0 rgba(255,255,255,0.48), 0 6px 0 #78350F; }
 
-  .sys-box {
-    border-radius: 16px; padding: 12px 15px; background: rgba(250,145,61,0.12);
-    border: 2px solid rgba(250,145,61,0.52); color: #FFF; font-size: 17px; font-weight: 700;
-    width: 100%; font-family: inherit; outline: none; user-select: text;
+  .card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--card-border);
+    border-radius: 18px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
   }
-  #toast {
-    position: absolute; top: 62px; left: 50%; transform: translateX(-50%) scale(0.94);
-    background: #124436; border: 2px solid #4ADE80; color: #FFF; padding: 7px 16px;
-    border-radius: 22px; font-size: 13.5px; font-weight: 800; opacity: 0; pointer-events: none;
-    transition: all 0.16s ease; z-index: 20; white-space: nowrap;
+  .card.amber {
+    background: linear-gradient(145deg, rgba(64, 44, 14, 0.78), rgba(14, 28, 34, 0.94));
+    border-color: rgba(245, 184, 65, 0.52);
   }
-  #toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  .card.coral {
+    background: linear-gradient(145deg, rgba(78, 22, 26, 0.78), rgba(16, 26, 32, 0.95));
+    border-color: rgba(248, 113, 113, 0.58);
+  }
+  .card.sky {
+    background: linear-gradient(145deg, rgba(16, 48, 66, 0.84), rgba(12, 26, 34, 0.95));
+    border-color: rgba(56, 189, 248, 0.48);
+  }
+  .card.focused {
+    border-color: var(--cyan-bright) !important;
+    box-shadow: 0 0 0 2.5px rgba(94, 235, 212, 0.52), 0 8px 22px rgba(0, 0, 0, 0.42);
+    transform: translateY(-1px);
+  }
+  .c-line1 {
+    font-size: 16.5px; font-weight: 800; color: #FFFFFF;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .c-line2 { font-size: 14.8px; font-weight: 700; color: var(--cyan); margin-top: 4px; }
+  .card.amber .c-line2 { color: #FCD34D; }
+  .card.coral .c-line2 { color: #FCA5A5; }
+  .card.sky .c-line2 { color: #7DD3FC; }
+  .c-line3 { font-size: 13.8px; color: var(--muted); margin-top: 4px; line-height: 1.38; }
 
-  /* Right Interactive Sound Generator Control Pad */
-  #sim-panel {
-    width: 446px; background: #101920; border: 1px solid rgba(94,235,212,0.22);
-    border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 11px;
+  /* 16-Band Real-Time Acoustic Spectrum Visualizer */
+  .spec-wrap {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 5px;
+    height: 76px;
+    padding: 10px 12px 8px;
+    border-radius: 14px;
+    background: rgba(6, 16, 20, 0.88);
+    border: 1px solid rgba(94, 235, 212, 0.20);
+    margin-top: 9px;
   }
-  .sp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .sp-title { font-size: 15.5px; font-weight: 900; color: #5EEBD4; }
-  .lang-btn { background: rgba(94,235,212,0.16); border: 1.4px solid #5EEBD4; color: #FFF; padding: 5px 10px; border-radius: 14px; font-size: 11.8px; font-weight: 800; cursor: pointer; }
-  .sp-desc { font-size: 12px; color: #C2D6DC; line-height: 1.44; }
-  .sec-lbl { font-size: 12px; font-weight: 900; color: #8FEFE0; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
-  .snd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-  .snd-btn {
-    padding: 9px 10px; border-radius: 13px; text-align: left; cursor: pointer; font-family: inherit;
-    background: linear-gradient(168deg, #1A2C36 0%, #0F1A22 100%);
-    border: 1.6px solid rgba(255,255,255,0.20); color: #F8FAFC;
-    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.16), 0 3px 0 #060C11;
-    transition: transform 0.08s ease, border-color 0.12s ease;
+  .spec-bar {
+    flex: 1;
+    border-radius: 4px 4px 2px 2px;
+    background: linear-gradient(180deg, #7CF5E2 0%, #38BDF8 55%, #0F766E 100%);
+    min-height: 8px;
+    transition: height 0.08s ease;
   }
-  .snd-btn:hover { border-color: #5EEBD4; transform: translateY(-1px); }
-  .snd-btn:active { transform: translateY(2px); }
-  .snd-btn.wide { grid-column: 1 / -1; }
-  .snd-btn.bike  { border-color: #FBBF24; background: linear-gradient(168deg, #3D2B0D 0%, #1F1507 100%); }
-  .snd-btn.siren { border-color: #FB7185; background: linear-gradient(168deg, #42141E 0%, #21090F 100%); }
-  .snd-btn.smoke { border-color: #F75454; background: linear-gradient(168deg, #3D1216 0%, #1E080A 100%); }
-  .snd-btn.door  { border-color: #5EEBD4; background: linear-gradient(168deg, #113838 0%, #091E20 100%); }
-  .snd-btn.learn { border-color: #FA913D; background: linear-gradient(168deg, #3E240B 0%, #1F1205 100%); }
-  .sb-t { font-size: 12.6px; font-weight: 900; display: block; margin-bottom: 2px; }
-  .sb-s { font-size: 11px; color: #B8CDD4; display: block; line-height: 1.25; }
-  .nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .dp { height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.20); background: rgba(255,255,255,0.06); color: #FFF; font-size: 12px; font-weight: 800; cursor: pointer; }
-  .dp.pinch { background: rgba(94,235,212,0.22); border-color: #5EEBD4; color: #5EEBD4; }
+  .spec-bar.amber { background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 60%, #92400E 100%); }
+  .spec-bar.coral { background: linear-gradient(180deg, #FECACA 0%, #F87171 55%, #991B1B 100%); }
+
+  /* Big Alert Visual Hero */
+  .alert-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .alert-icon-box {
+    width: 82px; height: 82px; border-radius: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px; flex-shrink: 0;
+    background: rgba(8, 22, 28, 0.88);
+    border: 2px solid rgba(94, 235, 212, 0.45);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  }
+  .card.amber .alert-icon-box { border-color: rgba(245, 184, 65, 0.65); }
+  .card.coral .alert-icon-box { border-color: rgba(248, 113, 113, 0.72); }
+  .alert-big-title { font-size: 23px; font-weight: 900; color: #FFFFFF; line-height: 1.15; }
+  .alert-room { font-size: 16px; font-weight: 800; color: var(--cyan-bright); margin-top: 4px; }
+  .card.amber .alert-room { color: #FDE68A; }
+  .card.coral .alert-room { color: #FECACA; }
+
+  /* Loudness / Intensity Meter */
+  .meter-row {
+    display: flex; align-items: center; gap: 10px; margin-top: 10px;
+  }
+  .meter-lbl { font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .meter-track {
+    flex: 1; height: 11px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10); overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #34D399, #F5B841, #F87171);
+    transition: width 0.2s ease;
+  }
+
+  /* Countdown / Pause-on-Input Strip */
+  .timer-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(8, 22, 28, 0.85); border: 1px solid rgba(94, 235, 212, 0.22);
+    border-radius: 12px; padding: 8px 13px; font-size: 13.5px; font-weight: 700; color: var(--muted);
+  }
+  .timer-strip b { color: #FFFFFF; }
+  .timer-strip.paused { border-color: rgba(245, 184, 65, 0.55); color: #FDE68A; }
+
+  /* Dex Grid */
+  .dex-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
+  }
+  .dex-item {
+    background: var(--card-bg); border: 1.5px solid rgba(94, 235, 212, 0.22);
+    border-radius: 15px; padding: 10px 12px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .dex-item.focused {
+    border-color: var(--cyan-bright);
+    box-shadow: 0 0 0 2.5px rgba(94, 235, 212, 0.5);
+  }
+  .dex-item.muted { opacity: 0.52; }
+  .dex-ico { font-size: 24px; flex-shrink: 0; }
+  .dex-name { font-size: 14.5px; font-weight: 800; color: #FFFFFF; line-height: 1.15; }
+  .dex-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* Teach Preset Chips */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip {
+    font-size: 14px; font-weight: 700; padding: 7px 12px; border-radius: 12px;
+    border: 1.5px solid rgba(94, 235, 212, 0.28); background: rgba(11, 30, 36, 0.9);
+    color: #E2F8F6; cursor: pointer;
+  }
+  .chip.active, .chip.focused {
+    border-color: var(--cyan-bright); background: rgba(94, 235, 212, 0.22); color: #FFFFFF;
+    box-shadow: 0 0 0 2px rgba(94, 235, 212, 0.35);
+  }
+
+  /* Bottom 2 Tactile Buttons */
+  .bottom-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 11px; }
+  .btn-glass {
+    height: 46px; border-radius: 14px;
+    border: 1.5px solid rgba(94, 235, 212, 0.30);
+    background: linear-gradient(180deg, rgba(22, 52, 62, 0.95) 0%, rgba(11, 28, 34, 0.98) 100%);
+    color: #ECFDFB; font-size: 14.8px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.36);
+    white-space: nowrap; padding: 0 10px;
+  }
+  .btn-glass.primary {
+    background: linear-gradient(180deg, #43D9C0 0%, #1F9D8B 100%);
+    border-color: #96FCEB; color: #04211D;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), 0 6px 18px rgba(45, 212, 191, 0.32);
+  }
+  .btn-glass.focused {
+    border-color: #FFFFFF !important;
+    box-shadow: 0 0 0 3px rgba(94, 235, 212, 0.65), 0 6px 18px rgba(0, 0, 0, 0.45);
+    transform: translateY(-1px);
+  }
+
+  /* Top Toast */
+  .toast {
+    position: absolute; left: 20px; right: 20px; top: 62px; z-index: 20;
+    padding: 9px 14px; border-radius: 13px;
+    background: rgba(8, 30, 36, 0.97); border: 1.5px solid var(--cyan-bright);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    font-size: 14px; font-weight: 800; color: #FFFFFF; text-align: center;
+    opacity: 0; transform: translateY(-8px); pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.amber { border-color: var(--amber); color: #FEF08A; background: rgba(38, 28, 8, 0.97); }
+
+  /* ===== Reviewer Companion Panel ===== */
+  .side-panel {
+    width: 372px; background: rgba(11, 24, 30, 0.90);
+    border: 1px solid rgba(94, 235, 212, 0.22); border-radius: 24px;
+    padding: 18px 18px 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.56);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .sp-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sp-title { font-size: 15px; font-weight: 900; color: #FFFFFF; }
+  .sp-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .lang-toggle {
+    display: flex; background: rgba(6, 15, 19, 0.9);
+    border: 1px solid rgba(94, 235, 212, 0.28); border-radius: 999px; padding: 2px;
+  }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .lang-btn.active { background: var(--cyan); color: #04211D; }
+
+  .sec-lbl {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.7px; color: var(--cyan); margin-bottom: 6px;
+  }
+  .trig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .trig-btn {
+    border: 1px solid rgba(94, 235, 212, 0.24); background: rgba(16, 38, 46, 0.88);
+    color: #E2F8F6; font-size: 12px; font-weight: 700; padding: 8px 9px;
+    border-radius: 11px; cursor: pointer; text-align: left;
+  }
+  .trig-btn:hover { border-color: var(--cyan); background: rgba(24, 54, 66, 0.95); }
+  .trig-btn.warn { border-color: rgba(245, 184, 65, 0.38); }
+  .trig-btn.urgent { border-color: rgba(248, 113, 113, 0.42); }
+  .trig-btn.live-on { border-color: #4ADE80; background: rgba(22, 101, 52, 0.45); color: #DCFCE7; }
+
+  .dpad-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: rgba(7, 17, 22, 0.86); border: 1px solid rgba(94, 235, 212, 0.16);
+    border-radius: 16px; padding: 10px 12px;
+  }
+  .dpad-cross { display: grid; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 32px); gap: 4px; }
+  .dkey {
+    border: 1px solid rgba(94, 235, 212, 0.26); background: linear-gradient(180deg, #1A3944, #0E222A);
+    color: #ECFAF9; border-radius: 8px; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .dkey.center { background: linear-gradient(180deg, #3BD4BC, #1B9382); color: #041F1B; font-size: 11px; }
+  .dpad-actions { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .act-key {
+    border: 1px solid rgba(94, 235, 212, 0.28); background: rgba(20, 44, 52, 0.9);
+    color: #ECFDFB; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .act-key.pinch { background: linear-gradient(180deg, #43D9C0, #1E9C8A); color: #04211D; border-color: #96FCEB; }
+
+  .note-box {
+    background: rgba(7, 17, 22, 0.80); border: 1px solid rgba(94, 235, 212, 0.14);
+    border-radius: 13px; padding: 9px 11px; font-size: 11.2px; line-height: 1.48; color: var(--muted);
+  }
+  .note-box b { color: #ECFDFB; }
+
+  body.capture-only { background: #0A161A; overflow: hidden; }
+  body.capture-only .shell { padding: 0; gap: 0; min-height: 600px; }
+  body.capture-only .bezel { width: 600px; height: 600px; padding: 0; border-radius: 0; box-shadow: none; background: none; }
+  body.capture-only .glass-screen { border-radius: 0; box-shadow: none; }
+  body.capture-only .side-panel { display: none; }
 </style>
 </head>
 <body>
-
-<div id="display-viewport" role="application" aria-label="SoundVision Live Acoustic Radar Prototype">
-  <div id="toast">✓ Saved to Home Sound Dex!</div>
-  <div class="hdr">
-    <div class="htitle"><span class="dot" id="hdot"></span><span id="htext">SoundVision · Listening</span></div>
-    <span class="pill" id="hpill">LIVE RADAR · 30Hz</span>
+<div class="shell">
+  <div class="bezel">
+    <div class="glass-screen" id="glassScreen" role="application" aria-label="SoundVision Meta Ray-Ban Display">
+      <div class="top-bar" id="topBar"></div>
+      <div class="body-area" id="bodyArea"></div>
+      <div class="bottom-bar" id="bottomBar"></div>
+      <div class="toast" id="toast"></div>
+    </div>
   </div>
-  <div class="body-area" id="stage"></div>
-  <div class="btn-row" id="btns"></div>
+
+  <aside class="side-panel">
+    <div class="sp-hdr">
+      <div>
+        <div class="sp-title" id="spTitle">SoundVision · v131 getUserMedia Simulator</div>
+        <div class="sp-sub" id="spSub">Meta Ray-Ban Display (1:1 · RAM-Only Web Audio)</div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btnEN" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="btnKR" onclick="setLang('kr')">KR</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-lbl" id="lblIndoor">Indoor Home Chimes (Simulated Events)</div>
+      <div class="trig-grid">
+        <button class="trig-btn" onclick="triggerEvent('doorbell')" id="tbDoor">🔔 Doorbell · Front Entry</button>
+        <button class="trig-btn" onclick="triggerEvent('airfryer')" id="tbAir">🍳 Air Fryer · Kitchen</button>
+        <button class="trig-btn warn" onclick="triggerEvent('unknown')" id="tbUnk">✨ Unknown 3-Beep → Teach</button>
+        <button class="trig-btn" onclick="triggerNoiseFilter()" id="tbTv">📺 TV Chime (Filtered!)</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-lbl" id="lblOutdoor">Outdoor High-dB Alerts (v131 Mic Stream)</div>
+      <div class="trig-grid">
+        <button class="trig-btn warn" onclick="triggerEvent('bikebell')" id="tbBike">🔔 Bicycle Bell · Loud</button>
+        <button class="trig-btn urgent" onclick="triggerEvent('horn')" id="tbHorn">📢 Car Horn · Sharp Burst</button>
+        <button class="trig-btn urgent" onclick="triggerEvent('siren')" id="tbSiren">🚨 Siren · Rising Sweep</button>
+        <button class="trig-btn" onclick="toggleRealMic()" id="tbMic">🎤 Try Live Browser Mic</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-lbl" id="lblCtrl">Temple Touchpad / Neural Band (6 Inputs)</div>
+      <div class="dpad-box">
+        <div class="dpad-cross">
+          <div></div>
+          <button class="dkey" onclick="handleInput('ArrowUp')">↑</button>
+          <div></div>
+          <button class="dkey" onclick="handleInput('ArrowLeft')">←</button>
+          <button class="dkey center" onclick="handleInput('Enter')">OK</button>
+          <button class="dkey" onclick="handleInput('ArrowRight')">→</button>
+          <div></div>
+          <button class="dkey" onclick="handleInput('ArrowDown')">↓</button>
+          <div></div>
+        </div>
+        <div class="dpad-actions">
+          <button class="act-key pinch" onclick="handleInput('Enter')" id="btnPinch">👌 Pinch / Select (Enter)</button>
+          <button class="act-key" onclick="handleInput('Escape')" id="btnBack">↩ Back (Esc)</button>
+          <button class="act-key" onclick="goScreen('dex', 0)" id="btnDex">📚 Home Sound Dex</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-box" id="noteBox"></div>
+  </aside>
 </div>
 
-<aside id="sim-panel">
-  <div class="sp-top">
-    <span class="sp-title" id="sp-title">SoundVision · Live Sound Simulator</span>
-    <div style="display:flex;gap:6px;">
-      <button class="lang-btn" onclick="toggleAudio()" id="abtn">🔊 Audio ON</button>
-      <button class="lang-btn" onclick="toggleLang()" id="lbtn">한국어</button>
-    </div>
-  </div>
-  <div class="sp-desc" id="sp-desc"></div>
-
-  <div>
-    <div class="sec-lbl">
-      <span id="trig-lbl">Trigger Real-World Sound (App Catches Direction &amp; Path):</span>
-    </div>
-    <div class="snd-grid" id="trig-list"></div>
-  </div>
-
-  <div>
-    <div class="sec-lbl">
-      <span id="pad-lbl">6 Glasses Controls (D-Pad / Neural Band)</span>
-      <span style="color:#9AB4BC;font-weight:700;">30 FPS</span>
-    </div>
-    <div class="nav-grid">
-      <div></div>
-      <button class="dp" onclick="dpadMove('up')">▲ Up</button>
-      <button class="dp" onclick="dpadBack()">‹ Back</button>
-      <button class="dp" onclick="dpadMove('left')">◀ Left</button>
-      <button class="dp pinch" onclick="triggerPinch()">● Pinch</button>
-      <button class="dp" onclick="dpadMove('right')">Right ▶</button>
-      <div></div>
-      <button class="dp" onclick="dpadMove('down')">▼ Down</button>
-      <div></div>
-    </div>
-  </div>
-</aside>
-
 <script>
-let lang = "en";
-let audioOn = true;
-// Screens: "radar" (live listening + active caught sound) | "name_input" | "dex"
-let screen = "radar";
-let activeEvent = "listening"; // listening | bike | siren | doorbell | smoke | family | unknown
-let eventProgress = 0; // 0 -> 1 animated trajectory progress!
-let focusIdx = 0;
-let draftLabel = "Washer Done";
-let dictCycleIdx = 0;
-let svAudioCtx = null;
-let svVoiceEl = null;
+/* ============================================================================
+ * SoundVision — Standalone Display Web App (Meta Ray-Ban Display v131+ spec)
+ *  - Uses standard browser getUserMedia({ audio: true }) + Web Audio 16-band FFT
+ *    in volatile RAM (zero speech transcription, zero raw audio storage)
+ *  - Honest Indoor Home Chimes + Outdoor High-dB Alerts (Bike Bell / Horn / Siren)
+ *    — NO fake silent-bicycle 3D rear-trajectory beamforming claim
+ *  - Pause-on-Input 3-second auto-dismiss + 1-pinch 5-min false-alarm mute
+ *  - Home Sound Dex (teach custom household chimes once, share via 1 family link)
+ *  - Secondary awareness assistant — NOT a certified fire or life-safety alarm
+ * ============================================================================ */
 
-const DICT_SAMPLES = {
-  en: ["Washer Done", "Laundry Washer", "Dryer Done", "Apartment Intercom"],
-  kr: ["세탁기 완료", "세탁실 세탁기", "건조기 완료음", "현관 인터폰 호출"]
+const I18N = {
+  en: {
+    spTitle: "SoundVision · v131 getUserMedia Simulator",
+    spSub: "Meta Ray-Ban Display (1:1 · RAM-Only Web Audio)",
+    lblIndoor: "Indoor Home Chimes (Simulated Events)",
+    lblOutdoor: "Outdoor High-dB Alerts (v131 Mic Stream)",
+    lblCtrl: "Temple Touchpad / Neural Band (6 Inputs)",
+    tbDoor: "🔔 Doorbell · Front Entry",
+    tbAir: "🍳 Air Fryer · Kitchen",
+    tbUnk: "✨ Unknown 3-Beep → Teach",
+    tbTv: "📺 TV Chime (Filtered!)",
+    tbBike: "🔔 Bicycle Bell · Loud",
+    tbHorn: "📢 Car Horn · Sharp Burst",
+    tbSiren: "🚨 Siren · Rising Sweep",
+    tbMicOff: "🎤 Try Live Browser Mic",
+    tbMicOn: "🟢 Live Mic Active (RAM)",
+    pinch: "👌 Pinch / Select (Enter)",
+    back: "↩ Back (Esc)",
+    dexBtn: "📚 Home Sound Dex",
+    note: "<b>v131 Web App Scope:</b> Analyzes 25ms frequency slices in RAM via <code>getUserMedia()</code> — no speech transcription, no audio saved. Outdoor mode detects high-dB bells, horns &amp; sirens (single-mic loudness/pattern, not 3D beamforming). <b>Convenience aid only — not a certified safety alarm.</b>",
+    screens: {
+      listen: "SoundVision · Active",
+      alert: "Sound Alert",
+      teach: "Teach New Sound",
+      dex: "Home Sound Dex"
+    }
+  },
+  kr: {
+    spTitle: "SoundVision · v131 마이크 시뮬레이터",
+    spSub: "Meta Ray-Ban Display (1:1 · RAM 실시간 분석)",
+    lblIndoor: "실내 생활 소리 (시뮬레이션 테스트)",
+    lblOutdoor: "야외 고데시벨 경고 (v131 안경 마이크)",
+    lblCtrl: "안경테 터치패드 / 뉴럴 밴드 (6조작)",
+    tbDoor: "🔔 현관 초인종 · 현관",
+    tbAir: "🍳 에어프라이어 · 주방",
+    tbUnk: "✨ 미등록 3연속음 → 등록",
+    tbTv: "📺 TV 소리 (오탐 차단!)",
+    tbBike: "🔔 자전거 벨 · 근접 고음",
+    tbHorn: "📢 차량 경적 · 강한 경음",
+    tbSiren: "🚨 사이렌 · 상승 패턴",
+    tbMicOff: "🎤 브라우저 실제 마이크 시험",
+    tbMicOn: "🟢 실제 마이크 분석 중(RAM)",
+    pinch: "👌 핀치 / 선택 (Enter)",
+    back: "↩ 뒤로 가기 (Esc)",
+    dexBtn: "📚 우리 집 소리 도감",
+    note: "<b>v131 웹앱 범위:</b> 표준 <code>getUserMedia()</code>로 25ms 주파수 특징만 RAM에서 비교(음성 받아쓰기·녹음 저장 없음). 야외는 고데시벨 벨·경적·사이렌의 음량·패턴을 감지합니다. <b>편의 보조 알림용이며 공인 안전·화재 경보기를 대체하지 않습니다.</b>",
+    screens: {
+      listen: "SoundVision · 활성 감지",
+      alert: "소리 알림",
+      teach: "새 집안 소리 등록",
+      dex: "우리 집 소리 도감"
+    }
+  }
 };
 
-let dexItems = [
-  { en: "Front Entry Doorbell (780/620 Hz)", kr: "현관 초인종 (780/620Hz 2음)", roomEn: "Front Entry · Home", roomKr: "현관 · 실내", descEn: "2-Tone Chime · 3s Mint Card", descKr: "2음 초인종 · 3초 민트 알림 카드", tag: "Default" },
-  { en: "Family Call-Out Bell", kr: "가족 호출 벨", roomEn: "Living Room · Home", roomKr: "거실 · 실내", descEn: "Household Call Bell · 3s Card", descKr: "거실 가족 호출 벨 · 3초 알림 카드", tag: "Family" },
-  { en: "Espresso Machine Ready", kr: "에스프레소 추출 완료음", roomEn: "Kitchen · Home", roomKr: "주방 · 실내", descEn: "Appliance Chime · Family Link Ready", descKr: "가전 완료음 · 가족 링크 공유 지원", tag: "Saved ✓" }
-];
-
-// ==================== REAL SYNTHESIZED SOUNDS + STUDIO NEURAL VOICE ====================
-function ensureSvAudio() {
-  if (!svAudioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) svAudioCtx = new AC();
+const EVENTS = {
+  doorbell: {
+    id: "doorbell", mode: "indoor", cls: "sky", icon: "🔔",
+    titleEn: "Doorbell Ringing", titleKr: "현관 초인종 울림",
+    roomEn: "Front Entry · Matched (2-cycle)", roomKr: "현관 · 2회 리듬 일치",
+    subEn: "Source: Home Sound Dex (or Smart-Home Webhook) · 82 dB",
+    subKr: "감지: 우리 집 소리 도감(또는 스마트홈 웹훅) · 82 dB",
+    dbPct: 78, bands: [20,30,45,88,92,68,40,86,90,54,32,26,20,18,16,14],
+    tone: [659.25, 523.25]
+  },
+  airfryer: {
+    id: "airfryer", mode: "indoor", cls: "", icon: "🍳",
+    titleEn: "Air Fryer Done", titleKr: "에어프라이어 완료",
+    roomEn: "Kitchen · 3-Beep Chime (2.4 kHz)", roomKr: "주방 · 3연속 알림음 (2.4 kHz)",
+    subEn: "Hands-free cue while washing or prepping · 76 dB",
+    subKr: "요리·설거지 중 폰을 보지 않고 즉시 확인 · 76 dB",
+    dbPct: 72, bands: [15,18,22,26,34,42,58,86,95,88,60,36,24,18,15,12],
+    tone: [2400, 2400, 2400]
+  },
+  bikebell: {
+    id: "bikebell", mode: "outdoor", cls: "amber", icon: "🔔",
+    titleEn: "Bicycle Bell Nearby", titleKr: "자전거 벨소리 근접",
+    roomEn: "Outdoor Walk · High Loudness (86 dB)", roomKr: "야외 보행 · 근접 고음량 (86 dB)",
+    subEn: "Sharp metallic ring burst (3.2–4.8 kHz) · Check surroundings",
+    subKr: "날카로운 금속 벨 파형(3.2–4.8 kHz) · 주변을 확인하세요",
+    dbPct: 86, bands: [16,20,24,28,32,40,48,62,78,94,98,90,74,56,36,22],
+    tone: [3136, 3520]
+  },
+  horn: {
+    id: "horn", mode: "outdoor", cls: "coral", icon: "📢",
+    titleEn: "Car Horn Detected", titleKr: "차량 경적 감지",
+    roomEn: "Outdoor Walk · Sharp Loud Burst (92 dB)", roomKr: "야외 보행 · 강한 경적 (92 dB)",
+    subEn: "Dual-tone low-mid horn energy (400–900 Hz) · Pause & look",
+    subKr: "강한 이중 저중음 경적(400–900 Hz) · 멈춰서 확인하세요",
+    dbPct: 94, bands: [62,88,96,92,84,70,54,42,36,30,24,20,18,16,14,12],
+    tone: [415, 520]
+  },
+  siren: {
+    id: "siren", mode: "outdoor", cls: "coral", icon: "🚨",
+    titleEn: "Emergency Siren Nearby", titleKr: "긴급 사이렌 접근",
+    roomEn: "Outdoor Walk · Rising Pitch Sweep (90 dB)", roomKr: "야외 보행 · 상승 사이렌 (90 dB)",
+    subEn: "Continuous rising-falling frequency sweep · Convenience alert",
+    subKr: "지속 상승·하강 주파수 패턴 · 주변 확인 보조 알림",
+    dbPct: 91, bands: [24,38,56,74,88,96,92,80,68,58,46,38,30,24,20,16],
+    tone: [680, 960, 680]
+  },
+  unknown: {
+    id: "unknown", mode: "indoor", cls: "amber", icon: "✨",
+    titleEn: "New Repeating Chime", titleKr: "미등록 반복 알림음",
+    roomEn: "Not in Sound Dex · 2.4 kHz (3x Pattern)", roomKr: "소리 도감 미등록 · 2.4 kHz (3회 패턴)",
+    subEn: "No wild guessing — teach once to name & save to your home pack",
+    subKr: "억지 추측 없이 1회만 이름을 지정하면 다음부터 자동 인식",
+    dbPct: 74, bands: [14,18,24,30,36,48,66,90,94,82,54,32,22,16,14,12],
+    tone: [2150, 2150, 2150]
   }
-  if (svAudioCtx && svAudioCtx.state === "suspended") svAudioCtx.resume();
-  return svAudioCtx;
-}
-function playTone(f1, f2, dur = 0.16, vol = 0.12, type = "sine", delay = 0) {
-  if (!audioOn) return;
-  const ctx = ensureSvAudio(); if (!ctx) return;
-  const t = ctx.currentTime + delay;
-  const o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = type; o.frequency.setValueAtTime(f1, t);
-  if (f2 && f2 !== f1) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.015);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
-}
-function playBikeBellAndWhoosh() {
-  if (!audioOn) return;
-  const ctx = ensureSvAudio(); if (!ctx) return;
-  // Crisp metallic bicycle bell "ring-ring!"
-  [0, 0.24].forEach(d => {
-    playTone(2350, 2340, 0.26, 0.11, "sine", d);
-    playTone(4720, 4690, 0.18, 0.05, "triangle", d);
-  });
-  // Passing tire whoosh (bandpass noise sweep)
+};
+
+const S = {
+  lang: "en",
+  screen: "listen", // listen | alert | teach | dex
+  mode: "indoor",   // indoor | outdoor
+  focusIdx: 0,
+  activeEvent: EVENTS.doorbell,
+  countdown: 3,
+  pausedByInput: false,
+  filteredCount: 2,
+  realMicOn: false,
+  teachNameIdx: 0,
+  teachRoomIdx: 0,
+  dex: [
+    { id: "doorbell", icon: "🔔", en: "Doorbell", kr: "현관 초인종", roomEn: "Front Entry", roomKr: "현관", on: true },
+    { id: "airfryer", icon: "🍳", en: "Air Fryer", kr: "에어프라이어", roomEn: "Kitchen", roomKr: "주방", on: true },
+    { id: "washer", icon: "🧺", en: "Washer Chime", kr: "세탁기 완료", roomEn: "Laundry", roomKr: "세탁실", on: true },
+    { id: "intercom", icon: "🏢", en: "Apt Intercom", kr: "아파트 인터폰", roomEn: "Living Room", roomKr: "거실", on: true },
+    { id: "kettle", icon: "🫖", en: "Electric Kettle", kr: "전기포트 완료", roomEn: "Kitchen", roomKr: "주방", on: true },
+    { id: "family", icon: "🛎", en: "Family Call Bell", kr: "가족 호출 벨", roomEn: "Bedroom", roomKr: "안방", on: true }
+  ]
+};
+
+let stateLocked = false;
+let countdownTimer = null;
+let toastTimer = null;
+let liveBands = [18,22,28,34,26,20,24,32,28,22,18,20,24,19,16,14];
+let audioCtx = null;
+let micStream = null;
+let micAnalyser = null;
+let animId = null;
+
+function T() { return I18N[S.lang]; }
+
+function playChimeSeq(freqs) {
   try {
-    const len = Math.floor(ctx.sampleRate * 0.9);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
-    const src = ctx.createBufferSource(); src.buffer = buf;
-    const flt = ctx.createBiquadFilter(); flt.type = "bandpass";
-    flt.frequency.setValueAtTime(320, ctx.currentTime + 0.15);
-    flt.frequency.exponentialRampToValueAtTime(1100, ctx.currentTime + 0.55);
-    flt.frequency.exponentialRampToValueAtTime(260, ctx.currentTime + 1.0);
-    const g = ctx.createGain(); g.gain.value = 0.09;
-    src.connect(flt).connect(g).connect(ctx.destination);
-    src.start(ctx.currentTime + 0.15);
-  } catch (e) {}
-}
-function playSirenWail() {
-  if (!audioOn) return;
-  playTone(680, 1280, 0.42, 0.11, "sawtooth", 0);
-  playTone(1280, 720, 0.42, 0.11, "sawtooth", 0.42);
-}
-function playStudioVoice(clip) {
-  if (!audioOn) return;
-  if (svVoiceEl) { try { svVoiceEl.pause(); svVoiceEl.currentTime = 0; } catch (e) {} }
-  const lg = lang === "en" ? "en" : "ko";
-  try {
-    svVoiceEl = new Audio(`./audio/${lg}_${clip}.mp3`);
-    svVoiceEl.volume = 0.95;
-    svVoiceEl.play().catch(() => {});
-  } catch (e) {}
-}
-function playEventSound(type) {
-  if (!audioOn) return;
-  if (type === "bike") { playBikeBellAndWhoosh(); setTimeout(() => playStudioVoice("bike"), 460); }
-  else if (type === "siren") { playSirenWail(); setTimeout(() => playStudioVoice("siren"), 560); }
-  else if (type === "doorbell") { playTone(780, 780, 0.24, 0.14, "sine", 0); playTone(620, 620, 0.34, 0.14, "sine", 0.22); setTimeout(() => playStudioVoice("doorbell"), 420); }
-  else if (type === "smoke") { [0, 0.18, 0.36].forEach(d => playTone(3100, 3100, 0.11, 0.08, "triangle", d)); setTimeout(() => playStudioVoice("smoke"), 450); }
-  else if (type === "unknown") { [0, 0.15, 0.30].forEach(d => playTone(2400, 2400, 0.09, 0.08, "sine", d)); setTimeout(() => playStudioVoice("unknown"), 420); }
-  else if (type === "family") { playTone(523.25, 523.25, 0.16, 0.12, "sine", 0); playTone(659.25, 659.25, 0.24, 0.12, "sine", 0.15); setTimeout(() => playStudioVoice("family"), 360); }
-}
-
-function toggleAudio() {
-  audioOn = !audioOn;
-  if (!audioOn && svVoiceEl) { try { svVoiceEl.pause(); } catch (e) {} }
-  document.getElementById("abtn").textContent = audioOn ? "🔊 Audio ON" : "🔇 Muted";
-}
-function toggleLang() {
-  lang = lang === "en" ? "kr" : "en";
-  draftLabel = DICT_SAMPLES[lang][dictCycleIdx % DICT_SAMPLES[lang].length];
-  render();
-}
-function showToast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(window._tt);
-  window._tt = setTimeout(() => t.classList.remove("show"), 2000);
-}
-
-// Trigger ANY sound from the control pad -> switches display immediately to match context!
-function triggerAlarm(type) {
-  activeEvent = type;
-  eventProgress = 0;
-  screen = "radar";
-  focusIdx = 1;
-  if (type === "unknown") { dictCycleIdx = 0; draftLabel = DICT_SAMPLES[lang][0]; }
-  playEventSound(type);
-  render();
-}
-function resetListening() {
-  activeEvent = "listening";
-  eventProgress = 0;
-  screen = "radar";
-  focusIdx = 0;
-  render();
-}
-
-// ==================== LIVE 30 FPS SPATIAL RADAR & WAVEFORM CANVAS ====================
-function drawRadarCanvas(tSec) {
-  const cvs = document.getElementById("radar-canvas");
-  if (!cvs) return;
-  const ctx = cvs.getContext("2d");
-  const W = cvs.width, H = cvs.height;
-  ctx.clearRect(0, 0, W, H);
-
-  const en = lang === "en";
-  const cx = W * 0.50, cy = H * 0.54;
-
-  // Radial dark backdrop
-  const bgCol = activeEvent === "smoke" || activeEvent === "siren" ? "#1E0D12"
-    : (activeEvent === "bike" || activeEvent === "unknown" ? "#1D150B" : "#0B1E24");
-  const grad = ctx.createRadialGradient(cx, cy, 12, cx, cy, W * 0.56);
-  grad.addColorStop(0, bgCol); grad.addColorStop(1, "#050A0E");
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-
-  const isSpatial = (activeEvent === "listening" || activeEvent === "bike" || activeEvent === "siren");
-
-  if (isSpatial) {
-    // Draw radar concentric distance rings & crosshairs around YOU
-    const ringCols = activeEvent === "siren" ? "rgba(247,84,84,0.22)" : (activeEvent === "bike" ? "rgba(251,191,36,0.22)" : "rgba(94,235,212,0.20)");
-    [48, 96, 144].forEach((r, idx) => {
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = ringCols; ctx.lineWidth = idx === 1 ? 1.8 : 1.3; ctx.stroke();
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = f;
+      const t0 = audioCtx.currentTime + i * 0.14;
+      g.gain.setValueAtTime(0.08, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(t0); osc.stop(t0 + 0.125);
     });
-    ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(cx, cy - 150); ctx.lineTo(cx, cy + 125); ctx.moveTo(cx - 160, cy); ctx.lineTo(cx + 160, cy); ctx.stroke();
+  } catch (e) {}
+}
 
-    // Cardinal direction labels (FRONT / BEHIND / LEFT / RIGHT)
-    ctx.fillStyle = "rgba(203,213,225,0.68)";
-    ctx.font = "800 13px -apple-system, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(en ? "FRONT" : "정면", cx, cy - 126);
-    ctx.fillText(en ? "BEHIND" : "뒤쪽", cx, cy + 122);
-    ctx.fillText(en ? "LEFT" : "왼쪽", cx - 178, cy + 4);
-    ctx.fillText(en ? "RIGHT" : "오른쪽", cx + 178, cy + 4);
+function showToast(text, amber = false) {
+  const el = document.getElementById("toast");
+  el.textContent = text;
+  el.className = "toast show" + (amber ? " amber" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = "toast"; }, 2600);
+}
 
-    if (activeEvent === "listening") {
-      // Gentle expanding listening sonar wave
-      const pr = ((tSec * 52) % 140) + 12;
-      ctx.beginPath(); ctx.arc(cx, cy, pr, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(94, 235, 212, ${Math.max(0, 0.72 * (1 - pr / 152))})`;
-      ctx.lineWidth = 3; ctx.stroke();
+function triggerLock() {
+  stateLocked = true;
+  setTimeout(() => { stateLocked = false; }, 160);
+}
 
-      // Subtle live ambient EQ spectrum bar strip along bottom
-      for (let i = 0; i < 24; i++) {
-        const h = 8 + Math.abs(Math.sin(tSec * 4.2 + i * 0.55)) * 18;
-        ctx.fillStyle = "rgba(94, 235, 212, 0.45)";
-        ctx.fillRect(66 + i * 17, H - 14 - h, 9, h);
-      }
-    } else if (activeEvent === "bike") {
-      // BICYCLE APPROACHING FROM BEHIND -> PASSING LEFT! (Live moving trajectory!)
-      const prog = Math.min(1, (eventProgress % 1.0));
-      // Quadratic Bezier path: starts behind-center (cx-22, cy+115), curves around left (cx-125, cy+15) to front-left (cx-85, cy-105)
-      const p0 = [cx - 18, cy + 112], p1 = [cx - 138, cy + 14], p2 = [cx - 78, cy - 102];
+function clearAlertTimer() {
+  if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+}
 
-      // Glowing directional rear-left alert sector
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, 144, Math.PI * 0.62, Math.PI * 1.24);
-      ctx.closePath();
-      const wg = ctx.createRadialGradient(cx, cy, 10, cx, cy, 144);
-      wg.addColorStop(0, "rgba(251, 191, 36, 0.36)");
-      wg.addColorStop(1, "rgba(249, 115, 22, 0.06)");
-      ctx.fillStyle = wg; ctx.fill();
-      ctx.restore();
-
-      // Dashed trajectory curve showing full passing route
-      ctx.save();
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]);
-      ctx.strokeStyle = "rgba(253, 224, 71, 0.85)"; ctx.lineWidth = 4; ctx.stroke();
-      ctx.setLineDash([]);
-      // Arrowhead at end of passing path
-      ctx.fillStyle = "#FDE047";
-      ctx.beginPath(); ctx.moveTo(p2[0] + 6, p2[1] - 12); ctx.lineTo(p2[0] - 10, p2[1] + 5); ctx.lineTo(p2[0] + 10, p2[1] + 8); ctx.closePath(); ctx.fill();
-      ctx.restore();
-
-      // Current bicycle position along trajectory
-      const omt = 1 - prog;
-      const bx = omt * omt * p0[0] + 2 * omt * prog * p1[0] + prog * prog * p2[0];
-      const by = omt * omt * p0[1] + 2 * omt * prog * p1[1] + prog * prog * p2[1];
-      const distM = (4.8 - prog * 3.4).toFixed(1);
-
-      // Pulsing halo around moving bicycle
-      const pulse = 18 + Math.sin(tSec * 12) * 5;
-      ctx.beginPath(); ctx.arc(bx, by, pulse, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(251, 191, 36, 0.34)"; ctx.fill();
-      ctx.beginPath(); ctx.arc(bx, by, 15, 0, Math.PI * 2);
-      ctx.fillStyle = "#F59E0B"; ctx.fill();
-      ctx.strokeStyle = "#FEF08A"; ctx.lineWidth = 3; ctx.stroke();
-      ctx.font = "18px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("🚴", bx, by + 1);
-      ctx.textBaseline = "alphabetic";
-
-      // Distance + speed label cleanly on the left side of the bicycle (never overlaps YOU ▲!)
-      ctx.fillStyle = "#FEF08A"; ctx.font = "900 14px -apple-system, sans-serif"; ctx.textAlign = "right";
-      ctx.fillText(prog < 0.72 ? `${distM}m · ${en ? "Approaching" : "접근 중"}` : (en ? "Passing Left!" : "왼쪽 추월!"), bx - 22, by + 5);
-    } else if (activeEvent === "siren") {
-      // EMERGENCY SIREN APPROACHING FROM RIGHT ->
-      const prog = Math.min(1, (eventProgress % 1.0));
-      ctx.save();
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, 144, -Math.PI * 0.25, Math.PI * 0.25); ctx.closePath();
-      const rg = ctx.createRadialGradient(cx, cy, 12, cx, cy, 144);
-      rg.addColorStop(0, "rgba(247, 84, 84, 0.55)"); rg.addColorStop(1, "rgba(247, 84, 84, 0.12)");
-      ctx.fillStyle = rg; ctx.fill();
-      ctx.restore();
-
-      // Road trajectory line from right -> center
-      const sx = cx + 195 - prog * 115, sy = cy;
-      ctx.save();
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath(); ctx.moveTo(cx + 195, cy); ctx.lineTo(cx + 42, cy);
-      ctx.strokeStyle = "#FF8585"; ctx.lineWidth = 4; ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-
-      const pr = 16 + Math.sin(tSec * 16) * 6;
-      ctx.beginPath(); ctx.arc(sx, sy, pr, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(247, 84, 84, 0.38)"; ctx.fill();
-      ctx.beginPath(); ctx.arc(sx, sy, 15, 0, Math.PI * 2);
-      ctx.fillStyle = "#EF4444"; ctx.fill();
-      ctx.strokeStyle = "#FECDD3"; ctx.lineWidth = 3; ctx.stroke();
-      ctx.font = "17px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("🚨", sx, sy + 1);
-      ctx.textBaseline = "alphabetic";
+function startAlertTimer() {
+  clearAlertTimer();
+  S.countdown = 3;
+  S.pausedByInput = false;
+  countdownTimer = setInterval(() => {
+    if (S.pausedByInput || S.screen !== "alert") return;
+    S.countdown -= 1;
+    if (S.countdown <= 0) {
+      clearAlertTimer();
+      S.screen = "listen";
+      S.focusIdx = 0;
+      render();
+    } else {
+      updateTimerLabel();
     }
+  }, 1000);
+}
 
-    // ALWAYS draw YOUR POSITION ("YOU ▲") clearly in the center!
-    ctx.save();
-    ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(15, 23, 42, 0.94)"; ctx.fill();
-    ctx.strokeStyle = "#5EEBD4"; ctx.lineWidth = 2.6; ctx.stroke();
-    ctx.fillStyle = "#FFFFFF";
-    ctx.beginPath(); ctx.moveTo(cx, cy - 11); ctx.lineTo(cx + 9, cy + 8); ctx.lineTo(cx, cy + 3); ctx.lineTo(cx - 9, cy + 8); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#5EEBD4"; ctx.font = "900 12px -apple-system, sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(en ? "YOU" : "내 위치", cx, cy + 34);
-    ctx.restore();
+function updateTimerLabel() {
+  const el = document.getElementById("timerStrip");
+  if (!el) return;
+  if (S.pausedByInput) {
+    el.className = "timer-strip paused";
+    el.innerHTML = S.lang === "kr"
+      ? "<span>⏸ 조작 감지 — 자동 닫힘 일시정지됨</span><b>여유 있게 선택하세요</b>"
+      : "<span>⏸ Input detected — Auto-dismiss paused</span><b>Choose without rushing</b>";
   } else {
-    // INDOOR ROOM-LABELED WAVEFORM MODE (Doorbell / Smoke / Family / Unknown Washer)
-    const isSmoke = activeEvent === "smoke";
-    const isUnk = activeEvent === "unknown";
-    const col = isSmoke ? "#F75454" : (isUnk ? "#FA913D" : "#5EEBD4");
-    const roomTxt = isSmoke ? (en ? "KITCHEN · SAFETY SENSOR" : "주방 · 화재경보 감지")
-      : (isUnk ? (en ? "LAUNDRY ROOM · NEW 2.4 kHz BEEP" : "세탁실 · 새 2.4kHz 알림음")
-      : (activeEvent === "family" ? (en ? "LIVING ROOM · FAMILY CALL BELL" : "거실 · 가족 호출 벨")
-      : (en ? "FRONT ENTRY · 2-TONE DOORBELL" : "현관 · 2음 초인종 감지")));
-
-    ctx.fillStyle = col; ctx.font = "900 15px -apple-system, sans-serif"; ctx.textAlign = "center";
-    ctx.fillText(roomTxt, W / 2, 54);
-
-    // Animated live frequency waveform bars
-    const nBars = 22;
-    const basePattern = isSmoke
-      ? [14, 18, 92, 102, 16, 94, 104, 16, 96, 100, 14, 14, 18, 92, 100, 16, 94, 102, 16, 96, 18, 14]
-      : (isUnk ? [14, 78, 92, 16, 14, 14, 82, 96, 16, 14, 14, 86, 98, 16, 14, 14, 80, 94, 16, 14, 14, 14]
-      : [14, 22, 46, 86, 104, 88, 52, 22, 16, 18, 28, 54, 92, 100, 82, 46, 22, 16, 14, 18, 16, 14]);
-    for (let i = 0; i < nBars; i++) {
-      const wobble = 0.85 + 0.18 * Math.sin(tSec * 9 + i * 0.7);
-      const bh = Math.round(basePattern[i] * wobble);
-      const bx = 56 + i * 20;
-      ctx.fillStyle = col;
-      ctx.globalAlpha = bh > 36 ? 0.95 : 0.34;
-      ctx.beginPath();
-      ctx.roundRect(bx, H * 0.56 - bh / 2, 12, bh, 5);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = "#E2E8F0"; ctx.font = "800 14px -apple-system, sans-serif";
-    const subF = isSmoke ? "T3 ALARM PATTERN · 3.1 kHz · <150 ms"
-      : (isUnk ? "3x REPEATING BEEP · 2.4 kHz · SAVE TO DEX?"
-      : (activeEvent === "family" ? "HOUSEHOLD CALL CHIME · LIVING ROOM" : "DING (780 Hz)  ·  DONG (620 Hz)"));
-    ctx.fillText(subF, W / 2, H - 22);
+    el.className = "timer-strip";
+    el.innerHTML = S.lang === "kr"
+      ? `<span>⏱ 방향키 조작 시 자동 닫힘 즉시 일시정지</span><b>${S.countdown}초 후 자동 복귀</b>`
+      : `<span>⏱ D-pad input pauses timer immediately</span><b>Auto-closes in ${S.countdown}s</b>`;
   }
 }
 
-// ==================== D-PAD FOCUS ENGINE ====================
-function getFocusables() { return Array.from(document.querySelectorAll('#display-viewport [data-focusable="1"]')); }
-function applyFocusRing() {
-  const items = getFocusables();
-  document.querySelectorAll("#display-viewport .focused").forEach(el => el.classList.remove("focused"));
-  if (!items.length) return;
-  focusIdx = Math.max(0, Math.min(items.length - 1, focusIdx));
-  items[focusIdx].classList.add("focused");
-}
-function dpadMove(dir) {
-  const items = getFocusables(); if (!items.length) return;
-  if (dir === "down" || dir === "right") focusIdx = (focusIdx + 1) % items.length;
-  else focusIdx = (focusIdx - 1 + items.length) % items.length;
-  applyFocusRing();
-}
-function dpadBack() {
-  if (screen === "name_input") { screen = "radar"; focusIdx = 1; render(); }
-  else if (screen === "dex") { screen = "radar"; focusIdx = 0; render(); }
-  else if (activeEvent !== "listening") { resetListening(); showToast(lang === "en" ? "‹ Back to Live Listening Radar" : "‹ 실시간 소리 감지 레이더 복귀"); }
-}
-function clickFocusAndPinch(idx) { focusIdx = idx; applyFocusRing(); triggerPinch(); }
-function triggerPinch() {
-  const items = getFocusables(); if (!items.length) return;
-  const act = (items[focusIdx] || items[0]).dataset.action || "";
-  const en = lang === "en";
-  if (act === "open_dex") { screen = "dex"; focusIdx = 0; render(); }
-  else if (act === "got_it" || act === "reset_listen") { resetListening(); showToast(en ? "✓ Acknowledged · Listening Radar Active" : "✓ 확인 완료 · 실시간 소리 감지 유지"); }
-  else if (act === "mute_5m") { resetListening(); showToast(en ? "✓ Muted 5 min (False-Alarm Filter)" : "✓ 오탐 필터 적용 (5분 제외)"); }
-  else if (act === "name_sound") { screen = "name_input"; focusIdx = 1; render(); }
-  else if (act === "save_dex") {
-    const inp = document.getElementById("sinput");
-    const val = (inp && inp.value.trim()) ? inp.value.trim() : (en ? "Washer Done" : "세탁기 완료");
-    dexItems.unshift({ en: `${val} (2.4 kHz 3x)`, kr: `${val} (2.4kHz 3연속)`, roomEn: "Laundry Room · Home", roomKr: "세탁실 · 실내", descEn: "Saved · Family Share Ready", descKr: "도감 저장 · 가족 링크 공유 가능", tag: "Saved ★" });
-    if (dexItems.length > 3) dexItems.pop();
-    playStudioVoice("saved");
-    screen = "dex"; focusIdx = 0; render();
-    showToast(en ? `✓ Saved "${val}" to Home Sound Dex!` : `✓ "${val}" 우리 집 소리 도감에 저장 완료!`);
-  } else if (act === "edit_input") {
-    dictCycleIdx = (dictCycleIdx + 1) % DICT_SAMPLES[lang].length;
-    draftLabel = DICT_SAMPLES[lang][dictCycleIdx];
-    const inp = document.getElementById("sinput"); if (inp) { inp.value = draftLabel; inp.focus(); }
-  } else if (act === "share_pack") { showToast(en ? "✓ Family Sound Dex link copied!" : "✓ 가족 공유 도감 링크 복사 완료!"); }
-  else if (act === "replay_sound") { if (activeEvent !== "listening") triggerAlarm(activeEvent); else triggerAlarm("bike"); }
+function goScreen(scr, focusIdx = 0) {
+  if (stateLocked) return;
+  triggerLock();
+  clearAlertTimer();
+  S.screen = scr;
+  S.focusIdx = focusIdx;
+  playChimeSeq([600]);
+  render();
 }
 
-function renderSidebar() {
-  const en = lang === "en";
-  document.getElementById("lbtn").textContent = en ? "한국어" : "EN";
-  document.getElementById("sp-title").textContent = en ? "SoundVision · Live Sound Simulator" : "SoundVision · 실시간 소리 시뮬레이터";
-  document.getElementById("sp-desc").innerHTML = en
-    ? `<b>Live Listening Radar:</b> Trigger any sound below — SoundVision plays the real audio cue, catches what &amp; where it is, and adapts the glasses HUD automatically (spatial trajectory radar for moving bikes/sirens, room-labeled waveforms for home alerts).`
-    : `<b>실시간 소리 감지 레이더:</b> 아래 조작판에서 소리를 발생시키면 실제 소리·음성과 함께 앱이 신호 종류·방향·이동 경로를 즉시 포착해 상황에 맞는 화면으로 전환합니다.`;
-  document.getElementById("trig-lbl").textContent = en
-    ? "Trigger Sound (App Catches Signal, Direction & Path):"
-    : "소리 발생 조작판 (신호·방향·이동 경로 즉시 포착):";
-  document.getElementById("trig-list").innerHTML = `
-    <button class="snd-btn bike wide" onclick="triggerAlarm('bike')">
-      <span class="sb-t">${en ? "🚴 Bicycle Behind → Passing Left (Live Trajectory)" : "🚴 자전거 뒤에서 접근 → 왼쪽 추월 (이동 경로 레이더)"}</span>
-      <span class="sb-s">${en ? "Plays bike bell + pass-by sound · Tracks moving path relative to YOU ▲" : "자전거 벨 + 주행음 재생 · 내 위치(YOU ▲) 기준 이동 경로·거리 실시간 표시"}</span>
-    </button>
-    <button class="snd-btn siren wide" onclick="triggerAlarm('siren')">
-      <span class="sb-t">${en ? "🚨 Emergency Siren · Approaching Right →" : "🚨 구급차 사이렌 · 오른쪽 접근 → (위험 방향 레이더)"}</span>
-      <span class="sb-s">${en ? "Plays wailing siren · Highlights red directional hazard arc on right" : "사이렌 재생 · 오른쪽 위험 부채꼴 경고 및 정지 안내 표시"}</span>
-    </button>
-    <button class="snd-btn door" onclick="triggerAlarm('doorbell')">
-      <span class="sb-t">${en ? "🔔 Front Doorbell" : "🔔 현관 초인종"}</span>
-      <span class="sb-s">${en ? "Home room waveform" : "실내 방 이름 파형"}</span>
-    </button>
-    <button class="snd-btn smoke" onclick="triggerAlarm('smoke')">
-      <span class="sb-t">${en ? "🔥 Kitchen Smoke Alarm" : "🔥 주방 화재경보"}</span>
-      <span class="sb-s">${en ? "Urgent red T3 alert" : "긴급 적색 T3 경고"}</span>
-    </button>
-    <button class="snd-btn learn" onclick="triggerAlarm('unknown')">
-      <span class="sb-t">${en ? "❓ Unknown 3x Beep" : "❓ 처음 듣는 가전음"}</span>
-      <span class="sb-s">${en ? "Teach Home Sound Dex" : "소리 도감 이름 등록"}</span>
-    </button>
-    <button class="snd-btn" onclick="resetListening()">
-      <span class="sb-t">${en ? "🟢 Idle Listening Radar" : "🟢 기본 감지 대기 화면"}</span>
-      <span class="sb-s">${en ? "Return to live scan" : "실시간 스캔 대기 복귀"}</span>
-    </button>
-  `;
+function triggerEvent(key, silent = false) {
+  const ev = EVENTS[key];
+  if (!ev) return;
+  S.activeEvent = ev;
+  S.mode = ev.mode;
+  S.screen = "alert";
+  S.focusIdx = 0;
+  liveBands = ev.bands.slice();
+  if (!silent) playChimeSeq(ev.tone);
+  render();
+  if (!document.body.classList.contains("capture-only")) startAlertTimer();
+}
+
+function triggerNoiseFilter() {
+  S.filteredCount += 1;
+  playChimeSeq([340]);
+  showToast(
+    S.lang === "kr"
+      ? `🛡 TV 단발 초인종 차단됨 (2회 리듬 미일치 · 누적 오탐 차단 ${S.filteredCount}건)`
+      : `🛡 TV single chime blocked by 2-cycle gate (${S.filteredCount} filtered · no popup)`,
+    true
+  );
+  if (S.screen === "listen") render();
+}
+
+async function toggleRealMic() {
+  if (S.realMicOn) {
+    S.realMicOn = false;
+    if (micStream) micStream.getTracks().forEach(t => t.stop());
+    micStream = null; micAnalyser = null;
+    showToast(S.lang === "kr" ? "🎤 실시간 브라우저 마이크 테스트 종료" : "🎤 Live browser mic stopped");
+    render();
+    return;
+  }
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const src = audioCtx.createMediaStreamSource(micStream);
+    micAnalyser = audioCtx.createAnalyser();
+    micAnalyser.fftSize = 64;
+    src.connect(micAnalyser);
+    S.realMicOn = true;
+    showToast(S.lang === "kr" ? "🟢 실제 getUserMedia() 마이크 RAM 분석 시작 (녹음·저장 없음)" : "🟢 Live getUserMedia() RAM analysis active (zero audio saved)");
+    render();
+  } catch (e) {
+    showToast(S.lang === "kr" ? "마이크 권한이 거부되어 시뮬레이션 모드로 유지됩니다" : "Mic permission denied — simulated events remain ready", true);
+  }
+}
+
+let currentFocusables = [];
+
+function renderSpectrumHTML(cls = "") {
+  return `<div class="spec-wrap" id="specWrap">${liveBands.map(v => `<div class="spec-bar ${cls}" style="height:${Math.max(10, Math.min(100, v))}%"></div>`).join("")}</div>`;
 }
 
 function render() {
-  renderSidebar();
-  const en = lang === "en";
-  const vp = document.getElementById("display-viewport");
-  const st = document.getElementById("stage");
-  const bt = document.getElementById("btns");
-  const ht = document.getElementById("htext");
-  const hp = document.getElementById("hpill");
-  const hd = document.getElementById("hdot");
+  const t = T();
+  document.getElementById("spTitle").textContent = t.spTitle;
+  document.getElementById("spSub").textContent = t.spSub;
+  document.getElementById("lblIndoor").textContent = t.lblIndoor;
+  document.getElementById("lblOutdoor").textContent = t.lblOutdoor;
+  document.getElementById("lblCtrl").textContent = t.lblCtrl;
+  document.getElementById("tbDoor").textContent = t.tbDoor;
+  document.getElementById("tbAir").textContent = t.tbAir;
+  document.getElementById("tbUnk").textContent = t.tbUnk;
+  document.getElementById("tbTv").textContent = t.tbTv;
+  document.getElementById("tbBike").textContent = t.tbBike;
+  document.getElementById("tbHorn").textContent = t.tbHorn;
+  document.getElementById("tbSiren").textContent = t.tbSiren;
+  const micBtn = document.getElementById("tbMic");
+  micBtn.textContent = S.realMicOn ? t.tbMicOn : t.tbMicOff;
+  micBtn.classList.toggle("live-on", S.realMicOn);
+  document.getElementById("btnPinch").textContent = t.pinch;
+  document.getElementById("btnBack").textContent = t.back;
+  document.getElementById("btnDex").textContent = t.dexBtn;
+  document.getElementById("noteBox").innerHTML = t.note;
+  document.getElementById("btnEN").classList.toggle("active", S.lang === "en");
+  document.getElementById("btnKR").classList.toggle("active", S.lang === "kr");
 
-  vp.classList.remove("mode-danger", "mode-amber");
+  // Top Bar
+  const dotCls = S.screen === "alert" && S.activeEvent.cls === "coral" ? "urgent" : (S.screen === "alert" && S.activeEvent.cls === "amber" ? "warn" : "");
+  const rightPill = S.mode === "outdoor"
+    ? `<span class="pill amber">${S.lang === "kr" ? "🚶 야외 보행" : "🚶 Outdoor"}</span>`
+    : `<span class="pill sky">${S.lang === "kr" ? "🏠 실내 세션" : "🏠 Indoor"}</span>`;
+  const micPill = `<span class="pill">${S.lang === "kr" ? "v131 마이크 · RAM 전용" : "v131 Mic · RAM-Only"}</span>`;
 
-  if (screen === "radar") {
-    const cfg = {
-      listening: {
-        dot: "#5EEBD4", title: en ? "SoundVision · Listening" : "사운드비전 · 실시간 감지 중", pill: "LIVE RADAR · 30Hz",
-        badge: en ? "SPATIAL SCAN · ACTIVE" : "주변 소리 스캔 중", dir: en ? "All Clear" : "정상 대기",
-        cardCls: "", l1: en ? "Listening for Key Sounds Around You" : "주변 위험·생활 소리를 실시간 감지 중",
-        l2: en ? "Press any sound on the control pad to test live detection" : "오른쪽 조작판에서 자전거·사이렌·초인종 소리를 눌러 보세요",
-        l3: en ? "Adapts automatically: Street Trajectory Radar ↔ Home Room Alerts" : "상황에 맞게 야외 이동 경로 레이더 ↔ 실내 방 이름 알림 자동 전환",
-        b1: [en ? "🚴 Test Bike Pass" : "🚴 자전거 테스트", "replay_sound", ""],
-        b2: [en ? `Sound Dex (${dexItems.length})` : `소리 도감 (${dexItems.length})`, "open_dex", ""]
-      },
-      bike: {
-        dot: "#FBBF24", cls: "mode-amber", title: en ? "Moving Hazard · Bicycle" : "이동 위험 감지 · 자전거", pill: en ? "REAR-LEFT ↙" : "뒤쪽 왼쪽 ↙",
-        badge: en ? "TRAJECTORY TRACKING" : "이동 경로 추적 중", dir: en ? "Passing Left" : "왼쪽 추월 예상",
-        cardCls: "amber", l1: en ? "🚴 Bicycle Behind → Passing Left" : "🚴 자전거 뒤에서 접근 → 왼쪽 추월",
-        l2: en ? "Keep right · Moving fast along your left shoulder" : "오른쪽을 유지하세요 · 내 위치 왼쪽 뒤로 빠르게 접근",
-        l3: en ? "Live path relative to YOU ▲ · Auto-clears after passing" : "내 위치(YOU ▲) 기준 이동 경로 표시 · 통과 후 자동 복귀",
-        b1: [en ? "✓ Got It" : "✓ 확인 완료", "got_it", "amber"],
-        b2: [en ? "Replay Bike" : "다시 재생", "replay_sound", ""]
-      },
-      siren: {
-        dot: "#F75454", cls: "mode-danger", title: en ? "Emergency Siren Alert" : "긴급 사이렌 경고", pill: en ? "RIGHT → 90°" : "오른쪽 → 90°",
-        badge: en ? "DIRECTIONAL HAZARD" : "위험 방향 감지", dir: en ? "Check Right →" : "오른쪽 확인 →",
-        cardCls: "red", l1: en ? "🚨 Ambulance Siren · Approaching Right →" : "🚨 구급차 사이렌 · 오른쪽 접근 →",
-        l2: en ? "Stop at curb & look right before crossing" : "횡단보도에서 걸음을 멈추고 오른쪽을 확인하세요",
-        l3: en ? "High-contrast directional wedge · Cuts through ANC" : "고대비 방향 경고 표시 · 노이즈 캔슬링 착용 중에도 즉시 인지",
-        b1: [en ? "✓ Got It" : "✓ 확인 완료", "got_it", "red"],
-        b2: [en ? "Replay Siren" : "다시 재생", "replay_sound", ""]
-      },
-      doorbell: {
-        dot: "#5EEBD4", title: en ? "Home Alert · Doorbell" : "생활 알림 · 현관 초인종", pill: en ? "FRONT ENTRY" : "현관 · 실내",
-        badge: en ? "HOME WAVEFORM MODE" : "실내 방 이름 알림", dir: "780 / 620 Hz",
-        cardCls: "mint", l1: en ? "🔔 Doorbell · Front Entry" : "🔔 초인종 · 현관 초인종",
-        l2: en ? "Visitor at front door · Hands stay free" : "현관 방문객 알림 · 요리·독서 중 3초 카드 확인",
-        l3: en ? "Smart-home / Sound Bridge · <150 ms delivery" : "스마트홈·소리 브리지 연동 · 0.15초 내 전달",
-        b1: [en ? "✓ Got It" : "✓ 확인 완료", "got_it", ""],
-        b2: [en ? "Mute / False Alarm" : "오탐 · 5분 제외", "mute_5m", ""]
-      },
-      smoke: {
-        dot: "#F75454", cls: "mode-danger", title: en ? "Safety Alert · Kitchen" : "위험 알림 · 주방 화재경보", pill: en ? "URGENT · 3.1kHz" : "긴급 · 3.1kHz",
-        badge: en ? "SAFETY T3 PATTERN" : "화재경보 T3 패턴", dir: en ? "Kitchen" : "주방",
-        cardCls: "red", l1: en ? "⚠️ Smoke Alarm · Kitchen" : "⚠️ 화재경보 · 주방",
-        l2: en ? "Check the kitchen immediately · <150 ms wake" : "즉시 주방을 확인하세요 · 0.15초 내 긴급 점등",
-        l3: en ? "Non-speech T3 alarm detection · 0% conversation capture" : "비음성 화재경보 패턴 전용 감지 · 대화 녹음 0%",
-        b1: [en ? "✓ Got It" : "✓ 확인 완료", "got_it", "red"],
-        b2: [en ? "Sound Dex" : "소리 도감", "open_dex", ""]
-      },
-      unknown: {
-        dot: "#FA913D", cls: "mode-amber", title: en ? "New Sound Detected?" : "처음 듣는 알림음 감지", pill: en ? "NEW SOUND" : "새 알림음",
-        badge: en ? "ASK & LEARN DEX" : "우리 집 소리 도감", dir: "2.4 kHz · 3x",
-        cardCls: "amber", l1: en ? "❓ New 3x High Beep · Laundry Room" : "❓ 처음 듣는 3연속 알림음 · 세탁실",
-        l2: en ? "Select 'Name Sound' to teach your Home Sound Dex" : "[이름 등록]을 눌러 우리 집 소리 도감에 저장하세요",
-        l3: en ? "Recognized automatically next time & shareable with family" : "이름을 1회 등록하면 다음부터 자동 인식 및 가족 링크 공유",
-        b1: [en ? "Name Sound" : "이름 등록", "name_sound", "amber"],
-        b2: [en ? "Ignore" : "무시", "mute_5m", ""]
-      },
-      family: {
-        dot: "#5EEBD4", title: en ? "Home Alert · Family Call" : "생활 알림 · 가족 호출 벨", pill: en ? "LIVING ROOM" : "거실 · 실내",
-        badge: en ? "HOUSEHOLD CALL" : "가족 호출 벨", dir: en ? "Living Room" : "거실",
-        cardCls: "mint", l1: en ? "👋 Family Call Bell · Living Room" : "👋 가족 호출 벨 · 거실",
-        l2: en ? "Household call bell triggered in the living room" : "거실에서 가족 호출 벨이 울렸습니다",
-        l3: en ? "Non-speech chime only · 0% voice/name tracking" : "비음성 호출 벨 전용 · 대화 녹음 및 인물 식별 0%",
-        b1: [en ? "✓ Got It" : "✓ 확인 완료", "got_it", ""],
-        b2: [en ? "Sound Dex" : "소리 도감", "open_dex", ""]
+  document.getElementById("topBar").innerHTML = `
+    <div class="brand-row">
+      <span class="live-dot ${dotCls}"></span>
+      <span class="scr-title">${t.screens[S.screen]}</span>
+    </div>
+    <div class="top-pills">${micPill}${rightPill}</div>
+  `;
+
+  currentFocusables = [];
+  const body = document.getElementById("bodyArea");
+  const bottom = document.getElementById("bottomBar");
+
+  /* -------------------- 1. ACTIVE LISTENING HUB -------------------- */
+  if (S.screen === "listen") {
+    currentFocusables.push({
+      action: () => {
+        S.mode = (S.mode === "indoor" ? "outdoor" : "indoor");
+        playChimeSeq([680]);
+        render();
       }
-    }[activeEvent] || {};
+    });
+    currentFocusables.push({
+      action: () => triggerEvent(S.mode === "indoor" ? "doorbell" : "bikebell")
+    });
 
-    if (cfg.cls) vp.classList.add(cfg.cls);
-    hd.style.background = cfg.dot; hd.style.boxShadow = `0 0 10px ${cfg.dot}`;
-    ht.textContent = cfg.title; hp.textContent = cfg.pill;
-    st.innerHTML = `
-      <div class="radar-wrap">
-        <canvas id="radar-canvas" width="540" height="270"></canvas>
-        <div class="radar-badge" style="border-color:${cfg.dot};color:#FFF;">${cfg.badge}</div>
-        <div class="radar-dir-pill">${cfg.dir}</div>
+    const isOut = (S.mode === "outdoor");
+    body.innerHTML = `
+      <div class="card ${isOut ? "amber" : "sky"} ${S.focusIdx === 0 ? "focused" : ""}" onclick="focusAndRun(0)">
+        <div class="c-line1">
+          <span>${isOut ? (S.lang === "kr" ? "🚶 야외 보행 모드 (15분 활성 세션)" : "🚶 Outdoor Walk Session (15m Active)") : (S.lang === "kr" ? "🏠 실내 집안일·휴식 모드 (15분 세션)" : "🏠 Indoor Home Session (15m Active)")}</span>
+          <span class="pill">${S.lang === "kr" ? "핀치 전환 ⇄" : "Pinch ⇄"}</span>
+        </div>
+        <div class="c-line2">${
+          isOut
+            ? (S.lang === "kr" ? "고데시벨 감지: 자전거 벨 · 차량 경적 · 긴급 사이렌" : "High-dB cues: Bicycle Bell · Car Horn · Emergency Siren")
+            : (S.lang === "kr" ? `우리 집 도감 ${S.dex.filter(x => x.on).length}종 + 스마트홈 웹훅 동시 감지` : `Watching ${S.dex.filter(x => x.on).length} Home Dex Chimes + Smart-Home Webhooks`)
+        }</div>
+        ${renderSpectrumHTML(isOut ? "amber" : "")}
+        <div class="c-line3">${S.lang === "kr" ? `25ms 주파수 특징 RAM 즉시 폐기 · 오늘 TV 오탐 차단 ${S.filteredCount}건` : `25ms FFT slices discarded in RAM · ${S.filteredCount} TV false-chimes blocked today`}</div>
       </div>
-      <button class="f-card ${cfg.cardCls}" data-focusable="1" data-action="replay_sound" onclick="clickFocusAndPinch(0)">
-        <div class="l1"><span>${cfg.l1}</span></div>
-        <div class="l2">${cfg.l2}</div>
-        <div class="l3">${cfg.l3}</div>
-      </button>`;
-    bt.innerHTML = `
-      <button class="v-btn ${cfg.b1[2]}" data-focusable="1" data-action="${cfg.b1[1]}" onclick="clickFocusAndPinch(1)">${cfg.b1[0]}</button>
-      <button class="v-btn ${cfg.b2[2]}" data-focusable="1" data-action="${cfg.b2[1]}" onclick="clickFocusAndPinch(2)">${cfg.b2[0]}</button>`;
-    drawRadarCanvas(performance.now() * 0.001);
-  } else if (screen === "name_input") {
-    vp.classList.add("mode-amber"); hd.style.background = "#FA913D";
-    ht.textContent = en ? "Name New Sound" : "새 알림음 이름 등록"; hp.textContent = en ? "SOUND DEX" : "도감 등록";
-    const safeVal = draftLabel.replace(/"/g, "&quot;");
-    st.innerHTML = `
-      <input id="sinput" class="sys-box" data-focusable="1" data-action="edit_input" value="${safeVal}" oninput="draftLabel=this.value" onclick="focusIdx=0;applyFocusRing()" />
-      <button class="f-card amber" data-focusable="1" data-action="save_dex" onclick="clickFocusAndPinch(1)">
-        <div class="l1"><span style="color:#FFC078">${en ? "Save to My Home Sound Dex" : "우리 집 소리 도감에 저장"}</span></div>
-        <div class="l2" style="color:#FFF">${en ? "Pinch input above to cycle sample names, then Save" : "위 입력창을 눌러 추천 이름을 바꾸거나 직접 입력 후 저장"}</div>
-        <div class="l3">${en ? "Next time this 2.4 kHz 3x beep sounds, it shows automatically" : "다음부터 이 2.4kHz 3연속 알림음을 자동으로 알아봅니다"}</div>
-      </button>`;
-    bt.innerHTML = `
-      <button class="v-btn amber" data-focusable="1" data-action="save_dex" onclick="clickFocusAndPinch(2)">${en ? "✓ Save to Dex" : "✓ 도감에 저장"}</button>
-      <button class="v-btn" data-focusable="1" data-action="reset_listen" onclick="clickFocusAndPinch(3)">${en ? "‹ Cancel" : "‹ 취소"}</button>`;
-  } else if (screen === "dex") {
-    hd.style.background = "#4ADE80"; ht.textContent = en ? "My Home Sound Dex" : "우리 집 소리 도감";
-    hp.textContent = `${dexItems.length} ${en ? "Saved" : "개 등록"}`;
-    st.innerHTML = dexItems.slice(0, 3).map((d, i) => `
-      <button class="f-card" data-focusable="1" data-action="reset_listen" onclick="clickFocusAndPinch(${i})">
-        <div class="l1"><span>${d[lang]}</span><span style="color:#4ADE80;font-size:13.5px;">${d.tag}</span></div>
-        <div class="l2">${en ? d.roomEn : d.roomKr}</div>
-        <div class="l3">${en ? d.descEn : d.descKr}</div>
-      </button>`).join("");
-    bt.innerHTML = `
-      <button class="v-btn" data-focusable="1" data-action="reset_listen" onclick="clickFocusAndPinch(3)">${en ? "‹ Back to Radar" : "‹ 레이더로 복귀"}</button>
-      <button class="v-btn" data-focusable="1" data-action="share_pack" onclick="clickFocusAndPinch(4)">${en ? "Share Family Link" : "가족 링크 공유"}</button>`;
+
+      <div class="card ${S.focusIdx === 1 ? "focused" : ""}" onclick="focusAndRun(1)">
+        <div class="c-line1">
+          <span>${S.lang === "kr" ? "최근 감지 & 편의 알림 고지" : "Quick Test & Convenience Scope"}</span>
+          <span style="color:var(--cyan);font-size:13px">${S.lang === "kr" ? "핀치해 테스트 →" : "Pinch to test →"}</span>
+        </div>
+        <div class="c-line3">${S.lang === "kr" ? "음성 받아쓰기·원본 녹음 저장 없음 · 보조 편의 알림용(공인 안전경보기 대체 아님)" : "No speech transcription or audio saved · Secondary awareness aid (not a certified safety alarm)"}</div>
+      </div>
+    `;
+
+    const b0 = currentFocusables.length;
+    currentFocusables.push({ action: () => goScreen("dex", 0) });
+    const b1 = currentFocusables.length;
+    currentFocusables.push({ action: () => triggerEvent("unknown") });
+    bottom.innerHTML = `
+      <button class="btn-glass ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">📚 ${S.lang === "kr" ? `소리 도감 (${S.dex.length})` : `Sound Dex (${S.dex.length})`}</button>
+      <button class="btn-glass primary ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">✨ ${S.lang === "kr" ? "새 소리 학습" : "Teach New Sound"}</button>
+    `;
   }
-  applyFocusRing();
+
+  /* -------------------- 2. 3-SECOND SOUND ALERT CARD -------------------- */
+  else if (S.screen === "alert") {
+    const ev = S.activeEvent;
+    const isUnknown = (ev.id === "unknown");
+    const specCls = ev.cls === "coral" ? "coral" : (ev.cls === "amber" ? "amber" : "");
+
+    body.innerHTML = `
+      <div class="card ${ev.cls}">
+        <div class="alert-hero">
+          <div class="alert-icon-box">${ev.icon}</div>
+          <div style="flex:1;min-width:0">
+            <div class="alert-big-title">${S.lang === "kr" ? ev.titleKr : ev.titleEn}</div>
+            <div class="alert-room">${S.lang === "kr" ? ev.roomKr : ev.roomEn}</div>
+          </div>
+        </div>
+        ${renderSpectrumHTML(specCls)}
+        <div class="meter-row">
+          <span class="meter-lbl">${S.lang === "kr" ? "음량 강도" : "Loudness"}</span>
+          <div class="meter-track"><div class="meter-fill" style="width:${ev.dbPct}%"></div></div>
+          <span class="meter-lbl" style="color:#FFFFFF">${ev.dbPct}%</span>
+        </div>
+        <div class="c-line3">${S.lang === "kr" ? ev.subKr : ev.subEn}</div>
+      </div>
+      <div class="timer-strip ${S.pausedByInput ? "paused" : ""}" id="timerStrip"></div>
+    `;
+    updateTimerLabel();
+
+    if (isUnknown) {
+      currentFocusables.push({ action: () => goScreen("teach", 0) });
+      currentFocusables.push({ action: () => { showToast(S.lang === "kr" ? "해당 반복음을 무시했습니다" : "Ignored unknown chime"); goScreen("listen", 0); } });
+      bottom.innerHTML = `
+        <button class="btn-glass primary ${S.focusIdx === 0 ? "focused" : ""}" onclick="focusAndRun(0)">✨ ${S.lang === "kr" ? "이름 등록하기" : "Teach Name"}</button>
+        <button class="btn-glass ${S.focusIdx === 1 ? "focused" : ""}" onclick="focusAndRun(1)">✕ ${S.lang === "kr" ? "무시" : "Ignore"}</button>
+      `;
+    } else {
+      currentFocusables.push({ action: () => { showToast(S.lang === "kr" ? "✓ 알림 확인 완료" : "✓ Alert confirmed"); goScreen("listen", 0); } });
+      currentFocusables.push({ action: () => { S.filteredCount += 1; showToast(S.lang === "kr" ? "🔇 오탐으로 5분간 제외했습니다" : "🔇 Marked false alarm — muted for 5 min", true); goScreen("listen", 0); } });
+      bottom.innerHTML = `
+        <button class="btn-glass primary ${S.focusIdx === 0 ? "focused" : ""}" onclick="focusAndRun(0)">✓ ${S.lang === "kr" ? "확인" : "Got It"}</button>
+        <button class="btn-glass ${S.focusIdx === 1 ? "focused" : ""}" onclick="focusAndRun(1)">🔇 ${S.lang === "kr" ? "오탐 · 5분 제외" : "Mute 5m (False)"}</button>
+      `;
+    }
+  }
+
+  /* -------------------- 3. TEACH NEW HOUSEHOLD SOUND -------------------- */
+  else if (S.screen === "teach") {
+    const names = [
+      { icon: "🧺", en: "Dryer Done", kr: "건조기 완료" },
+      { icon: "💧", en: "Water Purifier", kr: "정수기 알림" },
+      { icon: "🍲", en: "Rice Cooker", kr: "전기밥솥 완료" }
+    ];
+    const rooms = [
+      { en: "Laundry", kr: "세탁실" },
+      { en: "Kitchen", kr: "주방" },
+      { en: "Front Entry", kr: "현관" }
+    ];
+    const nChips = names.map((n, i) => {
+      const idx = currentFocusables.length;
+      currentFocusables.push({ action: () => { S.teachNameIdx = i; playChimeSeq([720]); render(); } });
+      return `<button class="chip ${S.teachNameIdx === i ? "active" : ""} ${S.focusIdx === idx ? "focused" : ""}" onclick="focusAndRun(${idx})">${n.icon} ${S.lang === "kr" ? n.kr : n.en}</button>`;
+    }).join("");
+    const rChips = rooms.map((r, i) => {
+      const idx = currentFocusables.length;
+      currentFocusables.push({ action: () => { S.teachRoomIdx = i; playChimeSeq([780]); render(); } });
+      return `<button class="chip ${S.teachRoomIdx === i ? "active" : ""} ${S.focusIdx === idx ? "focused" : ""}" onclick="focusAndRun(${idx})">📍 ${S.lang === "kr" ? r.kr : r.en}</button>`;
+    }).join("");
+
+    body.innerHTML = `
+      <div class="card amber">
+        <div class="c-line1"><span>${S.lang === "kr" ? "1. 이 알림음의 이름은?" : "1. Name This Chime (2.4 kHz · 3x)"}</span><span class="pill amber">&lt;2 KB Vector</span></div>
+        <div class="chip-row">${nChips}</div>
+      </div>
+      <div class="card">
+        <div class="c-line1"><span>${S.lang === "kr" ? "2. 어느 방에 있는 기기인가요?" : "2. Assign Room Label"}</span></div>
+        <div class="chip-row">${rChips}</div>
+        <div class="c-line3">${S.lang === "kr" ? "암호화된(AES-256) 리듬 벡터만 저장 — 원본 오디오는 저장하지 않습니다" : "Stores AES-256 rhythm signature only — no raw audio retained"}</div>
+      </div>
+    `;
+
+    const b0 = currentFocusables.length;
+    currentFocusables.push({
+      action: () => {
+        const chosenN = names[S.teachNameIdx], chosenR = rooms[S.teachRoomIdx];
+        if (!S.dex.some(d => d.en === chosenN.en)) {
+          S.dex.unshift({ id: "custom_" + Date.now(), icon: chosenN.icon, en: chosenN.en, kr: chosenN.kr, roomEn: chosenR.en, roomKr: chosenR.kr, on: true });
+        }
+        playChimeSeq([587, 880]);
+        showToast(S.lang === "kr" ? `✓ '${chosenN.kr} · ${chosenR.kr}' 도감 저장 완료!` : `✓ Saved '${chosenN.en} · ${chosenR.en}' to Sound Dex!`);
+        goScreen("dex", 0);
+      }
+    });
+    const b1 = currentFocusables.length;
+    currentFocusables.push({ action: () => goScreen("listen", 0) });
+    bottom.innerHTML = `
+      <button class="btn-glass primary ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">✓ ${S.lang === "kr" ? "도감에 저장" : "Save to Dex"}</button>
+      <button class="btn-glass ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">↩ ${S.lang === "kr" ? "취소" : "Cancel"}</button>
+    `;
+  }
+
+  /* -------------------- 4. HOME SOUND DEX & 1-LINK FAMILY SHARE -------------------- */
+  else if (S.screen === "dex") {
+    const items = S.dex.slice(0, 6);
+    const gridHtml = items.map((d, i) => {
+      currentFocusables.push({
+        action: () => {
+          d.on = !d.on;
+          playChimeSeq([d.on ? 740 : 420]);
+          render();
+        }
+      });
+      return `
+        <div class="dex-item ${d.on ? "" : "muted"} ${S.focusIdx === i ? "focused" : ""}" onclick="focusAndRun(${i})">
+          <div class="dex-ico">${d.icon}</div>
+          <div style="min-width:0">
+            <div class="dex-name">${S.lang === "kr" ? d.kr : d.en}</div>
+            <div class="dex-sub">${S.lang === "kr" ? d.roomKr : d.roomEn} · ${d.on ? "ON" : "OFF"}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+    body.innerHTML = `<div class="dex-grid">${gridHtml}</div>`;
+
+    const b0 = currentFocusables.length;
+    currentFocusables.push({
+      action: () => {
+        playChimeSeq([660, 880]);
+        showToast(S.lang === "kr" ? "🔗 가족 공유 링크 복사됨 (리듬 벡터 팩 · 90일 자동 만료)" : "🔗 Family Share Link copied (rhythm pack · 90-day expiry)");
+      }
+    });
+    const b1 = currentFocusables.length;
+    currentFocusables.push({ action: () => goScreen("listen", 0) });
+    bottom.innerHTML = `
+      <button class="btn-glass primary ${S.focusIdx === b0 ? "focused" : ""}" onclick="focusAndRun(${b0})">🔗 ${S.lang === "kr" ? "가족 1링크 공유" : "Share Family Link"}</button>
+      <button class="btn-glass ${S.focusIdx === b1 ? "focused" : ""}" onclick="focusAndRun(${b1})">↩ ${S.lang === "kr" ? "감지 화면" : "Back to Active"}</button>
+    `;
+  }
+
+  if (S.focusIdx >= currentFocusables.length) S.focusIdx = 0;
 }
+
+function focusAndRun(idx) {
+  if (stateLocked) return;
+  if (S.screen === "alert" && !S.pausedByInput) { S.pausedByInput = true; updateTimerLabel(); }
+  S.focusIdx = idx;
+  const item = currentFocusables[idx];
+  if (item && item.action) item.action();
+}
+
+function handleInput(key) {
+  if (stateLocked) return;
+  if (S.screen === "alert" && !S.pausedByInput && key !== "Escape") {
+    S.pausedByInput = true;
+    updateTimerLabel();
+  }
+  if (key === "Escape") {
+    if (S.screen !== "listen") goScreen("listen", 0);
+    return;
+  }
+  const n = currentFocusables.length;
+  if (!n) return;
+  if (key === "Enter" || key === " ") { focusAndRun(S.focusIdx); return; }
+  if (key === "ArrowDown" || key === "ArrowRight") S.focusIdx = (S.focusIdx + 1) % n;
+  else if (key === "ArrowUp" || key === "ArrowLeft") S.focusIdx = (S.focusIdx - 1 + n) % n;
+  playChimeSeq([460]);
+  render();
+}
+
+function setLang(lg) { S.lang = lg; render(); }
 
 window.addEventListener("keydown", (e) => {
-  const inInput = document.activeElement && document.activeElement.id === "sinput";
-  if (e.key === "ArrowUp") { e.preventDefault(); dpadMove("up"); }
-  else if (e.key === "ArrowDown") { e.preventDefault(); dpadMove("down"); }
-  else if (e.key === "ArrowLeft" && !inInput) { e.preventDefault(); dpadMove("left"); }
-  else if (e.key === "ArrowRight" && !inInput) { e.preventDefault(); dpadMove("right"); }
-  else if (e.key === "Escape" || (e.key === "Backspace" && !inInput)) { e.preventDefault(); dpadBack(); }
-  else if ((e.key === "Enter" || e.key === " ") && !inInput) { e.preventDefault(); triggerPinch(); }
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", "Escape", " "].includes(e.key)) {
+    e.preventDefault();
+    handleInput(e.key);
+  }
 });
 
-// 30 FPS Live Radar Animation Loop
-let lastT = performance.now();
-function tick(now) {
-  requestAnimationFrame(tick);
-  const dt = Math.min(0.1, (now - lastT) / 1000);
-  if (dt < 0.030) return;
-  lastT = now;
-  if (activeEvent === "bike" || activeEvent === "siren") {
-    eventProgress = (eventProgress + dt * 0.34) % 1.0;
+// Gentle live 16-band animation (uses real micAnalyser if enabled, else calm idle FFT wave)
+function animateSpectrum() {
+  const wrap = document.getElementById("specWrap");
+  if (wrap && !document.body.classList.contains("capture-only")) {
+    const bars = wrap.children;
+    if (S.realMicOn && micAnalyser) {
+      const data = new Uint8Array(micAnalyser.frequencyBinCount);
+      micAnalyser.getByteFrequencyData(data);
+      for (let i = 0; i < bars.length; i++) {
+        const val = Math.max(12, Math.round((data[i] / 255) * 100));
+        bars[i].style.height = val + "%";
+      }
+    } else if (S.screen === "listen") {
+      const t = performance.now() * 0.004;
+      for (let i = 0; i < bars.length; i++) {
+        const val = Math.round(18 + 16 * Math.sin(t + i * 0.55) + 10 * Math.cos(t * 1.4 - i * 0.3));
+        bars[i].style.height = Math.max(10, val) + "%";
+      }
+    }
   }
-  if (screen === "radar") drawRadarCanvas(now * 0.001);
+  animId = requestAnimationFrame(animateSpectrum);
 }
 
-render();
-requestAnimationFrame(tick);
+(function boot() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("capture") === "1") document.body.classList.add("capture-only");
+  if (q.get("lang") === "kr" || q.get("lang") === "en") S.lang = q.get("lang");
+  const ev = q.get("event");
+  const sc = q.get("screen");
+  if (ev && EVENTS[ev]) {
+    triggerEvent(ev, true);
+  } else if (sc && I18N.en.screens[sc]) {
+    S.screen = sc;
+    render();
+  } else {
+    render();
+  }
+  if (!document.body.classList.contains("capture-only")) animateSpectrum();
+})();
 </script>
 </body>
 </html>
