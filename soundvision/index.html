@@ -370,7 +370,7 @@
       <div class="sec-lbl" id="lblIndoor">Indoor Home Chimes (Simulated Events)</div>
       <div class="trig-grid">
         <button class="trig-btn" onclick="triggerEvent('doorbell')" id="tbDoor">🔔 Doorbell · Front Entry</button>
-        <button class="trig-btn" onclick="triggerEvent('airfryer')" id="tbAir">🍳 Air Fryer · Kitchen</button>
+        <button class="trig-btn" onclick="triggerEvent('airfryer')" id="tbAir">🧺 Washer Done · Laundry</button>
         <button class="trig-btn warn" onclick="triggerEvent('unknown')" id="tbUnk">✨ Unknown 3-Beep → Teach</button>
         <button class="trig-btn" onclick="triggerNoiseFilter()" id="tbTv">📺 TV Chime (Filtered!)</button>
       </div>
@@ -432,7 +432,7 @@ const I18N = {
     lblOutdoor: "Outdoor Loud Street Alerts (Glasses Mic)",
     lblCtrl: "Temple Touchpad / Neural Band (6 Inputs)",
     tbDoor: "🔔 Doorbell · Front Entry",
-    tbAir: "🍳 Air Fryer · Kitchen",
+    tbAir: "🧺 Washer Done · Laundry",
     tbUnk: "✨ Unknown 3-Beep → Teach",
     tbTv: "📺 TV Chime (Filtered!)",
     tbBike: "🔔 Bicycle Bell · Loud",
@@ -458,7 +458,7 @@ const I18N = {
     lblOutdoor: "야외 큰 경고음 (안경 마이크)",
     lblCtrl: "안경테 터치패드 / 뉴럴 밴드 (6조작)",
     tbDoor: "🔔 현관 초인종 · 현관",
-    tbAir: "🍳 에어프라이어 · 주방",
+    tbAir: "🧺 세탁기 완료 · 세탁실",
     tbUnk: "✨ 미등록 3연속음 → 등록",
     tbTv: "📺 TV 소리 (오탐 차단!)",
     tbBike: "🔔 자전거 벨 · 근접 고음",
@@ -490,11 +490,11 @@ const EVENTS = {
     tone: [659.25, 523.25]
   },
   airfryer: {
-    id: "airfryer", mode: "indoor", cls: "", icon: "🍳",
-    titleEn: "Air Fryer Done", titleKr: "에어프라이어 완료",
-    roomEn: "Kitchen · 3-Beep Chime (2.4 kHz)", roomKr: "주방 · 3연속 알림음 (2.4 kHz)",
-    subEn: "Hands-free cue while washing or prepping · 76 dB",
-    subKr: "요리·설거지 중 폰을 보지 않고 즉시 확인 · 76 dB",
+    id: "airfryer", mode: "indoor", cls: "", icon: "🧺",
+    titleEn: "Washer Cycle Done", titleKr: "세탁기 완료",
+    roomEn: "Laundry Room · 3-Beep Chime (2.4 kHz)", roomKr: "세탁실 · 3연속 알림음 (2.4 kHz)",
+    subEn: "Room-labeled alert while resting or working in headphones · 76 dB",
+    subKr: "휴식·재택근무 중 휴대폰을 보지 않고 즉시 확인 · 76 dB",
     dbPct: 72, bands: [15,18,22,26,34,42,58,86,95,88,60,36,24,18,15,12],
     tone: [2400, 2400, 2400]
   },
@@ -550,11 +550,11 @@ const S = {
   teachRoomIdx: 0,
   dex: [
     { id: "doorbell", icon: "🔔", en: "Doorbell", kr: "현관 초인종", roomEn: "Front Entry", roomKr: "현관", on: true },
-    { id: "airfryer", icon: "🍳", en: "Air Fryer", kr: "에어프라이어", roomEn: "Kitchen", roomKr: "주방", on: true },
     { id: "washer", icon: "🧺", en: "Washer Chime", kr: "세탁기 완료", roomEn: "Laundry", roomKr: "세탁실", on: true },
     { id: "intercom", icon: "🏢", en: "Apt Intercom", kr: "아파트 인터폰", roomEn: "Living Room", roomKr: "거실", on: true },
-    { id: "kettle", icon: "🫖", en: "Electric Kettle", kr: "전기포트 완료", roomEn: "Kitchen", roomKr: "주방", on: true },
-    { id: "family", icon: "🛎", en: "Family Call Bell", kr: "가족 호출 벨", roomEn: "Bedroom", roomKr: "안방", on: true }
+    { id: "dryer", icon: "🌀", en: "Dryer Chime", kr: "건조기 완료", roomEn: "Laundry", roomKr: "세탁실", on: true },
+    { id: "vac", icon: "🤖", en: "Robot Vacuum", kr: "로봇청소기", roomEn: "Living Room", roomKr: "거실", on: true },
+    { id: "family", icon: "🛎", en: "Door Chime", kr: "방문 알림 벨", roomEn: "Study", roomKr: "서재", on: true }
   ]
 };
 
@@ -846,7 +846,7 @@ function render() {
     ];
     const rooms = [
       { en: "Laundry", kr: "세탁실" },
-      { en: "Kitchen", kr: "주방" },
+      { en: "Study", kr: "서재" },
       { en: "Front Entry", kr: "현관" }
     ];
     const nChips = names.map((n, i) => {
