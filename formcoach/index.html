@@ -2809,9 +2809,11 @@ function updateFlowUI() {
     hpill.textContent = en ? "Session Clear!" : "루틴 완료!";
     document.getElementById("m-icon").textContent = "🏆";
     document.getElementById("m-title").textContent = en ? "Body Level XP Earned!" : "부위 레벨 경험치 획득!";
+    const compSec = Math.max(0, Math.round(sessionActiveSec || 0));
+    const compKcal = Math.max(0, sessionKcal || 0);
     document.getElementById("m-desc").innerHTML = en
-      ? `Active <b>+${Math.max(2, Math.floor(sessionActiveSec/60))}m ${String(Math.round((sessionActiveSec||174)%60)).padStart(2,"0")}s</b> · Est. <b>+${Math.max(25.5, sessionKcal).toFixed(1)} kcal</b> · <b>+40 XP</b><br/>Body-part levels and daily rep log updated on device.`
-      : `활동 시간 <b>+${Math.max(2, Math.floor(sessionActiveSec/60))}분 ${String(Math.round((sessionActiveSec||174)%60)).padStart(2,"0")}초</b> · 추정 <b>+${Math.max(25.5, sessionKcal).toFixed(1)} kcal</b> · <b>+40 XP</b><br/>부위별 레벨과 날짜별 로그에 자동 반영되었습니다.`;
+      ? `Active <b>+${Math.floor(compSec/60)}m ${String(compSec%60).padStart(2,"0")}s</b> · Est. <b>+${compKcal.toFixed(1)} kcal</b> · <b>+40 XP</b><br/>Body-part levels and guided session log updated on device.`
+      : `활동 시간 <b>+${Math.floor(compSec/60)}분 ${String(compSec%60).padStart(2,"0")}초</b> · 추정 <b>+${compKcal.toFixed(1)} kcal</b> · <b>+40 XP</b><br/>부위별 레벨과 날짜별 운동 로그에 반영되었습니다.`;
     document.getElementById("m-badge").textContent = en ? `Streak Shield Ready · Body Lv.${localProf.totalLv}` : `스트릭 실드 충전 · 부위 Lv.${localProf.totalLv}`;
     btns.innerHTML = `<button class="v-btn primary" tabindex="0" onclick="window.openWeeklyLevels('summary')">${en ? "View Body Levels ›" : "부위 레벨 보기 ›"}</button><button class="v-btn" tabindex="0" onclick="window.openHome()">${en ? "Home" : "홈"}</button>`;
   }
