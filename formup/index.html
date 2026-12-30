@@ -585,7 +585,7 @@
       <div class="ab-ticks"></div>
     </div>
     <span class="ab-right">
-      <span id="ab-val">165/500 kcal</span>
+      <span id="ab-val">165/250 kcal</span>
       <span class="ab-pct-pill" id="ab-pct">33%</span>
       <span class="ab-wk-pips" id="ab-wk-pips" title="Weekly 7 Burgers">
         <span class="ab-pip done"></span><span class="ab-pip done"></span><span class="ab-pip done"></span><span class="ab-pip done"></span><span class="ab-pip today"></span><span class="ab-pip"></span><span class="ab-pip"></span>
@@ -1824,9 +1824,9 @@ function renderWeeklyLevels() {
   if (recordTab === "summary") {
     const sortedMoves = [...today.moves].sort((a, b) => b.reps - a.reps);
     const bKcal = Number(today.kcal.toFixed(1));
-    const bCleared = Math.floor(bKcal / 500);
-    const bRem = Number((bKcal % 500).toFixed(1));
-    const bPct = Math.min(100, Math.round((bRem / 500) * 100));
+    const bCleared = Math.floor(bKcal / 250);
+    const bRem = Number((bKcal % 250).toFixed(1));
+    const bPct = Math.min(100, Math.round((bRem / 250) * 100));
     bodyEl.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px;">
         <span style="font-size:11.6px;font-weight:900;color:#FDE047;letter-spacing:-0.1px;">
@@ -1864,7 +1864,7 @@ function renderWeeklyLevels() {
             </div>
             <div style="display:flex;align-items:baseline;justify-content:space-between;gap:4px;">
               <span style="font-size:15px;font-weight:900;color:#FFF;font-variant-numeric:tabular-nums;line-height:1.05;" id="burger-sub-txt">
-                ${bRem.toFixed(0)}<small style="font-size:10.6px;font-weight:800;color:#FDBA74;"> / 500 kcal</small>${bCleared > 0 ? ` <small style="color:#4ADE80;font-size:10px;">(×${bCleared})</small>` : ""}
+                ${bRem.toFixed(0)}<small style="font-size:10.6px;font-weight:800;color:#FDBA74;"> / 250 kcal</small>${bCleared > 0 ? ` <small style="color:#4ADE80;font-size:10px;">(×${bCleared})</small>` : ""}
               </span>
             </div>
             <div class="burger-gauge-track">
@@ -2009,7 +2009,7 @@ function renderWeeklyLevels() {
     : "※ 소비 칼로리는 활동 시간·부하 기반 추정치이며, 모든 운동 로그는 기기 로컬에만 저장됩니다";
 }
 
-// ==================== CALORIE 500 kcal BURGER BLASTER (ARCADE IMPACT JUICE) ====================
+// ==================== CALORIE 250 kcal CLASSIC BURGER BLASTER (ARCADE IMPACT JUICE) ====================
 let burgerShake = 0;
 let burgerFlash = 0;
 let burgerShockwaves = [];
@@ -2101,8 +2101,8 @@ function updateAlwaysBurgerBar() {
   const en = demoLang === "en";
   const baseK = typeof localProf.todayKcal === "number" ? localProf.todayKcal : 0;
   const k = Math.max(0, baseK + demoPreviewBonusKcal);
-  const rem = k % 500;
-  const pct = Math.min(100, Math.round((rem / 500) * 100));
+  const rem = k % 250;
+  const pct = Math.min(100, Math.round((rem / 250) * 100));
   const lbl = document.getElementById("ab-lbl");
   const fill = document.getElementById("ab-fill");
   const val = document.getElementById("ab-val");
@@ -2111,7 +2111,7 @@ function updateAlwaysBurgerBar() {
     ? (en ? "FX Preview" : "연출 미리보기")
     : (en ? "Today's Burn" : "오늘 연소");
   if (fill) fill.style.width = `${Math.max(k > 0 ? 5 : 0, pct)}%`;
-  if (val) val.textContent = `${rem.toFixed(0)}/500 kcal`;
+  if (val) val.textContent = `${rem.toFixed(0)}/250 kcal`;
   if (pctEl) pctEl.textContent = `${pct}%`;
   const wkIco = document.getElementById("wk7-today-ico");
   if (wkIco) wkIco.innerHTML = renderMiniBurgerSvg("today", pct, "f");
@@ -2122,7 +2122,7 @@ function updateAlwaysBurgerBar() {
 window.triggerBurgerBlast = function(addKcal = 45, isPreview = true) {
   const baseK = typeof localProf.todayKcal === "number" ? localProf.todayKcal : 0;
   const prevTotal = baseK + demoPreviewBonusKcal;
-  const prevCleared = Math.floor(prevTotal / 500);
+  const prevCleared = Math.floor(prevTotal / 250);
   if (isPreview) {
     // Visual showcase FX ONLY — does NOT alter saved real workout logs!
     demoPreviewBonusKcal += addKcal;
@@ -2132,12 +2132,12 @@ window.triggerBurgerBlast = function(addKcal = 45, isPreview = true) {
       updateAlwaysBurgerBar();
       const kEl2 = document.getElementById("burger-kcal-num");
       if (kEl2) kEl2.innerHTML = fmtKcalRich(typeof localProf.todayKcal === "number" ? localProf.todayKcal : 0);
-      const rem2 = (typeof localProf.todayKcal === "number" ? localProf.todayKcal : 0) % 500;
-      const p2 = Math.min(100, Math.round((rem2 / 500) * 100));
+      const rem2 = (typeof localProf.todayKcal === "number" ? localProf.todayKcal : 0) % 250;
+      const p2 = Math.min(100, Math.round((rem2 / 250) * 100));
       const pTag2 = document.getElementById("burger-pct-tag");
       if (pTag2) pTag2.textContent = `${p2}%`;
       const sTxt2 = document.getElementById("burger-sub-txt");
-      if (sTxt2) sTxt2.innerHTML = `${rem2.toFixed(0)}<small style="font-size:10.6px;font-weight:800;color:#FDBA74;"> / 500 kcal</small>`;
+      if (sTxt2) sTxt2.innerHTML = `${rem2.toFixed(0)}<small style="font-size:10.6px;font-weight:800;color:#FDBA74;"> / 250 kcal</small>`;
       const bFg2 = document.getElementById("burger-bar-fg");
       if (bFg2) bFg2.style.width = `${p2}%`;
     }, 2600);
@@ -2146,10 +2146,10 @@ window.triggerBurgerBlast = function(addKcal = 45, isPreview = true) {
     saveLocalProfile();
   }
   const curTotal = (typeof localProf.todayKcal === "number" ? localProf.todayKcal : 0) + demoPreviewBonusKcal;
-  const curCleared = Math.floor(curTotal / 500);
+  const curCleared = Math.floor(curTotal / 250);
   const mega = curCleared > prevCleared;
-  const rem = curTotal % 500;
-  const pct = mega ? 1.0 : Math.min(0.98, rem / 500);
+  const rem = curTotal % 250;
+  const pct = mega ? 1.0 : Math.min(0.98, rem / 250);
   const bx = 350 - pct * 210; // exact jagged blast edge X on 512x192 canvas
   const by = 96;
 
@@ -2182,7 +2182,7 @@ window.triggerBurgerBlast = function(addKcal = 45, isPreview = true) {
     x: Math.min(436, Math.max(352, bx + 92)),
     y: 66,
     txt: mega ? (en ? "BURGER CLEARED!" : "햄버거 완전 연소!") : (isPreview ? (en ? "FX PREVIEW!" : "연출 미리보기!") : `-${addKcal} kcal!`),
-    sub: isPreview ? (en ? "Log unchanged" : "실제 기록 미변경") : (mega ? "500 kcal CLEAR" : (en ? "CRISP BURN!" : "화력 업!")),
+    sub: isPreview ? (en ? "Log unchanged" : "실제 기록 미변경") : (mega ? "250 kcal CLEAR" : (en ? "CRISP BURN!" : "화력 업!")),
     col: mega ? "#4ADE80" : "#FEF08A",
     life: 1.15
   });
@@ -2193,10 +2193,10 @@ window.triggerBurgerBlast = function(addKcal = 45, isPreview = true) {
   const kEl = document.getElementById("burger-kcal-num");
   if (kEl) kEl.innerHTML = fmtKcalRich(curTotal);
   const pTag = document.getElementById("burger-pct-tag");
-  const showPct = Math.min(100, Math.round((rem / 500) * 100));
+  const showPct = Math.min(100, Math.round((rem / 250) * 100));
   if (pTag) pTag.textContent = isPreview ? `${showPct}% (FX)` : `${showPct}%`;
   const sTxt = document.getElementById("burger-sub-txt");
-  if (sTxt) sTxt.innerHTML = `${rem.toFixed(0)}<small style="font-size:10.6px;font-weight:800;color:#FDBA74;"> / 500 kcal</small>${curCleared > 0 ? ` <small style="color:#4ADE80;font-size:10px;">(×${curCleared})</small>` : ""}`;
+  if (sTxt) sTxt.innerHTML = `${rem.toFixed(0)}<small style="font-size:10.6px;font-weight:800;color:#FDBA74;"> / 250 kcal</small>${curCleared > 0 ? ` <small style="color:#4ADE80;font-size:10px;">(×${curCleared})</small>` : ""}`;
   const bFg = document.getElementById("burger-bar-fg");
   if (bFg) bFg.style.width = `${showPct}%`;
   updateAlwaysBurgerBar();
@@ -2333,8 +2333,8 @@ function drawBurgerBlastCanvas(dtSec = 0.033) {
 
   const baseK = typeof localProf.todayKcal === "number" ? localProf.todayKcal : 0;
   const kcal = Math.max(0, baseK + demoPreviewBonusKcal);
-  const rem = kcal % 500;
-  const burnRatio = Math.min(0.95, Math.max(0.06, rem / 500));
+  const rem = kcal % 250;
+  const burnRatio = Math.min(0.95, Math.max(0.06, rem / 250));
   const cx = 250, cy = 96;
   const blastX = (cx + 114) - burnRatio * 228;
   const tNow = performance.now() * 0.0065;
@@ -2518,12 +2518,12 @@ function drawBurgerBlastCanvas(dtSec = 0.033) {
     ctx.restore();
   }
 
-  // Crisp subtle "500 kcal" tag at bottom-left of stage
+  // Crisp subtle "250 kcal" tag at bottom-left of stage
   ctx.save();
   ctx.fillStyle = "rgba(254,240,138,0.58)";
   ctx.font = "800 12.5px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
   ctx.textAlign = "left";
-  ctx.fillText("1 BURGER = 500 kcal", 14, H - 10);
+  ctx.fillText("1 BURGER = 250 kcal", 14, H - 10);
   ctx.restore();
 
   ctx.restore();
