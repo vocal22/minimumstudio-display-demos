@@ -234,9 +234,55 @@
   .b-sub { font-size: 12.6px; font-weight: 700; color: #E2E8F0; display: flex; justify-content: space-between; gap: 6px; }
 
   /* Full-View Overlays inside 600x600 */
-  #home-overlay, #modal-overlay, #levels-overlay, #batting-overlay {
+  #home-overlay, #nudge-overlay, #modal-overlay, #levels-overlay, #batting-overlay {
     position: absolute; inset: 86px 20px 68px 20px; z-index: 12;
     display: none; flex-direction: column; justify-content: space-between;
+  }
+  #nudge-overlay {
+    background: linear-gradient(160deg, #131D36 0%, #091020 100%);
+    border-radius: 22px; border: 2.2px solid #C084FC; padding: 18px 20px;
+    align-items: center; justify-content: space-between; text-align: center;
+    box-shadow: inset 0 0 28px rgba(192,132,252,0.14);
+  }
+  .nudge-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 13px; border-radius: 99px;
+    background: rgba(192,132,252,0.20); border: 1.4px solid rgba(192,132,252,0.75);
+    color: #E9D5FF; font-size: 11.8px; font-weight: 900; letter-spacing: 0.35px;
+  }
+  .nudge-img-wrap {
+    width: 196px; height: 196px; border-radius: 22px; overflow: hidden;
+    border: 2.2px solid rgba(192,132,252,0.72); background: #0B1224;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.65), 0 0 24px rgba(192,132,252,0.22);
+  }
+  .nudge-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .nudge-title { font-size: 22px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.4px; line-height: 1.22; word-break: keep-all; }
+  .nudge-sub { font-size: 14px; font-weight: 700; color: #CBD5E1; line-height: 1.42; word-break: keep-all; max-width: 440px; }
+  .nudge-meta {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 99px;
+    background: rgba(52,211,153,0.14); border: 1.2px solid rgba(52,211,153,0.52);
+    color: #A7F3D0; font-size: 12px; font-weight: 800;
+  }
+  .home-nudge-btn {
+    position: absolute; right: 10px; top: 9px; pointer-events: auto; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 99px; font-family: inherit;
+    background: rgba(192,132,252,0.22); border: 1px solid rgba(192,132,252,0.72);
+    font-size: 9.8px; font-weight: 900; color: #F3E8FF;
+  }
+  .home-nudge-btn:hover { background: rgba(192,132,252,0.36); }
+  .step-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .step-pill {
+    padding: 5px 4px; border-radius: 9px; text-align: center; cursor: pointer; font-family: inherit;
+    background: rgba(255,255,255,0.05); border: 1.2px solid rgba(148,163,184,0.26);
+    color: #CBD5E1; font-size: 10.2px; font-weight: 800; line-height: 1.22;
+  }
+  .step-pill.active {
+    background: rgba(52,211,153,0.22); border-color: #34D399; color: #A7F3D0;
+    box-shadow: 0 0 10px rgba(52,211,153,0.22);
+  }
+  .exp-box {
+    background: rgba(251,191,36,0.08); border: 1.3px solid rgba(251,191,36,0.38);
+    border-radius: 12px; padding: 7px 10px; display: flex; flex-direction: column; gap: 5px;
   }
   /* 3D GAME LOBBY HOME MODE — Real Live 3D Trainer right on the Start Screen! */
   #display-viewport.home-mode .side-cues,
@@ -586,7 +632,7 @@
     </div>
     <span class="ab-right">
       <span id="ab-val">165/250 kcal</span>
-      <span class="ab-pct-pill" id="ab-pct">33%</span>
+      <span class="ab-pct-pill" id="ab-pct">66%</span>
       <span class="ab-wk-pips" id="ab-wk-pips" title="Weekly 7 Burgers">
         <span class="ab-pip done"></span><span class="ab-pip done"></span><span class="ab-pip done"></span><span class="ab-pip done"></span><span class="ab-pip today"></span><span class="ab-pip"></span><span class="ab-pip"></span>
       </span>
@@ -647,7 +693,8 @@
   <div id="home-overlay">
     <div class="home-hero-row">
       <div class="home-stage-spacer">
-        <span class="home-live-pill"><span class="home-live-dot"></span><span id="home-live-txt">3D LIVE COACH</span></span>
+        <span class="home-live-pill"><span class="home-live-dot"></span><span id="home-live-txt">STRETCH COACH</span></span>
+        <button class="home-nudge-btn" id="home-nudge-btn" onclick="window.openNudge()">↻ 3h Care</button>
       </div>
       <div class="home-hero-side">
         <div class="coach-bubble">
@@ -671,6 +718,19 @@
       </div>
     </div>
     <div class="h-grid" id="home-grid"></div>
+  </div>
+
+  <!-- STEP 1: Everyday 3-Hour Stretch Care Nudge Overlay -->
+  <div id="nudge-overlay">
+    <span class="nudge-pill" id="nudge-pill">↻ STEP 1 · 3-HR STRETCH CARE NUDGE</span>
+    <div class="nudge-img-wrap">
+      <img id="nudge-coach-img" src="./assets/stretch_coach_chair.jpg" onerror="this.onerror=null;this.src='https://vocal22.github.io/minimumstudio-display-demos/formup/assets/stretch_coach_chair.jpg';" alt="FormUp Stretch Coach"/>
+    </div>
+    <div>
+      <div class="nudge-title" id="nudge-title">3 Hours at Your Desk?</div>
+      <div class="nudge-sub" id="nudge-sub">Your Stretch Coach recommends a 3-min seated neck &amp; shoulder reset — no phone needed.</div>
+    </div>
+    <span class="nudge-meta" id="nudge-meta">0.55× Slow Demo → 8×3 Voice Sets · 100% Local</span>
   </div>
 
   <!-- Pure-Black Waveguide Workout Summary, Exercise/Date Log & Body-Part Levels Dashboard -->
@@ -707,7 +767,7 @@
     </div>
   </div>
   <div class="sp-desc">
-    <b>Meta Ray-Ban Display Ready:</b> Supports full <b>D-Pad / Temple Touchpad</b> navigation (<code>Arrow</code> keys + <code>Enter</code> + <code>Esc</code>) and auto-fits inside the official <b>Meta Ray-Ban Display Simulator</b> Chrome extension (pure black additive background).
+    <b>Meta Ray-Ban Display Ready:</b> Dark navy high-contrast waveguide layout · <b>100% offline local in v1</b> (camera &amp; mic OFF). Navigate with <b>3 simple controls</b>: <code>Arrows</code> + <code>Enter</code> (Select) + <code>Esc</code> (Back).
   </div>
 
   <div class="sound-bar">
@@ -720,26 +780,41 @@
   </div>
 
   <div>
-    <div class="sec-lbl"><span>Workouts &amp; Gamified Progress (v1 + v2 Preview):</span></div>
-    <div class="q-grid">
-      <button class="qbtn" style="border-color:#C084FC" data-cat="0">1. Office Neck &amp; Trap (8×3)</button>
-      <button class="qbtn" style="border-color:#34D399" data-cat="1">2. Yoga Flow &amp; Core (8×3)</button>
-      <button class="qbtn" style="border-color:#38BDF8" data-cat="2">3. Breath Meditation (6×3)</button>
-      <button class="qbtn" style="border-color:#FBBF24" data-cat="3">4. Gym Strength (10×3)</button>
-      <button class="qbtn" style="border-color:#FF7A1A" id="btn-levels">5. Body Levels &amp; Daily Log</button>
-      <button class="qbtn" style="border-color:#22D3EE" id="btn-batting">6. v2 Preview: Batting Timing</button>
+    <div class="sec-lbl"><span>4-Step Daily Loop (Matches Pitch Page 1 Diagram):</span></div>
+    <div class="step-strip">
+      <button class="step-pill active" id="stp-1" onclick="window.openNudge()">STEP 1<br/>3-Hr Nudge</button>
+      <button class="step-pill" id="stp-2" onclick="window.selectCategory(catIdx)">STEP 2<br/>0.55× Demo</button>
+      <button class="step-pill" id="stp-3" onclick="window.startMainWorkout()">STEP 3<br/>Voice Sets</button>
+      <button class="step-pill" id="stp-4" onclick="window.openWeeklyLevels('summary')">STEP 4<br/>250 kcal Log</button>
     </div>
   </div>
 
   <div>
-    <div class="sec-lbl"><span>Quick Jump Flow (Or use Arrow Keys + Enter + Esc):</span></div>
+    <div class="sec-lbl"><span>Core v1 Courses (Camera/Mic OFF · 100% Local):</span></div>
+    <div class="q-grid">
+      <button class="qbtn" style="border-color:#C084FC" id="btn-nudge">0. 3-Hr Care Nudge (Stretch)</button>
+      <button class="qbtn" style="border-color:#C084FC" data-cat="0">1. Office Neck &amp; Trap (8×3)</button>
+      <button class="qbtn" style="border-color:#34D399" data-cat="1">2. Yoga Flow &amp; Plank (8×3)</button>
+      <button class="qbtn" style="border-color:#38BDF8" data-cat="2">3. Breath Meditation (6×3)</button>
+      <button class="qbtn" style="border-color:#FBBF24" data-cat="3">4. Gym Strength (10×3)</button>
+      <button class="qbtn" style="border-color:#FF7A1A" id="btn-levels">5. Burger Burn &amp; Local Log</button>
+    </div>
+  </div>
+
+  <div class="exp-box">
+    <div class="sec-lbl" style="color:#FDE68A;margin-bottom:0;"><span>Page 7 Optional Expansion (Outside v1 · Non-AR Card):</span></div>
+    <button class="qbtn" style="border-color:#FBBF24;background:rgba(251,191,36,0.14);color:#FEF9C3;" id="btn-batting">⚾ Baseball One-Point Card (~78 mph / ~126 km/h)</button>
+  </div>
+
+  <div>
+    <div class="sec-lbl"><span>Quick Flow &amp; Motion Controls:</span></div>
     <div class="cam-row">
       <button class="cbtn active" id="jmp-home">Home</button>
-      <button class="cbtn" id="jmp-tut">1. Demo</button>
-      <button class="cbtn" id="jmp-succ">2. Clear</button>
-      <button class="cbtn" id="jmp-work">3. Workout</button>
+      <button class="cbtn" id="jmp-tut">0.55× Demo</button>
+      <button class="cbtn" id="jmp-work">Workout</button>
       <button class="cbtn" id="jmp-rep">+1 Rep</button>
-      <button class="cbtn" id="jmp-lv">Levels/Log</button>
+      <button class="cbtn" id="jmp-pose">Switch Move</button>
+      <button class="cbtn" id="jmp-lv">Log</button>
     </div>
   </div>
 
@@ -755,7 +830,7 @@
 
   <div class="upload-bar">
     <div style="font-size:11.3px;color:#E9D5FF;line-height:1.3;">
-      <b>3D Character:</b> Switch built-in rigs or load local <code>.glb/.fbx</code>
+      <b>3D Character:</b> Built-in rigs or load <code>.glb/.fbx</code>
     </div>
     <div style="display:flex;gap:5px;">
       <button class="lang-btn" id="skin-btn">Switch Rig</button>
@@ -780,7 +855,7 @@ const CATEGORIES = [
   {
     id: "office",
     themeMain: "#C084FC", themeHex: 0xC084FC,
-    title: "🟣 직장인 스트레칭",
+    title: "직장인 스트레칭",
     fullTitle: "직장인 목·어깨 뭉침 풀기",
     sub: "거북목·승모근 긴장 완화 (믹사모 Neck & Arm Stretch)",
     motions: [
@@ -820,7 +895,7 @@ const CATEGORIES = [
   {
     id: "yoga",
     themeMain: "#34D399", themeHex: 0x34D399,
-    title: "🟢 요가 플로우",
+    title: "요가 플로우",
     fullTitle: "요가 상체 확장 & 코어 플랭크",
     sub: "척추 정렬과 코어 버티기 (믹사모 Stretch & Plank)",
     motions: [
@@ -860,7 +935,7 @@ const CATEGORIES = [
   {
     id: "meditation",
     themeMain: "#38BDF8", themeHex: 0x38BDF8,
-    title: "🔵 호흡 명상 · 음악",
+    title: "호흡 명상 · 음악",
     fullTitle: "편안한 복식호흡 명상 (+힐링 사운드)",
     sub: "싱잉볼·앰비언트 음악과 함께 호흡 카운트 (믹사모 Seated Breath)",
     motions: [
@@ -887,7 +962,7 @@ const CATEGORIES = [
   {
     id: "gym",
     themeMain: "#FBBF24", themeHex: 0xFBBF24,
-    title: "🟠 헬스 근력 코칭",
+    title: "헬스 근력 코칭",
     fullTitle: "헬스 풀 스쿼트 & 전면 레이즈",
     sub: "하체·어깨 타겟 근력 운동 (믹사모 Air Squat & Front Raises)",
     motions: [
@@ -1110,18 +1185,19 @@ function stopStudioVoice() {
 
 async function preloadStudioClip(fullKey) {
   if (studioBufCache.has(fullKey)) return studioBufCache.get(fullKey);
-  try {
-    const ctx = ensureAudio();
-    const res = await fetch(`./audio/${fullKey}.mp3`);
-    if (!res.ok) return null;
-    const arr = await res.arrayBuffer();
-    if (!ctx) return null;
-    const buf = await ctx.decodeAudioData(arr);
-    studioBufCache.set(fullKey, buf);
-    return buf;
-  } catch (e) {
-    return null;
+  const ctx = ensureAudio();
+  if (!ctx) return null;
+  for (const url of [`./audio/${fullKey}.mp3`, `${GH_BASE}/audio/${fullKey}.mp3`]) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const arr = await res.arrayBuffer();
+      const buf = await ctx.decodeAudioData(arr);
+      studioBufCache.set(fullKey, buf);
+      return buf;
+    } catch (e) {}
   }
+  return null;
 }
 
 async function playStudioVoice(clipBase, interrupt = true) {
@@ -1588,10 +1664,11 @@ function formatMMSS(sec) {
 
 function renderSegBar(repNow, isTutorial) {
   const row = document.getElementById("seg-row");
+  const totalSegs = isTutorial ? 3 : targetReps();
   let html = "";
-  for (let i = 1; i <= 10; i++) {
+  for (let i = 1; i <= totalSegs; i++) {
     if (isTutorial) {
-      const active = ((tutRep - 1) % 10) + 1;
+      const active = ((tutRep - 1) % totalSegs) + 1;
       html += `<div class="seg ${i < active ? 'done' : (i === active ? 'curr' : '')}"></div>`;
     } else {
       html += `<div class="seg ${i < repNow ? 'done' : (i === repNow ? 'curr' : '')}"></div>`;
@@ -1708,15 +1785,31 @@ function fmtKcalRich(kcal) {
 }
 
 function recordCompletedRep() {
-  const mapKeys = [
-    ["off_0", "off_0"],
-    ["yog_0", "yog_0"],
-    ["off_0", "off_0"],
-    ["gym_0", "gym_1"]
+  const mapDefs = [
+    [
+      { key: "off_0", icon: "🟣", ko: "목·어깨 이완 스트레칭", en: "Neck & Trap Stretch" },
+      { key: "off_1", icon: "🟣", ko: "어깨·날개뼈 스트레칭", en: "Shoulder & Scapula" },
+    ],
+    [
+      { key: "yog_0", icon: "🧘", ko: "모닝 상체 요가 플로우", en: "Morning Yoga Flow" },
+      { key: "yog_1", icon: "🧘", ko: "요가 코어 플랭크",     en: "Yoga Core Plank" },
+    ],
+    [
+      { key: "med_0", icon: "🫧", ko: "좌식 복식호흡 명상",   en: "Seated Calm Breath" },
+    ],
+    [
+      { key: "gym_0", icon: "🏋️", ko: "풀 스쿼트",           en: "Full Air Squat" },
+      { key: "gym_1", icon: "💪", ko: "덤벨 숄더 레이즈",     en: "Front Shoulder Raises" },
+    ],
   ];
-  const mk = (mapKeys[catIdx] && mapKeys[catIdx][subMotionIdx]) || "gym_0";
-  const found = localProf.todayMoves.find(m => m.key === mk);
-  if (found) found.reps += 1;
+  const catDefs = mapDefs[catIdx] || mapDefs[3];
+  const def = catDefs[subMotionIdx % catDefs.length] || catDefs[0];
+  let found = localProf.todayMoves.find(m => m.key === def.key);
+  if (!found) {
+    found = { ...def, reps: 0 };
+    localProf.todayMoves.push(found);
+  }
+  found.reps += 1;
   sessionReps += 1;
   saveLocalProfile();
 }
@@ -1833,8 +1926,11 @@ function renderWeeklyLevels() {
           ★ ${en ? `${localProf.titleEn} · Load ${localProf.loadLv}` : `${localProf.titleKo} · 부하 ${localProf.loadLv}`}
         </span>
         <div style="display:flex;align-items:center;gap:5px;">
-          ${localProf.isSampleSeed ? `<button onclick="window.resetDemoSampleToZero()" style="cursor:pointer;font-size:9.8px;font-weight:900;color:#FDE68A;background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.55);padding:1.5px 7px;border-radius:99px;">${en ? "Sample Data · Reset 0" : "샘플 데이터 · 0 초기화"}</button>` : `<span style="font-size:9.8px;font-weight:900;color:#93C5FD;background:rgba(59,130,246,0.18);border:1px solid rgba(96,165,250,0.45);padding:1.5px 7px;border-radius:99px;">${en ? "Live Device Log" : "실측 로컬 기록"}</span>`}
-          <span style="font-size:10.4px;font-weight:900;color:#86EFAC;background:rgba(34,197,94,0.16);border:1px solid rgba(74,222,128,0.45);padding:1.5px 8px;border-radius:99px;">
+          <button onclick="window.resetDemoSampleToZero()" style="cursor:pointer;font-size:9.8px;font-weight:900;color:#FDE68A;background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.55);padding:1.5px 7px;border-radius:99px;">${en ? "Clear All" : "전체 삭제"}</button>
+          <span style="font-size:10px;font-weight:900;color:#BAE6FD;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.48);padding:1.5px 7px;border-radius:99px;">
+            🛡️ ${en ? "3d Shield" : "3일 실드"}
+          </span>
+          <span style="font-size:10px;font-weight:900;color:#86EFAC;background:rgba(34,197,94,0.16);border:1px solid rgba(74,222,128,0.45);padding:1.5px 7px;border-radius:99px;">
             ${en ? `${localProf.streak}d Streak` : `${localProf.streak}일 연속`}
           </span>
         </div>
@@ -2540,143 +2636,136 @@ function drawBattingCanvas(dtSec) {
   batClock += dtSec;
 
   const en = demoLang === "en";
-  // Cycle every 4.0s between Pitch 1 (118 km/h slightly late -> tip) and Pitch 2 (121 km/h PERFECT TIMING!)
-  const cycleIdx = batPhaseMode === "late" ? 0 : (batPhaseMode === "perfect" ? 1 : (Math.floor(batClock / 4.0) % 2));
+  // Strictly matches Document Page 7: Non-AR Right-Eye Card (~78 mph / ~126 km/h, 3x3 Strike Zone, Timing Meter)
+  const cycleIdx = batPhaseMode === "late" ? 0 : (batPhaseMode === "perfect" ? 1 : (Math.floor(batClock / 4.2) % 2));
   const localU = (batPhaseMode === "late" || batPhaseMode === "perfect")
-    ? (0.78 + 0.10 * Math.sin(batClock * 3.0))
-    : ((batClock % 4.0) / 4.0);
-  const ballT = Math.min(1.0, localU / 0.68);
-  const judged = localU >= 0.66;
+    ? 0.85
+    : ((batClock % 4.2) / 4.2);
+  const judged = localU >= 0.25;
   const isPerfect = cycleIdx === 1;
-  const speedKmh = isPerfect ? 121 : 118;
+  const mph = isPerfect ? 79 : 78;
+  const kmh = isPerfect ? 127 : 126;
 
   ctx.clearRect(0, 0, W, H);
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, "#0B1528");
-  bg.addColorStop(1, "#070D19");
+  bg.addColorStop(1, "#060B16");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Perspective Batting Cage Tunnel Grid
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.18)";
-  ctx.lineWidth = 2;
-  const vx = W * 0.50, vy = H * 0.27;
-  for (let i = -3; i <= 3; i++) {
-    ctx.beginPath();
-    ctx.moveTo(vx + i * 38, vy);
-    ctx.lineTo(vx + i * 210, H - 30);
-    ctx.stroke();
-  }
-  ctx.strokeRect(vx - 125, vy - 55, 250, 130);
-
-  // Pitching machine release point
-  ctx.beginPath();
-  ctx.arc(vx, vy + 12, 12, 0, Math.PI * 2);
-  ctx.fillStyle = "#38BDF8";
-  ctx.fill();
-
-  // Strike Zone Target Box (foreground center)
-  const szW = 250, szH = 290;
-  const szX = vx - szW / 2, szY = H * 0.37;
-  ctx.save();
-  ctx.strokeStyle = isPerfect && judged ? "#4ADE80" : "rgba(255, 255, 255, 0.65)";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(szX, szY, szW, szH);
-  // 3x3 strike zone grid
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-  ctx.lineWidth = 1.5;
-  for (let k = 1; k <= 2; k++) {
-    ctx.beginPath(); ctx.moveTo(szX + (szW * k) / 3, szY); ctx.lineTo(szX + (szW * k) / 3, szY + szH); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(szX, szY + (szH * k) / 3); ctx.lineTo(szX + szW, szY + (szH * k) / 3); ctx.stroke();
-  }
-  ctx.restore();
-
-  // Predicted Ball Trajectory Arc (Pitching mound -> Strike Zone sweet spot)
-  const endX = isPerfect ? vx + 14 : vx - 46;
-  const endY = isPerfect ? szY + szH * 0.48 : szY + szH * 0.60;
-  const cpX = isPerfect ? vx + 45 : vx - 18;
-  const cpY = vy - 45;
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(vx, vy + 12);
-  ctx.quadraticCurveTo(cpX, cpY, endX, endY);
-  ctx.strokeStyle = isPerfect ? "#38BDF8" : "#FBBF24";
-  ctx.lineWidth = 7;
-  ctx.setLineDash([14, 10]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Animated Baseball along quadratic Bezier!
-  const omt = 1 - ballT;
-  const bx = omt * omt * vx + 2 * omt * ballT * cpX + ballT * ballT * endX;
-  const by = omt * omt * (vy + 12) + 2 * omt * ballT * cpY + ballT * ballT * endY;
-  const bRad = 10 + 26 * Math.pow(ballT, 1.5);
-
-  const glow = ctx.createRadialGradient(bx, by, 2, bx, by, bRad * 2.1);
-  glow.addColorStop(0, isPerfect ? "rgba(74, 222, 128, 0.95)" : "rgba(251, 191, 36, 0.95)");
-  glow.addColorStop(1, "rgba(56, 189, 248, 0)");
-  ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(bx, by, bRad * 2.1, 0, Math.PI * 2); ctx.fill();
-
-  ctx.beginPath(); ctx.arc(bx, by, bRad, 0, Math.PI * 2);
-  ctx.fillStyle = "#FFFFFF"; ctx.fill();
-  ctx.lineWidth = 3; ctx.strokeStyle = "#EF4444"; ctx.stroke();
-
-  // Impact Sweet-Spot Crosshair
-  ctx.beginPath(); ctx.arc(endX, endY, 34, 0, Math.PI * 2);
-  ctx.strokeStyle = isPerfect ? "#4ADE80" : "#FB7185";
-  ctx.lineWidth = 4; ctx.stroke();
-  ctx.restore();
-
-  // Top-Left Mode Badge & Top-Right Speedometer (Illustrative Concept Preview)
-  roundRectPath(ctx, 22, 20, 448, 62, 18);
-  ctx.fillStyle = "rgba(15, 23, 42, 0.92)"; ctx.fill();
+  // Top Pill: Explicitly Non-AR Page 7 Optional Expansion
+  roundRectPath(ctx, 26, 22, W - 52, 56, 18);
+  ctx.fillStyle = "rgba(44, 32, 14, 0.90)"; ctx.fill();
   ctx.strokeStyle = "#FBBF24"; ctx.lineWidth = 2.5; ctx.stroke();
   ctx.fillStyle = "#FDE68A";
-  ctx.font = "900 19px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-  ctx.fillText(en ? "⚾ CONCEPT PREVIEW · NON-AR HUD (OUTSIDE v1)" : "⚾ 확장 컨셉 미리보기 · 비-AR HUD (v1 예산 외)", 36, 57);
+  ctx.font = "900 22px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+  ctx.fillText(
+    en ? "⚾ PAGE 7 OPTIONAL EXPANSION (OUTSIDE $98K v1)  ·  NON-AR RIGHT-EYE CARD"
+       : "⚾ 7쪽 선택 확장 미리보기 (v1 예산 외)  ·  비-AR 우안 카드 + 오픈이어 음성",
+    48, 57
+  );
 
-  roundRectPath(ctx, W - 266, 20, 244, 96, 20);
-  ctx.fillStyle = "rgba(15, 23, 42, 0.92)"; ctx.fill();
-  ctx.strokeStyle = "#FACC15"; ctx.lineWidth = 3; ctx.stroke();
+  // Top-Left Card: Estimated Pitch Speed (~78 mph / ~126 km/h)
+  roundRectPath(ctx, 26, 98, 588, 336, 24);
+  ctx.fillStyle = "#101E38"; ctx.fill();
+  ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = "#5EEBD4";
+  ctx.font = "900 22px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+  ctx.fillText(en ? "EST. PITCH SPEED (CAMERA-ASSISTED)" : "추정 투구 구속 (카메라 추정)", 58, 144);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "900 94px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+  ctx.fillText(`~${mph} mph`, 58, 254);
   ctx.fillStyle = "#93C5FD";
-  ctx.font = "800 17px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-  ctx.fillText(en ? "EST. PITCH SPEED" : "추정 투구 구속", W - 244, 50);
-  ctx.fillStyle = "#FDE047";
-  ctx.font = "900 38px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-  ctx.fillText(`~${speedKmh} km/h`, W - 244, 94);
+  ctx.font = "900 36px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+  ctx.fillText(`~${kmh} km/h Est.`, 58, 316);
+  ctx.fillStyle = "#CBD5E1";
+  ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+  ctx.fillText(
+    isPerfect
+      ? (en ? "Center-middle fastball · Clean barrel contact" : "가운데 직구 · 중심 정타 구간")
+      : (en ? "Inside-high fastball · Ready for next pitch" : "몸쪽 높은 직구 · 다음 공 즉시 대기"),
+    58, 380
+  );
 
-  // Bottom High-Contrast Swing Timing Feedback Banner
-  roundRectPath(ctx, 24, H - 132, W - 48, 108, 24);
-  if (!judged) {
-    ctx.fillStyle = "rgba(14, 58, 76, 0.92)"; ctx.fill();
-    ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "900 30px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-    ctx.fillText(en ? "🎯 Track Incoming Trajectory Arc — Swing at Sweet Spot!" : "🎯 예상 궤적 아크 추적 중 — 타격 원 진입 순간 스윙!", 48, H - 82);
-    ctx.fillStyle = "#BAE6FD";
-    ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-    ctx.fillText(en ? "Predicted Zone: Center-High Fastball" : "예상 탄착군: 가운데 높은 직구 · 호흡을 멈추지 마세요", 48, H - 44);
-  } else if (!isPerfect) {
-    ctx.fillStyle = "rgba(88, 20, 34, 0.95)"; ctx.fill();
-    ctx.strokeStyle = "#FB7185"; ctx.lineWidth = 3.5; ctx.stroke();
-    ctx.fillStyle = "#FECDD3";
-    ctx.font = "900 31px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-    ctx.fillText(en ? "⚠️ Swing 0.08s Late — Start Swing Slightly Earlier!" : "⚠️ 스윙이 0.08초 늦었습니다 — 조금 더 빠르게!", 48, H - 82);
-    ctx.fillStyle = "#FDE047";
-    ctx.font = "800 22px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-    ctx.fillText(en ? `Speed: ${speedKmh} km/h Inside Fastball · Adjust lead hip 8cm earlier` : `방금 공 속도 ${speedKmh} km/h (몸쪽 직구) · 다음 공은 반 박자 먼저 테이크백!`, 48, H - 44);
-  } else {
-    ctx.fillStyle = "rgba(16, 62, 42, 0.95)"; ctx.fill();
-    ctx.strokeStyle = "#4ADE80"; ctx.lineWidth = 3.5; ctx.stroke();
-    ctx.fillStyle = "#FDE047";
-    ctx.font = "900 32px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-    ctx.fillText(en ? "★ PERFECT TIMING! (+0.01s) Solid Center Line Drive!" : "★ PERFECT TIMING! (+0.01초) 센터 정타 라인드라이브!", 48, H - 82);
-    ctx.fillStyle = "#D1FAE5";
-    ctx.font = "800 22px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
-    ctx.fillText(en ? `Speed: ${speedKmh} km/h · Sweet-Spot Hit! Rhythm XP +20` : `방금 공 속도 ${speedKmh} km/h · 정타 타이밍 적중! 순발력 경험치 +20 XP`, 48, H - 44);
+  // Top-Right Card: Clean 2D 3x3 Strike Zone Mini Diagram (Non-AR!)
+  roundRectPath(ctx, 636, 98, 418, 336, 24);
+  ctx.fillStyle = "#0D192F"; ctx.fill();
+  ctx.strokeStyle = "#5EEBD4"; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = "#5EEBD4";
+  ctx.font = "900 22px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+  ctx.fillText(en ? "3×3 STRIKE ZONE" : "3×3 스트라이크존", 670, 142);
+
+  const gx0 = 724, gy0 = 166, gw = 240, gh = 240;
+  ctx.strokeStyle = "rgba(148,163,184,0.55)";
+  ctx.lineWidth = 2.5;
+  for (let k = 0; k <= 3; k++) {
+    ctx.beginPath(); ctx.moveTo(gx0 + k * (gw / 3), gy0); ctx.lineTo(gx0 + k * (gw / 3), gy0 + gh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(gx0, gy0 + k * (gh / 3)); ctx.lineTo(gx0 + gw, gy0 + k * (gh / 3)); ctx.stroke();
   }
+  ctx.strokeStyle = isPerfect ? "#4ADE80" : "#FBBF24";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(gx0, gy0, gw, gh);
+
+  const px = isPerfect ? (gx0 + gw * 0.50) : (gx0 + gw * 0.22);
+  const py = isPerfect ? (gy0 + gh * 0.48) : (gy0 + gh * 0.22);
+  const pulse = 1 + 0.16 * Math.sin(batClock * 7.0);
+  ctx.beginPath(); ctx.arc(px, py, 28 * pulse, 0, Math.PI * 2);
+  ctx.fillStyle = isPerfect ? "rgba(74,222,128,0.28)" : "rgba(251,191,36,0.28)"; ctx.fill();
+  ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2);
+  ctx.fillStyle = isPerfect ? "#4ADE80" : "#FBBF24"; ctx.fill();
+  ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 3.5; ctx.stroke();
+
+  // Bottom Card: Swing Timing Meter & Open-Ear Spoken One-Point Tip
+  roundRectPath(ctx, 26, 456, W - 52, 380, 24);
+  ctx.fillStyle = isPerfect ? "rgba(14, 52, 38, 0.94)" : "rgba(50, 34, 14, 0.94)"; ctx.fill();
+  ctx.strokeStyle = isPerfect ? "#4ADE80" : "#FBBF24"; ctx.lineWidth = 3.5; ctx.stroke();
+
+  ctx.fillStyle = isPerfect ? "#86EFAC" : "#FDE047";
+  ctx.font = "900 22px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+  ctx.fillText(en ? "OPEN-EAR SPOKEN SWING TIMING CUE" : "오픈이어 음성 원포인트 코칭", 58, 504);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "900 48px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+  ctx.fillText(
+    isPerfect
+      ? (en ? "Sweet-Spot Timing ✓ (+0.01s)" : "정타 타이밍 완벽 ✓ (+0.01초)")
+      : (en ? "Slightly Late (~0.08s)" : "약간 늦음 (~0.08초)"),
+    58, 574
+  );
+
+  // Timing Bar
+  const bx0 = 58, by0 = 616, bx1 = W - 58, bh = 38;
+  roundRectPath(ctx, bx0, by0, bx1 - bx0, bh, 18);
+  ctx.fillStyle = "#0F172A"; ctx.fill();
+  ctx.strokeStyle = "rgba(148,163,184,0.45)"; ctx.lineWidth = 2; ctx.stroke();
+  const midX = (bx0 + bx1) / 2;
+  roundRectPath(ctx, midX - 90, by0 + 4, 180, bh - 8, 14);
+  ctx.fillStyle = "rgba(34,197,94,0.55)"; ctx.fill();
+  const indX = isPerfect ? (midX + 12) : (midX + 210);
+  ctx.beginPath(); ctx.arc(indX, by0 + bh / 2, 22, 0, Math.PI * 2);
+  ctx.fillStyle = isPerfect ? "#4ADE80" : "#FBBF24"; ctx.fill();
+  ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 4; ctx.stroke();
+
+  ctx.fillStyle = "#94A3B8"; ctx.font = "900 20px -apple-system, sans-serif";
+  ctx.fillText(en ? "EARLY" : "빠름", bx0, by0 + 68);
+  ctx.fillStyle = "#86EFAC"; ctx.fillText(en ? "SWEET SPOT" : "정타 구간", midX - 58, by0 + 68);
+  ctx.fillStyle = "#FBBF24"; ctx.fillText(en ? "LATE" : "늦음", bx1 - 54, by0 + 68);
+
+  ctx.fillStyle = isPerfect ? "#D1FAE5" : "#FEF08A";
+  ctx.font = "900 30px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+  ctx.fillText(
+    isPerfect
+      ? (en ? "Tip: Great hip rotation — keep this exact rhythm!" : "코칭: 허리 회전 박자가 완벽합니다 — 이 리듬을 유지하세요!")
+      : (en ? "Tip: Start hip turn a beat earlier on inside fastballs" : "코칭: 허리 회전을 한 박자 빠르게 시작해 보세요"),
+    58, 752
+  );
+  ctx.fillStyle = "#CBD5E1";
+  ctx.font = "700 21px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif";
+  ctx.fillText(
+    en ? "Opt-in per session only · Zero raw video or audio saved · Standard right-eye card"
+       : "세션별 동의 시에만 작동 · 원본 영상·음성 미저장 · 표준 우안 카드 방식",
+    58, 800
+  );
 }
 
 window.previewHomeCourse = function(idx) {
@@ -2692,6 +2781,11 @@ window.previewHomeCourse = function(idx) {
   if (el) el.textContent = en ? linesEn[idx] : linesKo[idx];
   const rw = document.getElementById("cb-reward");
   if (rw) rw.textContent = rewArr[idx];
+  const liveTxt = document.getElementById("home-live-txt");
+  const isStretchCat = (idx === 0 || idx === 2);
+  if (liveTxt) liveTxt.textContent = en
+    ? (isStretchCat ? "STRETCH COACH" : "PRO COACH")
+    : (isStretchCat ? "일상 · 스트레칭 코치" : "운동 · 전문 코치");
   document.querySelectorAll(".h-card").forEach((b, bi) => b.classList.toggle("sel", bi === idx));
 };
 
@@ -2707,7 +2801,12 @@ function renderHomeCards() {
   const orbBg = ["rgba(192,132,252,0.34)", "rgba(52,211,153,0.34)", "rgba(56,189,248,0.34)", "rgba(250,204,21,0.34)"];
   const glowRgba = ["rgba(192,132,252,0.42)", "rgba(52,211,153,0.42)", "rgba(56,189,248,0.42)", "rgba(250,204,21,0.42)"];
   const liveTxt = document.getElementById("home-live-txt");
-  if (liveTxt) liveTxt.textContent = en ? "3D LIVE COACH" : "3D 라이브 코치";
+  const isStretchCat = (catIdx === 0 || catIdx === 2);
+  if (liveTxt) liveTxt.textContent = en
+    ? (isStretchCat ? "STRETCH COACH" : "PRO COACH")
+    : (isStretchCat ? "일상 · 스트레칭 코치" : "운동 · 전문 코치");
+  const nudgeBtn = document.getElementById("home-nudge-btn");
+  if (nudgeBtn) nudgeBtn.textContent = en ? "↻ 3h Care" : "↻ 3시간 케어";
   const kicker = document.getElementById("cb-kicker");
   if (kicker) kicker.textContent = en ? "★ TODAY'S QUEST" : "★ 오늘의 도전 과제";
   const reward = document.getElementById("cb-reward");
@@ -2751,6 +2850,7 @@ function updateFlowUI() {
   updateAlwaysBurgerBar();
 
   const homeOv = document.getElementById("home-overlay");
+  const nudgeOv = document.getElementById("nudge-overlay");
   const modOv = document.getElementById("modal-overlay");
   const lvOv = document.getElementById("levels-overlay");
   const batOv = document.getElementById("batting-overlay");
@@ -2758,40 +2858,59 @@ function updateFlowUI() {
   const modeTag = document.getElementById("mode-tag");
   const hpill = document.getElementById("hpill");
 
-  homeOv.style.display = (flowState === "home") ? "flex" : "none";
-  lvOv.style.display   = (flowState === "levels") ? "flex" : "none";
-  batOv.style.display  = (flowState === "batting") ? "flex" : "none";
-  modOv.style.display  = (flowState === "tut_success" || flowState === "set_rest" || flowState === "complete") ? "flex" : "none";
+  homeOv.style.display  = (flowState === "home") ? "flex" : "none";
+  if (nudgeOv) nudgeOv.style.display = (flowState === "nudge") ? "flex" : "none";
+  lvOv.style.display    = (flowState === "levels") ? "flex" : "none";
+  batOv.style.display   = (flowState === "batting") ? "flex" : "none";
+  modOv.style.display   = (flowState === "tut_success" || flowState === "set_rest" || flowState === "complete") ? "flex" : "none";
   vp.classList.toggle("home-mode", flowState === "home");
 
-  ["home", "tut", "succ", "work", "lv"].forEach(k => document.getElementById("jmp-" + k)?.classList.remove("active"));
+  ["home", "tut", "work", "lv"].forEach(k => document.getElementById("jmp-" + k)?.classList.remove("active"));
+  const stpMap = { home: "stp-1", nudge: "stp-1", tutorial: "stp-2", tut_success: "stp-2", workout: "stp-3", set_rest: "stp-3", complete: "stp-4", levels: "stp-4" };
+  ["stp-1", "stp-2", "stp-3", "stp-4"].forEach(id => document.getElementById(id)?.classList.toggle("active", stpMap[flowState] === id));
 
   const gObj = currentGoalObj();
   const en = demoLang === "en";
 
-  if (flowState === "home") {
+  if (flowState === "nudge") {
+    vp.style.setProperty("--theme-main", "#C084FC");
+    document.getElementById("htext").textContent = en ? "FormUp · 3-Hr Care" : "FormUp · 3시간 케어";
+    hpill.textContent = en ? "Everyday Stretch Coach" : "일상 스트레칭 코치";
+    document.getElementById("nudge-pill").textContent = en ? "↻ STEP 1 · 3-HR STRETCH CARE NUDGE" : "↻ STEP 1 · 일상 3시간 스트레칭 알림";
+    document.getElementById("nudge-title").textContent = en ? "3 Hours at Your Desk?" : "책상 앞에서 3시간 지났나요?";
+    document.getElementById("nudge-sub").textContent = en
+      ? "Your Stretch Coach recommends a 3-min seated neck & shoulder reset — no phone needed."
+      : "스트레칭 코치가 자리에서 바로 하는 3분 목·어깨 이완을 권해 드립니다.";
+    document.getElementById("nudge-meta").textContent = en
+      ? "0.55× Slow Demo → 8×3 Voice Sets · 100% Local"
+      : "0.55× 느린 시범 → 8회×3 음성 세트 · 100% 로컬";
+    btns.innerHTML = `
+      <button class="v-btn primary" tabindex="0" onclick="window.selectCategory(0)">${en ? "Start 3-Min Stretch ›" : "3분 스트레칭 시작 ›"}</button>
+      <button class="v-btn" tabindex="0" onclick="window.openHome()">${en ? "All Courses" : "전체 코스"}</button>
+    `;
+  } else if (flowState === "home") {
     document.getElementById("jmp-home")?.classList.add("active");
-    document.getElementById("htext").textContent = en ? "FormUp · In-Lens Trainer" : `FormUp · ${gObj.ko} 트레이너`;
+    document.getElementById("htext").textContent = en ? "FormUp · Everyday to Pro" : `FormUp · ${gObj.ko} 트레이너`;
     hpill.textContent = en ? `Lv.${localProf.totalLv} · ${localProf.streak}d Streak` : `Lv.${localProf.totalLv} · ${localProf.streak}일 연속`;
     renderHomeCards();
     btns.innerHTML = `
-      <button class="v-btn primary" tabindex="0" onclick="window.selectCategory(${catIdx})">${en ? "Start Routine ›" : "추천 운동 시작 ›"}</button>
-      <button class="v-btn" tabindex="0" onclick="window.openWeeklyLevels('summary')">${en ? "Levels & Log" : "부위 레벨 · 로그"}</button>
+      <button class="v-btn primary" tabindex="0" onclick="window.selectCategory(${catIdx})">${en ? "Select · Start ›" : "선택 · 운동 시작 ›"}</button>
+      <button class="v-btn" tabindex="0" onclick="window.openWeeklyLevels('summary')">${en ? "Burger & Log" : "버거 · 로컬 로그"}</button>
     `;
   } else if (flowState === "levels") {
     document.getElementById("jmp-lv")?.classList.add("active");
     vp.style.setProperty("--theme-main", "#FF7A1A");
-    document.getElementById("htext").textContent = en ? "Body Levels & Workout Log" : "부위별 레벨 · 운동 로그";
-    hpill.textContent = en ? "On-Device Log" : "기기 로컬 기록";
+    document.getElementById("htext").textContent = en ? "Burger Burn & Local Log" : "버거 연소 · 기기 로컬 로그";
+    hpill.textContent = en ? "100% Local · No Cloud" : "100% 기기 로컬 기록";
     renderWeeklyLevels();
     btns.innerHTML = `
       <button class="v-btn primary" tabindex="0" onclick="window.cycleRecordTab()">${en ? "Next Tab ›" : "기록 탭 전환 ›"}</button>
       <button class="v-btn" tabindex="0" onclick="window.openHome()">${en ? "Back to Home" : "홈으로"}</button>
     `;
   } else if (flowState === "batting") {
-    vp.style.setProperty("--theme-main", "#38BDF8");
-    document.getElementById("htext").textContent = en ? "v2 Preview: Batting Timing" : "v2 확장: 배팅 타이밍";
-    hpill.textContent = en ? "Pitch Arc · km/h" : "궤적 · 구속 km/h";
+    vp.style.setProperty("--theme-main", "#FBBF24");
+    document.getElementById("htext").textContent = en ? "FormUp · Baseball (Outside v1)" : "FormUp · 야구 (v1 예산 외)";
+    hpill.textContent = en ? "Non-AR Card + Speaker" : "비-AR 카드 + 음성";
     drawBattingCanvas(0.016);
     btns.innerHTML = `
       <button class="v-btn primary" tabindex="0" onclick="window.cycleBattingJudge()">${en ? "Next Pitch ›" : "다음 투구 ›"}</button>
@@ -2800,34 +2919,39 @@ function updateFlowUI() {
   } else if (flowState === "tutorial") {
     document.getElementById("jmp-tut")?.classList.add("active");
     const tReps = targetReps();
-    modeTag.textContent = en ? "STEP 1 · 0.55x Slow Demo" : "STEP 1 · 0.55x 시범";
+    const coachTag = (catIdx === 0 || catIdx === 2)
+      ? (en ? "Stretch Coach" : "스트레칭 코치")
+      : (en ? "Pro Coach" : "전문 코치");
+    modeTag.textContent = en ? `STEP 2 · 0.55× Demo (${coachTag})` : `STEP 2 · 0.55× 시범 (${coachTag})`;
     hpill.textContent = en ? `Rec: ${tReps} × ${TARGET_SETS} Sets` : `추천 ${tReps}회 × ${TARGET_SETS}세트`;
-    document.getElementById("prog-kicker").textContent = en ? "Slow Practice" : "시범 연습";
+    document.getElementById("prog-kicker").textContent = en ? "Slow Demo" : "느린 시범";
     document.getElementById("prog-sub").textContent = en ? "Voice Count" : "음성 카운트";
-    document.getElementById("prog-main").textContent = en ? `Rep ${tutRep}` : `연습 ${tutRep}회`;
+    document.getElementById("prog-main").textContent = en ? `Demo ${tutRep}` : `시범 ${tutRep}회`;
     document.getElementById("prog-word").textContent = `${KO_NUMS[((tutRep - 1) % 10) + 1]}!`;
     renderSegBar(tutRep, true);
     document.getElementById("tip-name").textContent = cat.tutTip;
     btns.innerHTML = en
-      ? `<button class="v-btn primary" tabindex="0" onclick="window.completeTutorial()">Start ${tReps}×${TARGET_SETS} Set ›</button><button class="v-btn" tabindex="0" onclick="window.openHome()">Courses</button>`
-      : `<button class="v-btn primary" tabindex="0" onclick="window.completeTutorial()">본 운동 시작 (${tReps}×${TARGET_SETS}) ›</button><button class="v-btn" tabindex="0" onclick="window.openHome()">코스 선택</button>`;
+      ? `<button class="v-btn primary" tabindex="0" onclick="window.completeTutorial()">Select · Start ${tReps}×${TARGET_SETS} ›</button><button class="v-btn" tabindex="0" onclick="window.openHome()">Finish</button>`
+      : `<button class="v-btn primary" tabindex="0" onclick="window.completeTutorial()">선택 · 본 세트 시작 (${tReps}×${TARGET_SETS}) ›</button><button class="v-btn" tabindex="0" onclick="window.openHome()">종료</button>`;
   } else if (flowState === "tut_success") {
-    document.getElementById("jmp-succ")?.classList.add("active");
     const tReps = targetReps();
     hpill.textContent = en ? `Ready · ${tReps}×${TARGET_SETS}` : `준비 완료 · ${tReps}×${TARGET_SETS}`;
     document.getElementById("m-icon").textContent = "★";
-    document.getElementById("m-title").textContent = en ? "Form Ready!" : "시범 연습 완료!";
+    document.getElementById("m-title").textContent = en ? "Form Ready!" : "시범 확인 완료!";
     document.getElementById("m-desc").innerHTML = en
       ? `<b>${cat.fullTitle}</b> posture &amp; breathing locked in.<br/>Starting recommended <b>${tReps} reps × ${TARGET_SETS} sets</b> with voice counting.`
-      : `<b>${cat.fullTitle}</b> 자세와 호흡이 준비되었습니다.<br/>추천 <b>${tReps}회 × ${TARGET_SETS}세트</b> 본 운동을 음성 카운트와 함께 시작합니다.`;
+      : `<b>${cat.fullTitle}</b> 자세와 힘 줄 근육을 확인했습니다.<br/>추천 <b>${tReps}회 × ${TARGET_SETS}세트</b>를 음성 카운트와 함께 시작합니다.`;
     document.getElementById("m-badge").textContent = en
-      ? `Est. 3 Min · Voice Counter Active`
-      : `예상 3분 · 음성 숫자 카운트 작동`;
+      ? `STEP 3 · 3-Min Auto Pacing · [Select · Pause · Finish]`
+      : `STEP 3 · 3분 자동 진행 · [선택 · 일시정지 · 종료]`;
     btns.innerHTML = `<button class="v-btn primary" tabindex="0" onclick="window.startMainWorkout()">${en ? "Start Set 1 ›" : "1세트 시작 ›"}</button>`;
   } else if (flowState === "workout") {
     document.getElementById("jmp-work")?.classList.add("active");
     const tReps = targetReps();
-    modeTag.textContent = mSpec.label;
+    const coachTag = (catIdx === 0 || catIdx === 2)
+      ? (en ? "Stretch Coach" : "스트레칭 코치")
+      : (en ? "Pro Coach" : "전문 코치");
+    modeTag.textContent = `${mSpec.label} · ${coachTag}`;
     hpill.textContent = en ? `${formatMMSS(remainSec)} Left` : `남은 ${formatMMSS(remainSec)}`;
     document.getElementById("prog-kicker").textContent = en ? `Set ${currentSet} / ${TARGET_SETS}` : `${currentSet} / ${TARGET_SETS} 세트`;
     document.getElementById("prog-sub").textContent = en ? "Voice Count" : "음성 카운트";
@@ -2836,11 +2960,8 @@ function updateFlowUI() {
     renderSegBar(currentRep, false);
     document.getElementById("tip-name").textContent = cat.workTip;
     const pauseBtn = `<button class="v-btn" tabindex="0" onclick="window.togglePause()">${timerPaused ? (en ? "Resume" : "재개") : (en ? "Pause" : "일시정지")}</button>`;
-    const poseBtn = cat.motions.length > 1
-      ? `<button class="v-btn" tabindex="0" onclick="window.switchSubMotion()">${en ? "Pose" : "동작"}</button>`
-      : "";
     const finBtn = `<button class="v-btn primary" tabindex="0" onclick="window.finishWorkoutNow()">${en ? "Finish" : "종료"}</button>`;
-    btns.innerHTML = `${pauseBtn}${poseBtn}${finBtn}`;
+    btns.innerHTML = `${pauseBtn}${finBtn}`;
   } else if (flowState === "set_rest") {
     hpill.textContent = en ? `${formatMMSS(remainSec)} Left` : `남은 ${formatMMSS(remainSec)}`;
     document.getElementById("m-icon").textContent = "★";
@@ -2848,22 +2969,30 @@ function updateFlowUI() {
     document.getElementById("m-desc").innerHTML = en
       ? `Active <b>+${Math.floor(sessionActiveSec/60)}m ${String(Math.round(sessionActiveSec%60)).padStart(2,"0")}s</b> · Est. <b>+${sessionKcal.toFixed(1)} kcal</b><br/>Shake out your shoulders — <b>Set ${currentSet} / ${TARGET_SETS}</b> up next.`
       : `활동 시간 <b>+${Math.floor(sessionActiveSec/60)}분 ${String(Math.round(sessionActiveSec%60)).padStart(2,"0")}초</b> · 추정 <b>+${sessionKcal.toFixed(1)} kcal</b><br/>숨을 고른 뒤 <b>${currentSet} / ${TARGET_SETS}세트</b>로 이어집니다.`;
-    document.getElementById("m-badge").textContent = en ? `+${sessionReps} reps logged on device` : `이번 세션 +${sessionReps}회 기록 완료`;
-    btns.innerHTML = `<button class="v-btn primary" tabindex="0" onclick="window.resumeNextSet()">${en ? `Start Set ${currentSet} ›` : `${currentSet}세트 시작 ›`}</button>`;
+    document.getElementById("m-badge").textContent = en ? `+${sessionReps} reps saved locally` : `이번 세션 +${sessionReps}회 로컬 저장 완료`;
+    btns.innerHTML = `<button class="v-btn primary" tabindex="0" onclick="window.resumeNextSet()">${en ? `Start Set ${currentSet} ›` : `${currentSet}세트 시작 ›`}</button><button class="v-btn" tabindex="0" onclick="window.finishWorkoutNow()">${en ? "Finish" : "종료"}</button>`;
   } else if (flowState === "complete") {
-    hpill.textContent = en ? "Session Clear!" : "루틴 완료!";
-    document.getElementById("m-icon").textContent = "🏆";
-    document.getElementById("m-title").textContent = en ? "Body Level XP Earned!" : "부위 레벨 경험치 획득!";
+    hpill.textContent = en ? "Saved Locally ✓" : "로컬 저장 완료 ✓";
+    document.getElementById("m-icon").textContent = "🍔";
+    document.getElementById("m-title").textContent = en ? "Progress Saved on Device!" : "운동 기록 기기 로컬 저장!";
     const compSec = Math.max(0, Math.round(sessionActiveSec || 0));
     const compKcal = Math.max(0, sessionKcal || 0);
     document.getElementById("m-desc").innerHTML = en
-      ? `Active <b>+${Math.floor(compSec/60)}m ${String(compSec%60).padStart(2,"0")}s</b> · Est. <b>+${compKcal.toFixed(1)} kcal</b> · <b>+40 XP</b><br/>Body-part levels and guided session log updated on device.`
-      : `활동 시간 <b>+${Math.floor(compSec/60)}분 ${String(compSec%60).padStart(2,"0")}초</b> · 추정 <b>+${compKcal.toFixed(1)} kcal</b> · <b>+40 XP</b><br/>부위별 레벨과 날짜별 운동 로그에 반영되었습니다.`;
-    document.getElementById("m-badge").textContent = en ? `Streak Shield Ready · Body Lv.${localProf.totalLv}` : `스트릭 실드 충전 · 부위 Lv.${localProf.totalLv}`;
-    btns.innerHTML = `<button class="v-btn primary" tabindex="0" onclick="window.openWeeklyLevels('summary')">${en ? "View Body Levels ›" : "부위 레벨 보기 ›"}</button><button class="v-btn" tabindex="0" onclick="window.openHome()">${en ? "Home" : "홈"}</button>`;
+      ? `Active <b>+${Math.floor(compSec/60)}m ${String(compSec%60).padStart(2,"0")}s</b> · <b>+${sessionReps} reps</b> · Est. <b>+${compKcal.toFixed(1)} kcal</b><br/>Every completed rep stays saved locally — even if interrupted mid-set.`
+      : `활동 <b>+${Math.floor(compSec/60)}분 ${String(compSec%60).padStart(2,"0")}초</b> · <b>+${sessionReps}회</b> · 추정 <b>+${compKcal.toFixed(1)} kcal</b><br/>중간에 멈춰도 완료한 횟수와 시간이 기기 로컬에 그대로 저장됩니다.`;
+    document.getElementById("m-badge").textContent = en ? `🛡️ 3-Day Streak Shield · Body Lv.${localProf.totalLv}` : `🛡️ 3일 휴식 실드 유지 · 부위 Lv.${localProf.totalLv}`;
+    btns.innerHTML = `<button class="v-btn primary" tabindex="0" onclick="window.openWeeklyLevels('summary')">${en ? "Burn Burger & Log ›" : "버거 연소 · 로그 보기 ›"}</button><button class="v-btn" tabindex="0" onclick="window.openHome()">${en ? "Home" : "홈"}</button>`;
   }
   syncDpadFocus(true);
 }
+
+window.openNudge = function() {
+  ensureAudio();
+  flowState = "nudge";
+  playChime([523.25, 659.25, 783.99], 0.55);
+  updateFlowUI();
+  playStudioVoice("nudge", true);
+};
 
 window.openHome = function() {
   flowState = "home";
@@ -3185,7 +3314,7 @@ function drawMuscleAndCounterHUD(ch, mSpec, phase01, isExhale, forcePct, pulseWa
     const alpha = Math.min(1, popTimer * 2.4);
     hudCtx.save();
     hudCtx.globalAlpha = alpha;
-    hudCtx.translate(W * 0.44, 96);
+    hudCtx.translate(W * 0.50, H - 36);
     hudCtx.scale(scale, scale);
 
     const txt = demoLang === "en" ? `Rep ${popLabelBig} · ${popLabelSub}` : `${popLabelBig}회 · ${popLabelSub}`;
@@ -3513,13 +3642,14 @@ window.addEventListener("keydown", (e) => {
 document.querySelectorAll("[data-cat]").forEach(b => {
   b.addEventListener("click", () => window.selectCategory(parseInt(b.dataset.cat, 10)));
 });
+document.getElementById("btn-nudge")?.addEventListener("click", () => window.openNudge());
 document.getElementById("btn-levels")?.addEventListener("click", () => window.openWeeklyLevels());
 document.getElementById("btn-batting")?.addEventListener("click", () => window.openBattingMode("auto"));
 document.getElementById("jmp-home")?.addEventListener("click", () => window.openHome());
 document.getElementById("jmp-tut")?.addEventListener("click", () => { flowState = "tutorial"; updateFlowUI(); });
-document.getElementById("jmp-succ")?.addEventListener("click", () => { clearTimeout(window._succTimer); flowState = "tut_success"; updateFlowUI(); });
 document.getElementById("jmp-work")?.addEventListener("click", () => window.startMainWorkout());
 document.getElementById("jmp-rep")?.addEventListener("click", () => window.advanceOneRep(true));
+document.getElementById("jmp-pose")?.addEventListener("click", () => window.switchSubMotion());
 document.getElementById("jmp-lv")?.addEventListener("click", () => window.openWeeklyLevels());
 document.querySelectorAll("[data-cam]").forEach(b => {
   b.addEventListener("click", () => {
